@@ -23,6 +23,11 @@ updates:
       - dependency-name: "expo-*"
       - dependency-name: eslint-config-expo
       - dependency-name: jest-expo
+      - dependency-name: "@react-native/*"
+      # Major ESLint upgrades need a dedicated migration PR.
+      - dependency-name: eslint
+        update-types:
+          - "version-update:semver-major"
     groups:
       production-dependencies:
         dependency-type: production
