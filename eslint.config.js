@@ -11,6 +11,8 @@ module.exports = defineConfig([
       'node_modules/*',
       'docs/script.js',
       'coverage/*',
+      '.worktrees/**',
+      '.scratch/**',
     ],
   },
   {

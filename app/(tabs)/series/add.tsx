@@ -188,7 +188,7 @@ export default function AddSeriesScreen() {
         return;
       }
       setSelected(undefined);
-      setFeedback(t("detail.downloadStarted"));
+      setFeedback(t("add.seriesAdded", { title: selected.title }));
     } catch (error) {
       setFeedback(getErrorMessage(error));
     } finally {

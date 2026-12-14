@@ -81,7 +81,7 @@ export const UpcomingCalendar = ({
   onMonthChange,
   onPressItem,
 }: UpcomingCalendarProps) => {
-  const { space: scaledSpace, minTouchTarget, scale } = useUiSize();
+  const { space: scaledSpace, scale } = useUiSize();
   const reduceMotion = useReduceMotion();
   const dayCellMinHeight = Math.round(84 * scale);
   const chipPaddingH = Math.max(2, Math.round(3 * scale));

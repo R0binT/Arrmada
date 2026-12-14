@@ -47,15 +47,20 @@ const parseRelease = (payload: GitHubReleasePayload): LatestRelease | null => {
   return { version, tag, apkUrl };
 };
 
+const FETCH_TIMEOUT_MS = 15_000;
+
 export const fetchLatestRelease = async (deps?: {
   readonly fetchFn?: typeof fetch;
 }): Promise<FetchLatestReleaseResult> => {
   const fetchFn = deps?.fetchFn ?? fetch;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
   try {
     const response = await fetchFn(GITHUB_RELEASES_LATEST_URL, {
       headers: {
         Accept: "application/vnd.github+json",
       },
+      signal: controller.signal,
     });
     if (!response.ok) return { ok: false };
     const payload = (await response.json()) as GitHubReleasePayload;
@@ -64,5 +69,7 @@ export const fetchLatestRelease = async (deps?: {
     return { ok: true, release };
   } catch {
     return { ok: false };
+  } finally {
+    clearTimeout(timer);
   }
 };

@@ -197,7 +197,7 @@ export default function AddMovieScreen() {
         return;
       }
       setSelected(undefined);
-      setFeedback(t("detail.downloadStarted"));
+      setFeedback(t("add.movieAdded", { title: selected.title }));
     } catch (error) {
       setFeedback(getErrorMessage(error));
     } finally {

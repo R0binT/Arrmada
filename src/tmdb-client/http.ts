@@ -48,7 +48,9 @@ export const createTmdbHttp = (apiKey: string): TmdbHttp => {
       return (await response.json()) as T;
     } catch (err) {
       if (err instanceof TmdbHttpError) throw err;
-      if (isAbortError(err)) {
+      // React Native often surfaces AbortController abort as TypeError
+      // "Network request failed" instead of AbortError.
+      if (controller.signal.aborted || isAbortError(err)) {
         throw new TmdbHttpError(
           `Timed out after ${TIMEOUT_MS}ms · GET ${path}`,
           0,
