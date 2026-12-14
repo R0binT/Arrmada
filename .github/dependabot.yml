@@ -9,6 +9,20 @@ updates:
     open-pull-requests-limit: 5
     labels:
       - dependencies
+    # Expo SDK pins React Native / React; Dependabot "minor" still jumps 0.86→0.89.
+    ignore:
+      - dependency-name: react
+      - dependency-name: react-dom
+      - dependency-name: react-native
+      - dependency-name: react-native-reanimated
+      - dependency-name: react-native-worklets
+      - dependency-name: react-native-safe-area-context
+      - dependency-name: react-native-screens
+      - dependency-name: react-native-web
+      - dependency-name: expo
+      - dependency-name: "expo-*"
+      - dependency-name: eslint-config-expo
+      - dependency-name: jest-expo
     groups:
       production-dependencies:
         dependency-type: production
