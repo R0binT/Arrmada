@@ -24,10 +24,11 @@ export const UnlockOverlay = () => {
   const [errorMessage, setErrorMessage] = useState<string | undefined>();
   const [isBusy, setIsBusy] = useState(false);
 
-  const shouldShow = isReady && isEnabled && !isUnlocked;
+  const shouldShowUnlock = isReady && isEnabled && !isUnlocked;
+  const shouldBlock = !isReady || shouldShowUnlock;
 
   useEffect(() => {
-    if (!shouldShow || !biometricsAvailable) {
+    if (!shouldShowUnlock || !biometricsAvailable) {
       return;
     }
     let cancelled = false;
@@ -45,10 +46,20 @@ export const UnlockOverlay = () => {
     return () => {
       cancelled = true;
     };
-  }, [shouldShow, biometricsAvailable, unlockWithBiometrics]);
+  }, [shouldShowUnlock, biometricsAvailable, unlockWithBiometrics]);
 
-  if (!shouldShow) {
+  if (!shouldBlock) {
     return null;
+  }
+
+  if (!isReady) {
+    return (
+      <View
+        accessibilityViewIsModal
+        pointerEvents="auto"
+        style={styles.overlay}
+      />
+    );
   }
 
   const handleUnlock = async () => {

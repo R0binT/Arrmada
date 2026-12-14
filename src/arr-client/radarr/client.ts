@@ -98,6 +98,8 @@ export const createRadarrClient = (baseUrl: string, apiKey: string) => {
       tmdbId: number;
       qualityProfileId: number;
       rootFolderPath: string;
+      /** Defaults true (outbox). Online UI passes false then smart-grabs. */
+      searchForMovie?: boolean;
     }): Promise<unknown> => {
       const lookup = await http.getJson<unknown>(
         `/api/v3/movie/lookup/tmdb?tmdbId=${encodeURIComponent(String(input.tmdbId))}`,
@@ -113,7 +115,7 @@ export const createRadarrClient = (baseUrl: string, apiKey: string) => {
         qualityProfileId: input.qualityProfileId,
         rootFolderPath: input.rootFolderPath,
         monitored: true,
-        addOptions: { searchForMovie: true },
+        addOptions: { searchForMovie: input.searchForMovie ?? true },
       });
     },
     getMovieReleases: async (movieId: number): Promise<ReleaseOffer[]> => {

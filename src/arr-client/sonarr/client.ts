@@ -99,19 +99,27 @@ export const createSonarrClient = (baseUrl: string, apiKey: string) => {
       const showId = encodeURIComponent(String(series.tvMazeId));
       const season = encodeURIComponent(String(seasonNumber));
       const number = encodeURIComponent(String(episodeNumber));
-      const response = await fetch(
-        `https://api.tvmaze.com/shows/${showId}/episodebynumber?season=${season}&number=${number}&embed=guestcast`,
-      );
-      if (response.status === 404) return [];
-      if (!response.ok) {
-        throw new Error(
-          `TVMaze episode guest cast request failed (${response.status}).`,
+      const controller = new AbortController();
+      const timeoutMs = 15_000;
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        const response = await fetch(
+          `https://api.tvmaze.com/shows/${showId}/episodebynumber?season=${season}&number=${number}&embed=guestcast`,
+          { signal: controller.signal },
         );
+        if (response.status === 404) return [];
+        if (!response.ok) {
+          return [];
+        }
+        const raw: unknown = await response.json();
+        const obj = asRecord(raw);
+        const embedded = asRecord(obj?._embedded);
+        return mapTvMazeCast(embedded?.guestcast ?? []);
+      } catch {
+        return [];
+      } finally {
+        clearTimeout(timer);
       }
-      const raw: unknown = await response.json();
-      const obj = asRecord(raw);
-      const embedded = asRecord(obj?._embedded);
-      return mapTvMazeCast(embedded?.guestcast ?? []);
     },
     getSeasons: async (seriesId: number): Promise<Season[]> => {
       const [rawEpisodes, rawFiles] = await Promise.all([
@@ -181,6 +189,8 @@ export const createSonarrClient = (baseUrl: string, apiKey: string) => {
       tvdbId: number;
       qualityProfileId: number;
       rootFolderPath: string;
+      /** Defaults true (outbox). Online UI passes false then SeriesSearch. */
+      searchForMissingEpisodes?: boolean;
     }): Promise<unknown> => {
       const raw = await http.getJson<unknown[]>(
         `/api/v3/series/lookup?term=${encodeURIComponent(`tvdb:${input.tvdbId}`)}`,
@@ -196,7 +206,7 @@ export const createSonarrClient = (baseUrl: string, apiKey: string) => {
         monitored: true,
         seasonFolder: true,
         addOptions: {
-          searchForMissingEpisodes: true,
+          searchForMissingEpisodes: input.searchForMissingEpisodes ?? true,
           monitor: "all",
         },
       });

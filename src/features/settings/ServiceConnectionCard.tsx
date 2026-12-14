@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pressable, StyleSheet, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import type { ArrService, ServiceHealth } from "@/arr-client";
 import { ServiceHealthDot } from "@/components/ServiceHealthDot";

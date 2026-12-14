@@ -40,7 +40,8 @@ type VerrouProviderProps = {
 export const VerrouProvider = ({ children }: VerrouProviderProps) => {
   const [isReady, setIsReady] = useState(false);
   const [isEnabled, setIsEnabled] = useState(false);
-  const [isUnlocked, setIsUnlocked] = useState(true);
+  // Stay locked until refresh() so UI never flashes unlocked content.
+  const [isUnlocked, setIsUnlocked] = useState(false);
   const [biometricsAvailable, setBiometricsAvailable] = useState(false);
 
   const refresh = useCallback(async () => {

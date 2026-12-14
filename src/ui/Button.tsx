@@ -8,7 +8,7 @@ import {
   type ViewStyle,
 } from "react-native";
 
-import { colors, radii } from "@/lib/theme";
+import { radii } from "@/lib/theme";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { pressScaleStyle } from "@/ui/motion/presets";
 import { useReduceMotion } from "@/ui/motion/use-reduce-motion";

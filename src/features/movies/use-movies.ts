@@ -227,10 +227,12 @@ export const useAddMovie = () => {
         return { queued: true as const, id: item.id };
       }
       if (!radarr) throw new Error("Radarr is not configured.");
+      // Search via startMovieDownloadAfterAdd (smart grab), not addOptions.
       return radarr.addMovie({
         tmdbId: input.tmdbId,
         qualityProfileId: input.qualityProfileId,
         rootFolderPath: input.rootFolderPath,
+        searchForMovie: false,
       });
     },
     onSuccess: async (result) => {

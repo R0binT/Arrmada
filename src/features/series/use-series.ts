@@ -274,10 +274,12 @@ export const useAddSeries = () => {
         return { queued: true as const, id: item.id };
       }
       if (!sonarr) throw new Error("Sonarr is not configured.");
+      // Search via startSeriesDownloadAfterAdd, not addOptions.
       return sonarr.addSeries({
         tvdbId: input.tvdbId,
         qualityProfileId: input.qualityProfileId,
         rootFolderPath: input.rootFolderPath,
+        searchForMissingEpisodes: false,
       });
     },
     onSuccess: async (result) => {
