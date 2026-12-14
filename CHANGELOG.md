@@ -5,6 +5,20 @@ All notable changes to Arrmada are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.1](https://github.com/R0binT/Arrmada/compare/v1.7.0...v1.7.1) (2026-12-14)
+
+
+### Fixed
+
+* harden verrou, add flow, and network timeouts ([f373f2b](https://github.com/R0binT/Arrmada/commit/f373f2b1f12d672f539af3a78aef55a3bba8ba31))
+* harden verrou, add flow, and network timeouts ([fe9f438](https://github.com/R0binT/Arrmada/commit/fe9f4384a92f64f91caced662c2fbe420f022d50))
+
+
+### Maintenance
+
+* **deps:** align Expo SDK 57 patch versions for expo-doctor ([d0792c9](https://github.com/R0binT/Arrmada/commit/d0792c9ed5bad7ebbb809c68927406c92fa05d72))
+* **deps:** regenerate lockfile for npm ci sync ([04eecdf](https://github.com/R0binT/Arrmada/commit/04eecdf44cedab36b932619b7051565538654048))
+
 ## [1.7.0](https://github.com/R0binT/Arrmada/compare/v1.6.1...v1.7.0) (2026-08-22)
 
 
