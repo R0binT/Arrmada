@@ -142,15 +142,15 @@ export const useQueue = ({ enabled, poll }: UseQueueOptions) => {
     if (radarr) tasks.push(radarrQuery.refetch());
     if (sonarr) tasks.push(sonarrQuery.refetch());
     await Promise.all(tasks);
-  }, [radarr, radarrQuery.refetch, sonarr, sonarrQuery.refetch]);
+  }, [radarr, radarrQuery, sonarr, sonarrQuery]);
 
   const refetchRadarr = useCallback(() => {
     if (radarr) void radarrQuery.refetch();
-  }, [radarr, radarrQuery.refetch]);
+  }, [radarr, radarrQuery]);
 
   const refetchSonarr = useCallback(() => {
     if (sonarr) void sonarrQuery.refetch();
-  }, [sonarr, sonarrQuery.refetch]);
+  }, [sonarr, sonarrQuery]);
 
   return {
     items,

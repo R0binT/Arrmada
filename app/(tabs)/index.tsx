@@ -83,7 +83,7 @@ export default function HomeScreen() {
     void Promise.all([home.refetchAll(), upcoming.refetch()]).finally(() => {
       setIsRefreshing(false);
     });
-  }, [home.refetchAll, upcoming.refetch]);
+  }, [home, upcoming]);
 
   const scrollHandler = useAnimatedScrollHandler({
     onScroll: (event) => {

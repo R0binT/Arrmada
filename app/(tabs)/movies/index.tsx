@@ -46,7 +46,7 @@ export default function MoviesScreen() {
   const [search, setSearch] = useState("");
   const moviesQuery = useMovies();
   const quick = useMediaQuickController();
-  const filterChips = useMemo(() => getLibraryFilterChips(), [locale]);
+  const filterChips = useMemo(() => getLibraryFilterChips(locale), [locale]);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const filteredMovies = moviesQuery.data
@@ -58,7 +58,7 @@ export default function MoviesScreen() {
     void moviesQuery.refetch().finally(() => {
       setIsRefreshing(false);
     });
-  }, [moviesQuery.refetch]);
+  }, [moviesQuery]);
 
   const refreshControl = (
     <RefreshControl

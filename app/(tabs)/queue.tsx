@@ -48,7 +48,7 @@ export default function QueueScreen() {
     void queueQuery.refetch().finally(() => {
       setIsRefreshing(false);
     });
-  }, [queueQuery.refetch]);
+  }, [queueQuery]);
 
   const refreshControl = (
     <RefreshControl

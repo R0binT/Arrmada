@@ -31,11 +31,18 @@ const interpolate = (
   });
 };
 
+/** Translate a message key for an explicit locale (EN fallback). */
+export const translateWith = (
+  locale: AppLocale,
+  key: MessageKey,
+  params?: Readonly<Record<string, string | number>>,
+): string => {
+  const primary = catalogs[locale][key] ?? catalogs.en[key] ?? key;
+  return interpolate(primary, params);
+};
+
 /** Translate a message key for the active locale (EN fallback). */
 export const t = (
   key: MessageKey,
   params?: Readonly<Record<string, string | number>>,
-): string => {
-  const primary = catalogs[activeLocale][key] ?? catalogs.en[key] ?? key;
-  return interpolate(primary, params);
-};
+): string => translateWith(activeLocale, key, params);

@@ -50,7 +50,7 @@ export default function SeriesScreen() {
   const [search, setSearch] = useState("");
   const seriesQuery = useSeriesList();
   const quick = useMediaQuickController();
-  const filterChips = useMemo(() => getLibraryFilterChips(), [locale]);
+  const filterChips = useMemo(() => getLibraryFilterChips(locale), [locale]);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const filteredSeries = seriesQuery.data
@@ -62,7 +62,7 @@ export default function SeriesScreen() {
     void seriesQuery.refetch().finally(() => {
       setIsRefreshing(false);
     });
-  }, [seriesQuery.refetch]);
+  }, [seriesQuery]);
 
   const refreshControl = (
     <RefreshControl

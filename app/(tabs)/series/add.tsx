@@ -87,7 +87,7 @@ export default function AddSeriesScreen() {
         return;
       }
       void lookupQuery.refetch();
-    }, [deviceOffline, lookupQuery.refetch, term]),
+    }, [deviceOffline, lookupQuery, term]),
   );
 
   const qualityProfileId = defaultsQuery.data?.defaultQualityProfileId;
@@ -197,8 +197,7 @@ export default function AddSeriesScreen() {
   }, [
     addMutation,
     deviceOffline,
-    grabMutation,
-    lookupQuery.refetch,
+    lookupQuery,
     qualityProfileId,
     queryClient,
     rootFolderPath,
@@ -295,12 +294,7 @@ export default function AddSeriesScreen() {
       return;
     }
     void lookupQuery.fetchNextPage();
-  }, [
-    lookupQuery.fetchNextPage,
-    lookupQuery.hasNextPage,
-    lookupQuery.isFetchNextPageError,
-    lookupQuery.isFetchingNextPage,
-  ]);
+  }, [lookupQuery]);
 
   return (
     <Screen>

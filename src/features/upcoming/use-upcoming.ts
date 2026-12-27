@@ -36,15 +36,11 @@ export const useUpcoming = (options: UseUpcomingOptions = {}) => {
   const visibleMonth = options.visibleMonth
     ? startOfMonth(options.visibleMonth)
     : undefined;
-  const monthKey = visibleMonth
-    ? `${visibleMonth.getFullYear()}-${visibleMonth.getMonth()}`
-    : "list";
-
   const range = useMemo(() => {
     // Liste: far horizon. Calendrier: only the visible month (± padding).
     if (!visibleMonth) return defaultCalendarRange();
     return calendarRangeForMonth(visibleMonth);
-  }, [monthKey, visibleMonth]);
+  }, [visibleMonth]);
 
   const radarrQuery = useQuery({
     queryKey: queryKeys.upcoming.radarr(range.start, range.end),
@@ -114,7 +110,7 @@ export const useUpcoming = (options: UseUpcomingOptions = {}) => {
     if (radarr) tasks.push(radarrQuery.refetch());
     if (sonarr) tasks.push(sonarrQuery.refetch());
     await Promise.all(tasks);
-  }, [radarr, radarrQuery.refetch, sonarr, sonarrQuery.refetch]);
+  }, [radarr, radarrQuery, sonarr, sonarrQuery]);
 
   const refetchService = useCallback(
     (service: ArrService) => {
@@ -124,7 +120,7 @@ export const useUpcoming = (options: UseUpcomingOptions = {}) => {
       }
       void sonarrQuery.refetch();
     },
-    [radarrQuery.refetch, sonarrQuery.refetch],
+    [radarrQuery, sonarrQuery],
   );
 
   return {

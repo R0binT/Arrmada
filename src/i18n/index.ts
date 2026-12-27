@@ -6,5 +6,5 @@ export {
   saveLanguagePreference,
 } from "@/i18n/language-preference";
 export { localeToBcp47, resolveLocale } from "@/i18n/resolve-locale";
-export { getI18nLocale, setI18nLocale, t } from "@/i18n/t";
+export { getI18nLocale, setI18nLocale, t, translateWith } from "@/i18n/t";
 export type { AppLocale, LanguagePreference } from "@/i18n/types";
