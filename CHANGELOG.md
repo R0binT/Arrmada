@@ -5,6 +5,29 @@ All notable changes to Arrmada are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.2](https://github.com/R0binT/Arrmada/compare/v1.7.1...v1.7.2) (2026-12-27)
+
+
+### Fixed
+
+* harden library, queue, details, and offline cache ([d4b293c](https://github.com/R0binT/Arrmada/commit/d4b293c52bf2c76ec4d468fe9219d24ff0ab2490))
+* harden library, queue, details, and offline cache ([b228a2b](https://github.com/R0binT/Arrmada/commit/b228a2b88e3ff656258d18f74351db61c1b9f859))
+
+
+### Maintenance
+
+* **deps-dev:** bump commitlint and testing-library ([534b032](https://github.com/R0binT/Arrmada/commit/534b032e495cfbd4977b463ba8204f88d3b5c3b2))
+* **deps:** bump GitHub Actions (CodeQL, Java, Gradle) ([8d2e2a0](https://github.com/R0binT/Arrmada/commit/8d2e2a0b24a681c3556e7a0a562af54de41c5161))
+* **deps:** bump GitHub Actions for CodeQL, Java, and Gradle ([ae817dc](https://github.com/R0binT/Arrmada/commit/ae817dca97837ac0ab68b12a978117ad6e2e077e))
+* **deps:** bump github/codeql-action from 4.39.1 to 4.39.6 ([c7a1d82](https://github.com/R0binT/Arrmada/commit/c7a1d82585df5dbddb743de9d707f6fd20ad21f2))
+* **deps:** bump github/codeql-action from 4.39.1 to 4.39.6 ([bc1614a](https://github.com/R0binT/Arrmada/commit/bc1614abca279dfef6378a8f2a1dcf21d9c143e4))
+* **deps:** bump gradle/actions from 6.4.1 to 6.5.0 ([dd9b24b](https://github.com/R0binT/Arrmada/commit/dd9b24b23a49cd6aff07e48ffeb774155440d210))
+* **deps:** bump gradle/actions from 6.4.1 to 6.5.0 ([87f92f1](https://github.com/R0binT/Arrmada/commit/87f92f1d3efafba7d2e45b7a03264d1cf6922530))
+* **deps:** ignore eslint majors and @react-native/* in Dependabot ([e8fcdb9](https://github.com/R0binT/Arrmada/commit/e8fcdb9ced5ec067ca73ee160d749f11817674fe))
+* **deps:** ignore eslint majors and @react-native/* in Dependabot ([cf83b46](https://github.com/R0binT/Arrmada/commit/cf83b469a6711cc52b4ca283633df0cfce83c0b5))
+* **deps:** ignore Expo-pinned packages in Dependabot ([6b8c26a](https://github.com/R0binT/Arrmada/commit/6b8c26aac4c33b851415e182c8e4b4fc4642218b))
+* **deps:** ignore Expo-pinned packages in Dependabot ([85151ba](https://github.com/R0binT/Arrmada/commit/85151babb652b476d5c27b14f1d919968f59336b))
+
 ## [1.7.1](https://github.com/R0binT/Arrmada/compare/v1.7.0...v1.7.1) (2026-12-14)
 
 
