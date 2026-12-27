@@ -87,7 +87,7 @@ export default function AddMovieScreen() {
         return;
       }
       void lookupQuery.refetch();
-    }, [deviceOffline, lookupQuery.refetch, term]),
+    }, [deviceOffline, lookupQuery, term]),
   );
 
   const qualityProfileId = defaultsQuery.data?.defaultQualityProfileId;
@@ -207,7 +207,7 @@ export default function AddMovieScreen() {
     addMutation,
     deviceOffline,
     grabMutation,
-    lookupQuery.refetch,
+    lookupQuery,
     qualityProfileId,
     queryClient,
     radarr,
@@ -304,12 +304,7 @@ export default function AddMovieScreen() {
       return;
     }
     void lookupQuery.fetchNextPage();
-  }, [
-    lookupQuery.fetchNextPage,
-    lookupQuery.hasNextPage,
-    lookupQuery.isFetchNextPageError,
-    lookupQuery.isFetchingNextPage,
-  ]);
+  }, [lookupQuery]);
 
   return (
     <Screen>

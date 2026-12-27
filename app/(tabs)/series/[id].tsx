@@ -230,7 +230,7 @@ export default function SeriesDetailScreen() {
         setDownloadBusy(false);
       }
     },
-    [grabMutation, queryClient, sonarr, t],
+    [grabMutation, queryClient, sonarr],
   );
 
   const handleDownloadSeries = useCallback(async () => {
@@ -255,7 +255,7 @@ export default function SeriesDetailScreen() {
     } finally {
       setDownloadBusy(false);
     }
-  }, [queryClient, seriesId, seriesQuery.data, sonarr, t]);
+  }, [queryClient, seriesId, seriesQuery.data, sonarr]);
 
   const openSeasonPicker = useCallback(
     (seasonNumber: number, releases: readonly ReleaseOffer[]) => {
@@ -329,7 +329,6 @@ export default function SeriesDetailScreen() {
       seasonsQuery.data,
       seriesId,
       sonarr,
-      t,
     ],
   );
 

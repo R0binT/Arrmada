@@ -8,6 +8,14 @@ import { createAddSeriesExecutor } from "../add-series";
 import { configureOpRegistry, getOpExecutor } from "../registry";
 import type { ArrOutboxItem } from "../../types";
 
+const createdQueryClients: QueryClient[] = [];
+
+const createTestQueryClient = (): QueryClient => {
+  const client = new QueryClient();
+  createdQueryClients.push(client);
+  return client;
+};
+
 const baseMoviePayload = {
   tmdbId: 550,
   qualityProfileId: 1,
@@ -37,12 +45,17 @@ describe("addMovie / addSeries ops", () => {
   afterEach(() => {
     resetPendingSyncIndex();
     configureOpRegistry({});
+    // clear() removes queries and cancels their pending GC timers,
+    // otherwise Jest's worker cannot exit gracefully.
+    while (createdQueryClients.length > 0) {
+      createdQueryClients.pop()?.clear();
+    }
   });
 
   it("execute calls radarr.addMovie with Arr fields only then clears optimistic row", async () => {
     const addMovie = jest.fn().mockResolvedValue({ id: 99 });
     const executor = createAddMovieExecutor({ addMovie });
-    const queryClient = new QueryClient();
+    const queryClient = createTestQueryClient();
     const optimistic: Movie = {
       id: -550,
       title: "Fight Club",
@@ -95,7 +108,7 @@ describe("addMovie / addSeries ops", () => {
   it("execute calls sonarr.addSeries with Arr fields only", async () => {
     const addSeries = jest.fn().mockResolvedValue({ id: 42 });
     const executor = createAddSeriesExecutor({ addSeries });
-    const queryClient = new QueryClient();
+    const queryClient = createTestQueryClient();
     queryClient.setQueryData(queryKeys.series.all, [
       { id: -78804, title: "The Boys" },
     ]);

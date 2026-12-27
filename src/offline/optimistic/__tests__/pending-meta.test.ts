@@ -17,6 +17,14 @@ import {
   subscribePendingSync,
 } from "../pending-sync-index";
 
+const createdQueryClients: QueryClient[] = [];
+
+const createTestQueryClient = (): QueryClient => {
+  const client = new QueryClient();
+  createdQueryClients.push(client);
+  return client;
+};
+
 describe("pending-meta", () => {
   afterEach(() => {
     resetPendingSyncIndex();
@@ -113,12 +121,17 @@ describe("pending-meta", () => {
 describe("addMovie optimistic cache patches", () => {
   afterEach(() => {
     resetPendingSyncIndex();
+    // clear() removes queries and cancels their pending GC timers,
+    // otherwise Jest's worker cannot exit gracefully.
+    while (createdQueryClients.length > 0) {
+      createdQueryClients.pop()?.clear();
+    }
   });
 
   it("apply inserts placeholder into movies list; rollback removes it", () => {
     const addMovie = jest.fn();
     const executor = createAddMovieExecutor({ addMovie });
-    const queryClient = new QueryClient();
+    const queryClient = createTestQueryClient();
     const existing: Movie = {
       id: 1,
       title: "Existing",

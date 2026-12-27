@@ -336,14 +336,14 @@ export const useHomeData = ({ isFocused }: UseHomeDataOptions) => {
     }
     await Promise.all(tasks);
   }, [
-    moviesQuery.refetch,
+    moviesQuery,
     radarr,
-    radarrHealthQuery.refetch,
-    radarrQueueQuery.refetch,
-    seriesQuery.refetch,
+    radarrHealthQuery,
+    radarrQueueQuery,
+    seriesQuery,
     sonarr,
-    sonarrHealthQuery.refetch,
-    sonarrQueueQuery.refetch,
+    sonarrHealthQuery,
+    sonarrQueueQuery,
   ]);
 
   const refetchService = useCallback(
@@ -359,12 +359,12 @@ export const useHomeData = ({ isFocused }: UseHomeDataOptions) => {
       void sonarrHealthQuery.refetch();
     },
     [
-      moviesQuery.refetch,
-      radarrHealthQuery.refetch,
-      radarrQueueQuery.refetch,
-      seriesQuery.refetch,
-      sonarrHealthQuery.refetch,
-      sonarrQueueQuery.refetch,
+      moviesQuery,
+      radarrHealthQuery,
+      radarrQueueQuery,
+      seriesQuery,
+      sonarrHealthQuery,
+      sonarrQueueQuery,
     ],
   );
 

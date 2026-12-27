@@ -31,7 +31,7 @@ export const useMediaQuickController = (
       navigatePrimaryDestination(destination);
       quick.clear();
     },
-    [quick.clear, shouldNavigate],
+    [quick, shouldNavigate],
   );
 
   const openPrimaryFromSelection = useCallback(
