@@ -14,11 +14,11 @@ export const checkAppUpdate = async (deps?: {
   }
   const fetched = await fetchLatestRelease({ fetchFn: deps?.fetchFn });
   if (!fetched.ok) {
-    return { status: "error", kind: "generic" };
+    return { status: "error", kind: fetched.error.kind };
   }
   const comparison = compareSemver(currentVersion, fetched.release.version);
   if (comparison === null) {
-    return { status: "error", kind: "generic" };
+    return { status: "error", kind: "parse" };
   }
   if (comparison >= 0) {
     return { status: "upToDate", currentVersion };
