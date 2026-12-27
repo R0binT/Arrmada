@@ -1,6 +1,12 @@
 import { mapHealth } from "../mappers/health";
 import { mapMovieCandidate, mapRadarrMovie } from "../mappers/movie";
-import { mapRadarrCredits, mapTvMazeCast } from "../mappers/cast";
+import {
+  mapRadarrCredits,
+  mapRadarrMediaCredits,
+  mapTvMazeCast,
+  mapTvMazeCrew,
+  mapTvMazeMediaCredits,
+} from "../mappers/cast";
 import { formatCrewLine } from "../mappers/crew-line";
 import { mapRatings, formatRatingLabel } from "../mappers/ratings";
 import { setI18nLocale } from "@/i18n";
@@ -792,5 +798,126 @@ describe("mappers", () => {
       { max: 2 },
     );
     expect(actual).toBe("Dir. A · Writer B");
+  });
+});
+
+describe("mapRadarrMediaCredits", () => {
+  it("returns empty credits for non-array payloads", () => {
+    expect(mapRadarrMediaCredits(null, "http://host")).toEqual({
+      cast: [],
+      crew: [],
+    });
+    expect(mapRadarrMediaCredits("nope", "http://host")).toEqual({
+      cast: [],
+      crew: [],
+    });
+  });
+
+  it("sorts cast by order, dedupes case-insensitively and caps at six", () => {
+    const actual = mapRadarrMediaCredits(
+      [
+        { type: "cast", personName: "Zoe", order: 5 },
+        { type: "cast", personName: "ada", order: 3 },
+        { type: "cast", personName: "Ada", order: 1 },
+        { type: "cast", personName: "Bea", order: 2 },
+        { type: "cast", personName: "Cara", order: 4 },
+        { type: "cast", personName: "Dora", order: 0 },
+        { type: "cast", personName: "Eve", order: 6 },
+        { type: "cast", personName: "Fay", order: 7 },
+        { type: "crew", personName: "Ignored", job: "director" },
+      ],
+      "http://host",
+    );
+    expect(actual.cast.map((member) => member.name)).toEqual([
+      "Dora",
+      "Ada",
+      "Bea",
+      "Cara",
+      "Zoe",
+      "Eve",
+    ]);
+  });
+
+  it("keeps only key crew jobs, deduped by job and name", () => {
+    const actual = mapRadarrMediaCredits(
+      [
+        { type: "crew", personName: "Ava", job: "Director" },
+        { type: "crew", personName: "ava", job: "director" },
+        { type: "crew", personName: "Bo", job: "Showrunner" },
+        { type: "crew", personName: "Cy", job: "Editor" },
+        { type: "crew", personName: "De", job: " writers " },
+        { type: "crew", personName: "", job: "Director" },
+      ],
+      "http://host",
+    );
+    expect(actual.crew).toEqual([
+      { name: "Ava", job: "Director" },
+      { name: "Bo", job: "Showrunner" },
+      { name: "De", job: "writers" },
+    ]);
+  });
+
+  it("resolves headshot images preferring remoteUrl and joining local paths", () => {
+    const actual = mapRadarrMediaCredits(
+      [
+        {
+          type: "cast",
+          personName: "Ada",
+          order: 1,
+          images: [
+            { coverType: "poster", remoteUrl: "https://cdn/poster.jpg" },
+            { coverType: "headshot", url: "MediaCover/ada.jpg" },
+          ],
+        },
+        {
+          type: "cast",
+          personName: "Bea",
+          order: 2,
+          images: [{ coverType: "headshot", remoteUrl: "https://cdn/bea.jpg" }],
+        },
+      ],
+      "http://192.168.1.10:7878/",
+    );
+    expect(actual.cast).toEqual([
+      { name: "Ada", photoUrl: "http://192.168.1.10:7878/MediaCover/ada.jpg" },
+      { name: "Bea", photoUrl: "https://cdn/bea.jpg" },
+    ]);
+  });
+});
+
+describe("mapTvMazeCrew", () => {
+  it("returns empty crew for non-array payloads", () => {
+    expect(mapTvMazeCrew(null)).toEqual([]);
+  });
+
+  it("keeps key crew jobs with trimmed person names", () => {
+    const actual = mapTvMazeCrew([
+      { type: "Director", person: { name: "Ava Sharp" } },
+      { type: " director ", person: { name: "  Bo Lin " } },
+      { type: "Editor", person: { name: "Cy Kim" } },
+      { type: "Director", person: { name: "Ava Sharp" } },
+      { type: "Director", person: {} },
+    ]);
+    expect(actual).toEqual([
+      { name: "Ava Sharp", job: "Director" },
+      { name: "Bo Lin", job: "director" },
+    ]);
+  });
+});
+
+describe("mapTvMazeMediaCredits", () => {
+  it("combines cast and crew and defaults crew to empty", () => {
+    const cast = [
+      { person: { name: "Ada", image: { medium: "https://cdn/ada.jpg" } } },
+    ];
+    const crew = [{ type: "Creator", person: { name: "Bo" } }];
+    expect(mapTvMazeMediaCredits(cast, crew)).toEqual({
+      cast: [{ name: "Ada", photoUrl: "https://cdn/ada.jpg" }],
+      crew: [{ name: "Bo", job: "Creator" }],
+    });
+    expect(mapTvMazeMediaCredits(cast)).toEqual({
+      cast: [{ name: "Ada", photoUrl: "https://cdn/ada.jpg" }],
+      crew: [],
+    });
   });
 });
