@@ -1,5 +1,5 @@
 import { router, useFocusEffect } from "expo-router";
-import { useCallback, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import {
   ActivityIndicator,
   FlatList,
@@ -48,16 +48,28 @@ export default function UpcomingScreen() {
     startOfMonth(new Date()),
   );
   const upcoming = useUpcoming(viewMode === "calendar" ? { visibleMonth } : {});
+  const userChangedViewMode = useRef(false);
 
   useFocusEffect(
     useCallback(() => {
-      void loadUpcomingViewMode().then(setViewMode);
+      let cancelled = false;
+      void loadUpcomingViewMode()
+        .then((mode) => {
+          if (!cancelled && !userChangedViewMode.current) {
+            setViewMode(mode);
+          }
+        })
+        .catch(() => undefined);
+      return () => {
+        cancelled = true;
+      };
     }, []),
   );
 
   const handleSetViewMode = useCallback((mode: UpcomingViewMode) => {
+    userChangedViewMode.current = true;
     setViewMode(mode);
-    void saveUpcomingViewMode(mode);
+    void saveUpcomingViewMode(mode).catch(() => undefined);
   }, []);
 
   const handleOpenSettings = useCallback(() => {
@@ -78,7 +90,10 @@ export default function UpcomingScreen() {
     });
   }, []);
 
-  const listEmpty = !upcoming.isLoading && upcoming.items.length === 0;
+  const listEmpty =
+    !upcoming.isLoading &&
+    upcoming.items.length === 0 &&
+    upcoming.networkErrors.length === 0;
 
   const renderToggle = (mode: UpcomingViewMode, label: string, a11y: string) => {
     const selected = viewMode === mode;

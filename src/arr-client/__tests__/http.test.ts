@@ -116,4 +116,18 @@ describe("createArrHttp", () => {
     await expectation;
     jest.useRealTimers();
   });
+
+  it("treats empty DELETE 200 body as success", async () => {
+    globalThis.fetch = jest.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      text: async () => "",
+      json: async () => {
+        throw new SyntaxError("Unexpected end of JSON input");
+      },
+    }) as unknown as typeof fetch;
+
+    const http = createArrHttp("http://192.168.1.10:7878", "secret");
+    await expect(http.deleteJson("/api/v3/movie/1")).resolves.toBeUndefined();
+  });
 });

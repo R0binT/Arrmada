@@ -25,6 +25,10 @@ import { startQueueBurstFromCache } from "@/features/queue/start-queue-burst";
 import { useArrClients } from "@/hooks/use-arr-clients";
 import { t } from "@/i18n";
 import { readTmdbApiKeyFromProcessEnv } from "@/lib/env-tmdb-api-key";
+import {
+  invalidateSeriesLibraryQueries,
+  invalidateUpcomingQueries,
+} from "@/lib/invalidate-arr-queries";
 import { queryKeys } from "@/lib/query-keys";
 import type { OptimisticAddSeriesPayload } from "@/offline/optimistic/pending-meta";
 import {
@@ -148,11 +152,11 @@ export const useSeriesLookup = (term: string) => {
   const trimmed = term.trim();
   const hasTmdbKey = Boolean(readTmdbApiKeyFromProcessEnv());
 
+  const arrUnreachable = !sonarr || status.sonarr === "unreachable";
   const query = useInfiniteQuery({
-    queryKey: queryKeys.series.lookup(trimmed),
+    queryKey: queryKeys.series.lookup(trimmed, !arrUnreachable),
     queryFn: async ({ pageParam }) => {
       const apiKey = readTmdbApiKeyFromProcessEnv();
-      const arrUnreachable = !sonarr || status.sonarr === "unreachable";
       if (arrUnreachable && apiKey) {
         return lookupSeriesWithTmdb({
           term: trimmed,
@@ -209,7 +213,7 @@ export const useSeriesCandidatePreview = (tvdbId: number) => {
   const status = useOfflineStatus();
   const arrUnreachable = !sonarr || status.sonarr === "unreachable";
   return useQuery({
-    queryKey: queryKeys.series.preview(tvdbId),
+    queryKey: queryKeys.series.preview(tvdbId, !arrUnreachable),
     queryFn: async () => {
       const cachedEntries = queryClient.getQueriesData<{
         readonly pages: readonly LookupCandidatePage[];
@@ -286,7 +290,7 @@ export const useAddSeries = () => {
       if (isQueuedArrWrite(result)) {
         return;
       }
-      await queryClient.invalidateQueries({ queryKey: queryKeys.series.all });
+      await invalidateSeriesLibraryQueries(queryClient);
     },
   });
 };
@@ -467,7 +471,7 @@ export const useUpdateSeriesMonitored = () => {
         return;
       }
       queryClient.setQueryData(queryKeys.series.detail(result.id), result);
-      await queryClient.invalidateQueries({ queryKey: queryKeys.series.all });
+      await invalidateSeriesLibraryQueries(queryClient);
     },
   });
 };
@@ -505,6 +509,7 @@ export const useUpdateEpisodeMonitored = () => {
       await queryClient.invalidateQueries({
         queryKey: queryKeys.series.seasons(input.seriesId),
       });
+      await invalidateUpcomingQueries(queryClient);
     },
   });
 };
@@ -519,10 +524,16 @@ export const useDeleteEpisodeFile = () => {
     mutationFn: async (input: { seriesId: number; episodeFileId: number }) => {
       assertCanMutateArr(status);
       if (shouldEnqueueArrWrite(status, "sonarr")) {
+        const seasons = queryClient.getQueryData<Season[]>(
+          queryKeys.series.seasons(input.seriesId),
+        );
         const item = await dispatcher.enqueue({
           service: "sonarr",
           type: "deleteEpisodeFile",
-          payload: input,
+          payload: {
+            ...input,
+            ...(seasons !== undefined ? { seasons } : {}),
+          },
         });
         return { queued: true as const, id: item.id };
       }
@@ -540,7 +551,7 @@ export const useDeleteEpisodeFile = () => {
         queryClient.invalidateQueries({
           queryKey: queryKeys.series.detail(input.seriesId),
         }),
-        queryClient.invalidateQueries({ queryKey: queryKeys.series.all }),
+        invalidateSeriesLibraryQueries(queryClient),
       ]);
     },
     onError: async (_error, input) => {
@@ -602,11 +613,11 @@ export const useDeleteSeries = () => {
       queryClient.removeQueries({
         queryKey: queryKeys.series.seasons(input.seriesId),
       });
-      await queryClient.invalidateQueries({ queryKey: queryKeys.series.all });
+      await invalidateSeriesLibraryQueries(queryClient);
     },
     onError: async () => {
       // Server may have deleted already if the client timed out mid-request.
-      await queryClient.invalidateQueries({ queryKey: queryKeys.series.all });
+      await invalidateSeriesLibraryQueries(queryClient);
     },
   });
 };

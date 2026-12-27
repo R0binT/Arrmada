@@ -6,6 +6,7 @@ import type { ArrOutboxItem } from "./types";
 type Listener = () => void;
 
 let snapshot: readonly ArrOutboxItem[] = [];
+let corrupt = false;
 const listeners = new Set<Listener>();
 
 const notifyListeners = (): void => {
@@ -22,7 +23,24 @@ const setSnapshot = (items: readonly ArrOutboxItem[]): void => {
 const isArrOutboxItemArray = (value: unknown): value is ArrOutboxItem[] =>
   Array.isArray(value);
 
+export class CorruptOutboxError extends Error {
+  constructor() {
+    super("Arr outbox storage is corrupt.");
+    this.name = "CorruptOutboxError";
+  }
+}
+
 export const getOutboxSnapshot = (): readonly ArrOutboxItem[] => snapshot;
+
+export const getOutboxCorrupt = (): boolean => corrupt;
+
+const setCorrupt = (next: boolean): void => {
+  if (corrupt === next) {
+    return;
+  }
+  corrupt = next;
+  notifyListeners();
+};
 
 export const subscribeOutbox = (listener: Listener): (() => void) => {
   listeners.add(listener);
@@ -33,25 +51,29 @@ export const subscribeOutbox = (listener: Listener): (() => void) => {
 
 /**
  * Loads the durable mutation outbox from AsyncStorage.
- * Returns an empty array when missing or corrupt.
+ * Throws when stored JSON is corrupt so a later save cannot wipe pending writes.
  */
 export const loadOutbox = async (): Promise<readonly ArrOutboxItem[]> => {
   const raw = await AsyncStorage.getItem(OUTBOX_STORAGE_KEY);
   if (raw === null) {
+    setCorrupt(false);
     setSnapshot([]);
     return [];
   }
   try {
     const parsed: unknown = JSON.parse(raw);
     if (!isArrOutboxItemArray(parsed)) {
-      setSnapshot([]);
-      return [];
+      throw new CorruptOutboxError();
     }
+    setCorrupt(false);
     setSnapshot(parsed);
     return parsed;
-  } catch {
-    setSnapshot([]);
-    return [];
+  } catch (error) {
+    setCorrupt(true);
+    if (error instanceof CorruptOutboxError) {
+      throw error;
+    }
+    throw new CorruptOutboxError();
   }
 };
 
@@ -62,11 +84,13 @@ export const saveOutbox = async (
   items: readonly ArrOutboxItem[],
 ): Promise<void> => {
   await AsyncStorage.setItem(OUTBOX_STORAGE_KEY, JSON.stringify(items));
+  setCorrupt(false);
   setSnapshot(items);
 };
 
 /** Test helper — clears the in-memory outbox snapshot and listeners. */
 export const resetOutboxSnapshotForTests = (): void => {
   snapshot = [];
+  corrupt = false;
   listeners.clear();
 };

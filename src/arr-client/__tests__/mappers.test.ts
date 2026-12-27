@@ -63,6 +63,32 @@ describe("mappers", () => {
     });
   });
 
+  it("falls back to the local poster URL when remoteUrl is empty", () => {
+    const actual = mapRadarrMovie(
+      {
+        id: 1,
+        title: "Night Harbor",
+        year: 2024,
+        monitored: true,
+        hasFile: false,
+        status: "released",
+        overview: "A foggy pier.",
+        qualityProfileId: 4,
+        images: [
+          {
+            coverType: "poster",
+            remoteUrl: "",
+            url: "/MediaCover/1/poster.jpg",
+          },
+        ],
+      },
+      "http://192.168.1.10:7878",
+    );
+    expect(actual.posterUrl).toBe(
+      "http://192.168.1.10:7878/MediaCover/1/poster.jpg",
+    );
+  });
+
   it("maps radarr movie file quality, size, genres, runtime, studio when present", () => {
     const actual = mapRadarrMovie(
       {
@@ -473,6 +499,97 @@ describe("mappers", () => {
     expect(actual.status).toBe("downloading");
     expect(actual.service).toBe("radarr");
     expect(actual.canPause).toBe(true);
+    expect(actual.etaSeconds).toBe(600);
+  });
+
+  it("parses Servarr timeleft with a day prefix", () => {
+    const actual = mapQueueItem(
+      {
+        id: 9,
+        title: "Night.Harbor.2024.1080p.WEB-DL.x264",
+        status: "downloading",
+        size: 1000,
+        sizeleft: 250,
+        timeleft: "1.02:03:04",
+        trackedDownloadState: "downloading",
+        movie: { title: "Night Harbor", images: [] },
+      },
+      "radarr",
+      "http://192.168.1.10:7878",
+    );
+    expect(actual.etaSeconds).toBe(86_400 + 2 * 3600 + 3 * 60 + 4);
+  });
+
+  it("parses Servarr timeleft with fractional seconds", () => {
+    const actual = mapQueueItem(
+      {
+        id: 9,
+        title: "Night.Harbor.2024.1080p.WEB-DL.x264",
+        status: "downloading",
+        size: 1000,
+        sizeleft: 250,
+        timeleft: "00:10:00.1234567",
+        trackedDownloadState: "downloading",
+        movie: { title: "Night Harbor", images: [] },
+      },
+      "radarr",
+      "http://192.168.1.10:7878",
+    );
+    expect(actual.etaSeconds).toBe(600);
+  });
+
+  it("rounds a sub-second Servarr timeleft up to one second", () => {
+    const actual = mapQueueItem(
+      {
+        id: 9,
+        title: "Night.Harbor.2024.1080p.WEB-DL.x264",
+        status: "downloading",
+        size: 1000,
+        sizeleft: 10,
+        timeleft: "00:00:00.9000000",
+        trackedDownloadState: "downloading",
+        movie: { title: "Night Harbor", images: [] },
+      },
+      "radarr",
+      "http://192.168.1.10:7878",
+    );
+    expect(actual.etaSeconds).toBe(1);
+  });
+
+  it("parses Servarr timeleft with a day prefix and fractional seconds", () => {
+    const actual = mapQueueItem(
+      {
+        id: 9,
+        title: "Night.Harbor.2024.1080p.WEB-DL.x264",
+        status: "downloading",
+        size: 1000,
+        sizeleft: 250,
+        timeleft: "1.02:03:04.1234567",
+        trackedDownloadState: "downloading",
+        movie: { title: "Night Harbor", images: [] },
+      },
+      "radarr",
+      "http://192.168.1.10:7878",
+    );
+    expect(actual.etaSeconds).toBe(86_400 + 2 * 3600 + 3 * 60 + 4);
+  });
+
+  it("maps downloadClientUnavailable to failed", () => {
+    const actual = mapQueueItem(
+      {
+        id: 9,
+        title: "Night.Harbor.2024.1080p.WEB-DL.x264",
+        status: "downloadClientUnavailable",
+        size: 1000,
+        sizeleft: 250,
+        movie: { title: "Night Harbor", images: [] },
+      },
+      "radarr",
+      "http://192.168.1.10:7878",
+    );
+    expect(actual.status).toBe("failed");
+    expect(actual.canPause).toBe(false);
+    expect(actual.canGrab).toBe(true);
   });
 
   it("maps queue item movieId from nested movie", () => {

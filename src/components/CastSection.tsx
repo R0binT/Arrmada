@@ -1,7 +1,7 @@
-import { Image } from "expo-image";
 import { ScrollView, StyleSheet, View } from "react-native";
 
 import type { CastMember } from "@/arr-client";
+import { ArrRemoteImage } from "@/components/ArrRemoteImage";
 import { t } from "@/i18n";
 import { colors, radii } from "@/lib/theme";
 import { useUiSize } from "@/lib/UiSizeProvider";
@@ -55,10 +55,10 @@ export const CastSection = ({ members, title }: CastSectionProps) => {
               ]}
             >
               {member.photoUrl ? (
-                <Image
+                <ArrRemoteImage
                   accessibilityIgnoresInvertColors
                   contentFit="cover"
-                  source={{ uri: member.photoUrl }}
+                  uri={member.photoUrl}
                   style={StyleSheet.absoluteFill}
                   transition={180}
                 />

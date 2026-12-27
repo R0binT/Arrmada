@@ -1,4 +1,5 @@
 import { createArrHttp, DELETE_WITH_FILES_TIMEOUT_MS } from "../http";
+import { fetchAllQueueRecords } from "../queue-pages";
 import { mapCalendarEpisode } from "../mappers/calendar";
 import { mapTvMazeCast, mapTvMazeMediaCredits } from "../mappers/cast";
 import { mapHealth } from "../mappers/health";
@@ -30,14 +31,12 @@ import type {
   ServiceHealth,
 } from "../types";
 
-const extractQueueRecords = (
-  raw: { records?: unknown[] } | unknown[],
-): unknown[] => (Array.isArray(raw) ? raw : (raw.records ?? []));
-
 const asRecord = (raw: unknown): Record<string, unknown> | null => {
   if (typeof raw !== "object" || raw === null) return null;
   return raw as Record<string, unknown>;
 };
+
+const TVMAZE_TIMEOUT_MS = 15_000;
 
 const findSeriesLookupPayload = (
   raw: unknown[],
@@ -47,7 +46,21 @@ const findSeriesLookupPayload = (
     const obj = asRecord(item);
     return obj !== null && Number(obj.tvdbId) === tvdbId;
   });
-  return asRecord(match ?? raw[0] ?? null);
+  return asRecord(match ?? null);
+};
+
+const fetchTvMazeJson = async (url: string): Promise<unknown> => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TVMAZE_TIMEOUT_MS);
+  try {
+    const response = await fetch(url, { signal: controller.signal });
+    if (!response.ok) {
+      throw new Error(`TVMaze request failed (${response.status}).`);
+    }
+    return (await response.json()) as unknown;
+  } finally {
+    clearTimeout(timer);
+  }
 };
 
 export const createSonarrClient = (baseUrl: string, apiKey: string) => {
@@ -73,17 +86,12 @@ export const createSonarrClient = (baseUrl: string, apiKey: string) => {
       const series = mapSonarrSeries(seriesRaw, baseUrl);
       if (series.tvMazeId === undefined) return { cast: [], crew: [] };
       const showId = encodeURIComponent(String(series.tvMazeId));
-      const [castResponse, crewResponse] = await Promise.all([
-        fetch(`https://api.tvmaze.com/shows/${showId}/cast`),
-        fetch(`https://api.tvmaze.com/shows/${showId}/crew`),
+      const [castRaw, crewRaw] = await Promise.all([
+        fetchTvMazeJson(`https://api.tvmaze.com/shows/${showId}/cast`),
+        fetchTvMazeJson(`https://api.tvmaze.com/shows/${showId}/crew`).catch(
+          () => [],
+        ),
       ]);
-      if (!castResponse.ok) {
-        throw new Error(`TVMaze cast request failed (${castResponse.status}).`);
-      }
-      const castRaw: unknown = await castResponse.json();
-      const crewRaw: unknown = crewResponse.ok
-        ? await crewResponse.json()
-        : [];
       return mapTvMazeMediaCredits(castRaw, crewRaw);
     },
     getEpisodeGuestStars: async (
@@ -100,8 +108,7 @@ export const createSonarrClient = (baseUrl: string, apiKey: string) => {
       const season = encodeURIComponent(String(seasonNumber));
       const number = encodeURIComponent(String(episodeNumber));
       const controller = new AbortController();
-      const timeoutMs = 15_000;
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      const timer = setTimeout(() => controller.abort(), TVMAZE_TIMEOUT_MS);
       try {
         const response = await fetch(
           `https://api.tvmaze.com/shows/${showId}/episodebynumber?season=${season}&number=${number}&embed=guestcast`,
@@ -303,12 +310,11 @@ export const createSonarrClient = (baseUrl: string, apiKey: string) => {
         .filter((item): item is CalendarEpisode => item !== null);
     },
     getQueue: async (): Promise<QueueItem[]> => {
-      const raw = await http.getJson<{ records?: unknown[] } | unknown[]>(
-        "/api/v3/queue?includeSeries=true&includeEpisode=true",
+      const records = await fetchAllQueueRecords(
+        http,
+        "includeSeries=true&includeEpisode=true&includeUnknownSeriesItems=true",
       );
-      return extractQueueRecords(raw).map((item) =>
-        mapQueueItem(item, "sonarr", baseUrl),
-      );
+      return records.map((item) => mapQueueItem(item, "sonarr", baseUrl));
     },
     removeQueueItem: (
       id: number,

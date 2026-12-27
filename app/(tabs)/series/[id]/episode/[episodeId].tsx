@@ -216,7 +216,36 @@ export default function EpisodeDetailScreen() {
     );
   }, [deleteFileMutation, episode, seriesId]);
 
-  if (seriesQuery.isLoading || seasonsQuery.isLoading) {
+  if (
+    !Number.isFinite(seriesId) ||
+    seriesId <= 0 ||
+    !Number.isFinite(episodeId) ||
+    episodeId <= 0
+  ) {
+    return (
+      <Screen>
+        <View style={{ marginBottom: scaledSpace.md }}>
+          <IconButton
+            accessibilityLabel={t("action.back")}
+            icon="←"
+            onPress={handleBack}
+          />
+        </View>
+        <ErrorBanner
+          message={
+            !Number.isFinite(seriesId) || seriesId <= 0
+              ? t("detail.seriesMissing")
+              : t("detail.episodeMissing")
+          }
+        />
+      </Screen>
+    );
+  }
+
+  if (
+    (seriesQuery.isLoading && !seriesQuery.data) ||
+    (seasonsQuery.isLoading && !seasonsQuery.data)
+  ) {
     return (
       <Screen>
         <DetailLoadingSkeleton
@@ -227,7 +256,7 @@ export default function EpisodeDetailScreen() {
     );
   }
 
-  if (seriesQuery.isError || !seriesQuery.data) {
+  if (!seriesQuery.data) {
     return (
       <Screen>
         <View style={{ marginBottom: scaledSpace.md }}>
@@ -246,7 +275,7 @@ export default function EpisodeDetailScreen() {
     );
   }
 
-  if (seasonsQuery.isError) {
+  if (!seasonsQuery.data) {
     return (
       <Screen>
         <View style={{ marginBottom: scaledSpace.md }}>
@@ -344,6 +373,21 @@ export default function EpisodeDetailScreen() {
         }
         title={episodeTitle}
       />
+
+      {seriesQuery.isError ? (
+        <ErrorBanner
+          message={getErrorMessage(seriesQuery.error)}
+          onRetry={() => void seriesQuery.refetch()}
+          onSettings={handleOpenSettings}
+        />
+      ) : null}
+      {seasonsQuery.isError ? (
+        <ErrorBanner
+          message={getErrorMessage(seasonsQuery.error)}
+          onRetry={() => void seasonsQuery.refetch()}
+          onSettings={handleOpenSettings}
+        />
+      ) : null}
 
       <Animated.View
         entering={createFadeSlideUp(reduceMotion, 0)}

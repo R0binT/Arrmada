@@ -89,7 +89,7 @@ export default function MoviesScreen() {
   ];
   const filterLabelStyle = { fontSize: fontSize(12), fontFamily: fonts.uiMedium };
 
-  if (!moviesQuery.isLoading && moviesQuery.isError) {
+  if (!moviesQuery.isLoading && moviesQuery.isError && !moviesQuery.data) {
     return (
       <Screen>
         <View style={[styles.header, { marginBottom: scaledSpace.md }]}>
@@ -127,6 +127,16 @@ export default function MoviesScreen() {
           variant="outline"
         />
       </View>
+
+      {moviesQuery.isError ? (
+        <View style={{ marginBottom: scaledSpace.md }}>
+          <ErrorBanner
+            message={getErrorMessage(moviesQuery.error)}
+            onRetry={() => void moviesQuery.refetch()}
+            onSettings={handleOpenSettings}
+          />
+        </View>
+      ) : null}
 
       <TextInput
         accessibilityLabel={t("library.searchMoviesA11y")}

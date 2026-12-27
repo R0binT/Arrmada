@@ -1,6 +1,6 @@
-import { Image } from "expo-image";
 import { StyleSheet, View } from "react-native";
 
+import { ArrRemoteImage } from "@/components/ArrRemoteImage";
 import { ProgressBar } from "@/components/ProgressBar";
 import type {
   MediaQuickAddActions,
@@ -126,11 +126,11 @@ export const MediaQuickPanel = ({
                   { height: posterSize * 1.5, width: posterSize },
                 ]}
               >
-                <Image
+                <ArrRemoteImage
                   accessibilityIgnoresInvertColors
                   contentFit="cover"
                   pointerEvents="none"
-                  source={{ uri: viewModel.posterUrl }}
+                  uri={viewModel.posterUrl}
                   style={StyleSheet.absoluteFill}
                   transition={180}
                 />

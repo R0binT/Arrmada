@@ -2,6 +2,8 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import { OUTBOX_STORAGE_KEY } from "../../constants";
 import {
+  CorruptOutboxError,
+  getOutboxCorrupt,
   getOutboxSnapshot,
   loadOutbox,
   resetOutboxSnapshotForTests,
@@ -45,10 +47,17 @@ describe("outbox storage", () => {
     expect(actual).toEqual(inputItems);
   });
 
-  it("returns empty array when missing or corrupt", async () => {
+  it("returns empty array when missing", async () => {
     expect(await loadOutbox()).toEqual([]);
+  });
+
+  it("throws when stored JSON is corrupt", async () => {
     await AsyncStorage.setItem(OUTBOX_STORAGE_KEY, "{not-json");
-    expect(await loadOutbox()).toEqual([]);
+    await expect(loadOutbox()).rejects.toBeInstanceOf(CorruptOutboxError);
+    expect(getOutboxCorrupt()).toBe(true);
+    await AsyncStorage.setItem(OUTBOX_STORAGE_KEY, JSON.stringify({ nope: true }));
+    await expect(loadOutbox()).rejects.toBeInstanceOf(CorruptOutboxError);
+    expect(getOutboxCorrupt()).toBe(true);
   });
 
   it("notifies subscribers when saveOutbox updates the snapshot", async () => {

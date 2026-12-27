@@ -1,4 +1,5 @@
 export { AppLogo } from "@/components/AppLogo";
+export { ArrRemoteImage } from "@/components/ArrRemoteImage";
 export { ArrServiceLogo } from "@/components/ArrServiceLogo";
 export { AudioChoiceSheet } from "@/components/AudioChoiceSheet";
 export { CastSection } from "@/components/CastSection";

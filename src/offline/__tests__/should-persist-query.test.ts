@@ -7,6 +7,16 @@ describe("shouldPersistQuery", () => {
     expect(shouldPersistQuery({ queryKey: ["movies", "lookup", "matrix"] })).toBe(
       false,
     );
+    expect(
+      shouldPersistQuery({
+        queryKey: ["movies", "lookup", "matrix", true],
+      }),
+    ).toBe(false);
+    expect(
+      shouldPersistQuery({
+        queryKey: ["movies", "preview", 42, true],
+      }),
+    ).toBe(false);
     expect(shouldPersistQuery({ queryKey: ["movies", 1, "releases"] })).toBe(
       false,
     );

@@ -1,4 +1,5 @@
 import { createArrHttp, DELETE_WITH_FILES_TIMEOUT_MS } from "../http";
+import { fetchAllQueueRecords } from "../queue-pages";
 import { mapCalendarMovie } from "../mappers/calendar";
 import { mapRadarrMediaCredits } from "../mappers/cast";
 import { mapHealth } from "../mappers/health";
@@ -21,10 +22,6 @@ import type {
     ReleaseOffer,
     ServiceHealth,
 } from "../types";
-
-const extractQueueRecords = (
-  raw: { records?: unknown[] } | unknown[],
-): unknown[] => (Array.isArray(raw) ? raw : (raw.records ?? []));
 
 const asRecord = (raw: unknown): Record<string, unknown> | null => {
   if (typeof raw !== "object" || raw === null) return null;
@@ -172,12 +169,11 @@ export const createRadarrClient = (baseUrl: string, apiKey: string) => {
         .filter((item): item is CalendarMovie => item !== null);
     },
     getQueue: async (): Promise<QueueItem[]> => {
-      const raw = await http.getJson<{ records?: unknown[] } | unknown[]>(
-        "/api/v3/queue?includeMovie=true",
+      const records = await fetchAllQueueRecords(
+        http,
+        "includeMovie=true&includeUnknownMovieItems=true",
       );
-      return extractQueueRecords(raw).map((item) =>
-        mapQueueItem(item, "radarr", baseUrl),
-      );
+      return records.map((item) => mapQueueItem(item, "radarr", baseUrl));
     },
     removeQueueItem: (
       id: number,

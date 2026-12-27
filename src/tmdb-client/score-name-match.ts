@@ -12,3 +12,9 @@ export const scoreNameMatch = (
   if (n.includes(q)) return 1;
   return 0;
 };
+
+/** Exact or prefix matches only — substring hits hijack title search. */
+export const STRONG_NAME_MATCH_SCORE = 2;
+
+export const isStrongNameMatch = (query: string, name: string): boolean =>
+  scoreNameMatch(query, name) >= STRONG_NAME_MATCH_SCORE;

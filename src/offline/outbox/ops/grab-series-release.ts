@@ -1,5 +1,6 @@
-import type { OpExecutor } from "../dispatcher";
+import type { OpExecutor, OpExecutorContext } from "../dispatcher";
 import type { ArrOutboxItem } from "../types";
+import { refreshQueueAfterWrite } from "./refresh-queue-after-write";
 
 type GrabSeriesReleasePayload = {
   readonly guid: string;
@@ -36,11 +37,15 @@ const requirePayload = (item: ArrOutboxItem): GrabSeriesReleasePayload => {
 export const createGrabSeriesReleaseExecutor = (
   client: GrabSeriesReleaseClient,
 ): OpExecutor => ({
-  execute: async (item: ArrOutboxItem): Promise<void> => {
+  execute: async (
+    item: ArrOutboxItem,
+    ctx: OpExecutorContext,
+  ): Promise<void> => {
     const payload = requirePayload(item);
     await client.grabRelease({
       guid: payload.guid,
       indexerId: payload.indexerId,
     });
+    refreshQueueAfterWrite(ctx);
   },
 });

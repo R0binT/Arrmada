@@ -1,5 +1,6 @@
-import type { OpExecutor } from "../dispatcher";
+import type { OpExecutor, OpExecutorContext } from "../dispatcher";
 import type { ArrOutboxItem } from "../types";
+import { refreshQueueAfterWrite } from "./refresh-queue-after-write";
 
 type MovieSearchPayload = {
   readonly movieId: number;
@@ -33,8 +34,12 @@ const requirePayload = (item: ArrOutboxItem): MovieSearchPayload => {
 export const createMovieSearchExecutor = (
   client: MovieSearchClient,
 ): OpExecutor => ({
-  execute: async (item: ArrOutboxItem): Promise<void> => {
+  execute: async (
+    item: ArrOutboxItem,
+    ctx: OpExecutorContext,
+  ): Promise<void> => {
     const payload = requirePayload(item);
     await client.command("MoviesSearch", { movieIds: [payload.movieId] });
+    refreshQueueAfterWrite(ctx);
   },
 });

@@ -464,6 +464,25 @@ describe("createSonarrClient", () => {
     expect(url).toContain("seriesId=7");
     expect(url).toContain("seasonNumber=1");
   });
+
+  it("refuses addSeries when lookup tvdbId does not match", async () => {
+    const fetchMock = jest.fn().mockResolvedValue({
+      ok: true,
+      status: 200,
+      json: async () => [{ tvdbId: 999, title: "Wrong Show" }],
+    });
+    globalThis.fetch = fetchMock as unknown as typeof fetch;
+
+    const client = createSonarrClient("http://192.168.1.10:8989", "k");
+    await expect(
+      client.addSeries({
+        tvdbId: 5,
+        qualityProfileId: 1,
+        rootFolderPath: "/tv",
+      }),
+    ).rejects.toThrow("Series not found in Sonarr lookup.");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
 });
 
 describe("createRadarrClient calendar", () => {

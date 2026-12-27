@@ -465,7 +465,22 @@ export default function SeriesDetailScreen() {
     });
   }, []);
 
-  if (seriesQuery.isLoading) {
+  if (!Number.isFinite(seriesId) || seriesId <= 0) {
+    return (
+      <Screen>
+        <View style={{ marginBottom: scaledSpace.md }}>
+          <IconButton
+            accessibilityLabel={t("action.back")}
+            icon="←"
+            onPress={handleBack}
+          />
+        </View>
+        <ErrorBanner message={t("detail.seriesMissing")} />
+      </Screen>
+    );
+  }
+
+  if (seriesQuery.isLoading && !seriesQuery.data) {
     return (
       <Screen>
         <DetailLoadingSkeleton
@@ -476,7 +491,7 @@ export default function SeriesDetailScreen() {
     );
   }
 
-  if (seriesQuery.isError || !seriesQuery.data) {
+  if (!seriesQuery.data) {
     return (
       <Screen>
         <View style={{ marginBottom: scaledSpace.md }}>
@@ -555,6 +570,14 @@ export default function SeriesDetailScreen() {
         title={series.title}
       />
 
+      {seriesQuery.isError ? (
+        <ErrorBanner
+          message={getErrorMessage(seriesQuery.error)}
+          onRetry={() => void seriesQuery.refetch()}
+          onSettings={handleOpenSettings}
+        />
+      ) : null}
+
       <Animated.View
         entering={createFadeSlideUp(reduceMotion, 0)}
         style={{ gap: scaledSpace.sm, marginBottom: scaledSpace.md }}
@@ -593,18 +616,21 @@ export default function SeriesDetailScreen() {
         ]}
       >
         <Text role="headline">{t("detail.seasons")}</Text>
-        {seasonsQuery.isLoading ? (
+        {seasonsQuery.isLoading && !seasonsQuery.data ? (
           <View style={{ gap: scaledSpace.sm }}>
             <Skeleton height={40} />
             <Skeleton height={40} />
           </View>
-        ) : seasonsQuery.isError ? (
-          <ErrorBanner
-            message={getErrorMessage(seasonsQuery.error)}
-            onRetry={() => void seasonsQuery.refetch()}
-            onSettings={handleOpenSettings}
-          />
-        ) : (seasonsQuery.data?.length ?? 0) === 0 ? (
+        ) : (
+          <>
+            {seasonsQuery.isError ? (
+              <ErrorBanner
+                message={getErrorMessage(seasonsQuery.error)}
+                onRetry={() => void seasonsQuery.refetch()}
+                onSettings={handleOpenSettings}
+              />
+            ) : null}
+            {seasonsQuery.isError && !seasonsQuery.data ? null : (seasonsQuery.data?.length ?? 0) === 0 ? (
           <Text role="body" tone="muted">
             {t("detail.noEpisodesYet")}
           </Text>
@@ -812,6 +838,8 @@ export default function SeriesDetailScreen() {
               </Surface>
             );
           })
+            )}
+          </>
         )}
       </Animated.View>
 

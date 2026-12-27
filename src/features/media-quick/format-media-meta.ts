@@ -102,8 +102,15 @@ export const formatEtaShort = (
   const minutes = Math.floor(seconds / 60);
   if (minutes < 60) return t("units.min", { n: minutes });
   const hours = Math.floor(minutes / 60);
-  const remainingMinutes = minutes % 60;
-  return remainingMinutes > 0
-    ? t("units.hoursMinutes", { h: hours, m: remainingMinutes })
-    : t("units.hours", { n: hours });
+  if (hours < 24) {
+    const remainingMinutes = minutes % 60;
+    return remainingMinutes > 0
+      ? t("units.hoursMinutes", { h: hours, m: remainingMinutes })
+      : t("units.hours", { n: hours });
+  }
+  const days = Math.floor(hours / 24);
+  const remainingHours = hours % 24;
+  return remainingHours > 0
+    ? t("units.daysHours", { d: days, h: remainingHours })
+    : t("units.days", { n: days });
 };

@@ -25,14 +25,16 @@ export const OfflineBootstrap = (): null => {
   const { radarr, sonarr } = useArrClients();
 
   useEffect(() => {
-    void loadOutbox();
+    void loadOutbox().catch(() => {
+      // CorruptOutboxError is recorded on storage so the banner can surface it.
+    });
     const dispatcher = ensureOutboxDispatcher({
       queryClient,
       radarr,
       sonarr,
     });
     const flush = (service: "radarr" | "sonarr"): Promise<void> =>
-      dispatcher.flush(service);
+      dispatcher.flush(service).catch(() => undefined);
     const runProbes = (): Promise<void> =>
       probeAndDispatchArrHealth({
         radarr,
@@ -40,10 +42,12 @@ export const OfflineBootstrap = (): null => {
         getStatus: getOfflineStatus,
         dispatch: dispatchOfflineEvent,
         flush,
-      });
+      }).catch(() => undefined);
     const runForeground = async (): Promise<void> => {
       await runProbes();
-      await flushOnlineServices(getOfflineStatus(), flush);
+      await flushOnlineServices(getOfflineStatus(), flush).catch(
+        () => undefined,
+      );
     };
 
     const unsubscribeNetInfo = NetInfo.addEventListener((state) => {

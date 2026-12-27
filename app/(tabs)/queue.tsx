@@ -85,6 +85,22 @@ export default function QueueScreen() {
     }
   }, []);
 
+  const handleOpenItem = useCallback((item: QueueItem) => {
+    if (item.service === "radarr" && item.movieId !== undefined) {
+      router.push({
+        pathname: "/(tabs)/movies/[id]",
+        params: { id: String(item.movieId) },
+      });
+      return;
+    }
+    if (item.seriesId !== undefined) {
+      router.push({
+        pathname: "/(tabs)/series/[id]",
+        params: { id: String(item.seriesId) },
+      });
+    }
+  }, []);
+
   const handleRemove = useCallback(
     (item: QueueItem) => {
       void runMutation(() => mutations.remove.mutateAsync(item));
@@ -213,6 +229,11 @@ export default function QueueScreen() {
               <QueueRow
                 item={item}
                 onPause={item.canPause ? () => handlePause(item) : undefined}
+                onPress={
+                  item.movieId !== undefined || item.seriesId !== undefined
+                    ? () => handleOpenItem(item)
+                    : undefined
+                }
                 onRemove={() => handleRemove(item)}
               />
             </Animated.View>

@@ -12,6 +12,7 @@ import { useEffect } from "react";
 import { View } from "react-native";
 import "react-native-reanimated";
 
+import { ArrClientsProvider } from "@/hooks/use-arr-clients";
 import { UnlockOverlay } from "@/features/verrou/UnlockOverlay";
 import { VerrouProvider } from "@/features/verrou/VerrouProvider";
 import { I18nProvider } from "@/i18n";
@@ -72,7 +73,9 @@ export default function RootLayout() {
       <I18nProvider>
         <UiSizeProvider>
           <VerrouProvider>
-            <RootLayoutNav />
+            <ArrClientsProvider>
+              <RootLayoutNav />
+            </ArrClientsProvider>
           </VerrouProvider>
         </UiSizeProvider>
       </I18nProvider>

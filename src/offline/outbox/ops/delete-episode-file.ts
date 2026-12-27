@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 
 import type { Season } from "@/arr-client/types";
+import { invalidateSeriesLibraryQueries } from "@/lib/invalidate-arr-queries";
 import { queryKeys } from "@/lib/query-keys";
 
 import type { OpExecutor, OpExecutorContext } from "../dispatcher";
@@ -10,6 +11,7 @@ import { asQueryClient } from "./as-query-client";
 type DeleteEpisodeFilePayload = {
   readonly seriesId: number;
   readonly episodeFileId: number;
+  readonly seasons?: readonly Season[];
 };
 
 export type DeleteEpisodeFileClient = {
@@ -18,6 +20,9 @@ export type DeleteEpisodeFileClient = {
 
 const snapshots = new Map<string, Season[] | undefined>();
 
+const isSeasonArray = (value: unknown): value is readonly Season[] =>
+  Array.isArray(value);
+
 const isPayload = (value: unknown): value is DeleteEpisodeFilePayload => {
   if (typeof value !== "object" || value === null) {
     return false;
@@ -25,7 +30,8 @@ const isPayload = (value: unknown): value is DeleteEpisodeFilePayload => {
   const record = value as Record<string, unknown>;
   return (
     typeof record.seriesId === "number" &&
-    typeof record.episodeFileId === "number"
+    typeof record.episodeFileId === "number" &&
+    (record.seasons === undefined || isSeasonArray(record.seasons))
   );
 };
 
@@ -59,6 +65,23 @@ const patchEpisodeFileRemoved = (
   );
 };
 
+const resolveSnapshot = (
+  item: ArrOutboxItem,
+  payload: DeleteEpisodeFilePayload,
+  queryClient: QueryClient | undefined,
+): Season[] | undefined => {
+  const memory = snapshots.get(item.id);
+  if (memory !== undefined) {
+    return memory;
+  }
+  if (payload.seasons !== undefined) {
+    return [...payload.seasons];
+  }
+  return queryClient?.getQueryData<Season[]>(
+    queryKeys.series.seasons(payload.seriesId),
+  );
+};
+
 /**
  * Outbox executor for episode file deletes.
  */
@@ -71,12 +94,7 @@ export const createDeleteEpisodeFileExecutor = (
     if (queryClient === undefined) {
       return;
     }
-    snapshots.set(
-      item.id,
-      queryClient.getQueryData<Season[]>(
-        queryKeys.series.seasons(payload.seriesId),
-      ),
-    );
+    snapshots.set(item.id, resolveSnapshot(item, payload, queryClient));
     patchEpisodeFileRemoved(
       queryClient,
       payload.seriesId,
@@ -86,7 +104,7 @@ export const createDeleteEpisodeFileExecutor = (
   rollbackOptimistic: (item: ArrOutboxItem, qc: unknown): void => {
     const payload = requirePayload(item);
     const queryClient = asQueryClient(qc);
-    const snapshot = snapshots.get(item.id);
+    const snapshot = resolveSnapshot(item, payload, queryClient);
     snapshots.delete(item.id);
     if (queryClient === undefined || snapshot === undefined) {
       return;
@@ -114,7 +132,7 @@ export const createDeleteEpisodeFileExecutor = (
       queryClient.invalidateQueries({
         queryKey: queryKeys.series.detail(payload.seriesId),
       }),
-      queryClient.invalidateQueries({ queryKey: queryKeys.series.all }),
+      invalidateSeriesLibraryQueries(queryClient),
     ]);
   },
 });

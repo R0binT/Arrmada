@@ -1,9 +1,9 @@
-import { Image } from "expo-image";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import { type Availability } from "@/arr-client";
+import { ArrRemoteImage } from "@/components/ArrRemoteImage";
 import { ProgressBar } from "@/components/ProgressBar";
-import { availabilityLabel } from "@/i18n";
+import { availabilityLabel, t } from "@/i18n";
 import { colors, radii } from "@/lib/theme";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { pressScaleStyle, Text, useReduceMotion } from "@/ui";
@@ -53,7 +53,7 @@ export const PosterCard = ({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${title}${statusHint}${badgeHint}${hasProgress ? `, ${Math.round(progress * 100)} percent downloaded` : ""}`}
+      accessibilityLabel={`${title}${statusHint}${badgeHint}${hasProgress ? `, ${t("library.percentDownloaded", { percent: Math.round(progress * 100) })}` : ""}`}
       accessibilityState={{ selected }}
       delayLongPress={350}
       onLongPress={onLongPress}
@@ -71,10 +71,10 @@ export const PosterCard = ({
         ]}
       >
         {posterUrl ? (
-          <Image
+          <ArrRemoteImage
             accessibilityIgnoresInvertColors
             contentFit="cover"
-            source={{ uri: posterUrl }}
+            uri={posterUrl}
             style={styles.poster}
             transition={200}
           />

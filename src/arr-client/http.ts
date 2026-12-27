@@ -68,6 +68,14 @@ export const createArrHttp = (baseUrl: string, apiKey: string): ArrHttp => {
       if (response.status === 204) {
         return undefined as T;
       }
+      // Radarr/Sonarr DELETE returns 200 with an empty body.
+      if (typeof response.text === "function") {
+        const text = await response.text();
+        if (text.trim().length === 0) {
+          return undefined as T;
+        }
+        return JSON.parse(text) as T;
+      }
       return (await response.json()) as T;
     } catch (err) {
       if (err instanceof ArrHttpError) throw err;

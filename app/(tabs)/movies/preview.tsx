@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from "expo-router";
 import { openSettingsServices } from "@/features/settings/open-settings";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import Animated from "react-native-reanimated";
 
@@ -32,7 +32,9 @@ import { useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@/i18n";
 import { colors } from "@/lib/theme";
 import { useUiSize } from "@/lib/UiSizeProvider";
+import { isDeviceOffline } from "@/offline/should-enqueue-arr-write";
 import { isQueuedArrWrite } from "@/offline/use-arr-mutation";
+import { useOfflineStatus } from "@/offline/use-offline-status";
 import {
   Button,
   createFadeIn,
@@ -54,6 +56,8 @@ export default function MoviePreviewScreen() {
   const tmdbId = parseTmdbId(tmdbIdParam);
   const { radarr } = useArrClients();
   const queryClient = useQueryClient();
+  const offlineStatus = useOfflineStatus();
+  const deviceOffline = isDeviceOffline(offlineStatus);
   const previewQuery = useMovieCandidatePreview(tmdbId);
   const defaultsQuery = useMovieDefaults();
   const addMutation = useAddMovie();
@@ -63,12 +67,31 @@ export default function MoviePreviewScreen() {
   const [pendingChoice, setPendingChoice] = useState<
     PendingAudioChoice | undefined
   >();
+  const backTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(
+    undefined,
+  );
 
   useEffect(() => {
     if (!feedback || searchBusy) return;
     const timer = setTimeout(() => setFeedback(undefined), 4000);
     return () => clearTimeout(timer);
   }, [feedback, searchBusy]);
+
+  useEffect(
+    () => () => {
+      if (backTimerRef.current !== undefined) {
+        clearTimeout(backTimerRef.current);
+      }
+    },
+    [],
+  );
+
+  const scheduleBack = useCallback(() => {
+    if (backTimerRef.current !== undefined) {
+      clearTimeout(backTimerRef.current);
+    }
+    backTimerRef.current = setTimeout(() => router.back(), 1500);
+  }, []);
 
   const candidate = previewQuery.data ?? undefined;
   const qualityProfileId = defaultsQuery.data?.defaultQualityProfileId;
@@ -82,11 +105,13 @@ export default function MoviePreviewScreen() {
       rootFolderPath !== undefined &&
       !addMutation.isPending &&
       !searchBusy &&
-      !defaultsQuery.isLoading,
+      !defaultsQuery.isLoading &&
+      !deviceOffline,
     [
       addMutation.isPending,
       candidate,
       defaultsQuery.isLoading,
+      deviceOffline,
       qualityProfileId,
       rootFolderPath,
       searchBusy,
@@ -118,8 +143,9 @@ export default function MoviePreviewScreen() {
         await finishPendingAudioChoice(pending, preference, (release) =>
           grabMutation.mutateAsync(release),
         );
-      } catch {
-        // Add already succeeded; leave preview after dismiss.
+      } catch (error) {
+        setFeedback(getErrorMessage(error));
+        return;
       }
       router.back();
     },
@@ -128,6 +154,7 @@ export default function MoviePreviewScreen() {
 
   const handleAdd = useCallback(async () => {
     if (
+      deviceOffline ||
       !candidate ||
       candidate.inLibrary ||
       qualityProfileId === undefined ||
@@ -150,7 +177,7 @@ export default function MoviePreviewScreen() {
       });
       if (isQueuedArrWrite(created)) {
         setFeedback(t("offline.addQueued"));
-        setTimeout(() => router.back(), 1500);
+        scheduleBack();
         return;
       }
       const createdId =
@@ -178,7 +205,7 @@ export default function MoviePreviewScreen() {
           startQueueBurstFromCache(queryClient);
         }
         setFeedback(t("detail.downloadStarted"));
-        setTimeout(() => router.back(), 1500);
+        scheduleBack();
         return;
       }
       router.back();
@@ -190,15 +217,32 @@ export default function MoviePreviewScreen() {
   }, [
     addMutation,
     candidate,
+    deviceOffline,
     grabMutation,
     qualityProfileId,
     queryClient,
     radarr,
     rootFolderPath,
+    scheduleBack,
     t,
   ]);
 
-  if (previewQuery.isLoading) {
+  if (!Number.isFinite(tmdbId) || tmdbId <= 0) {
+    return (
+      <Screen>
+        <View style={[styles.topBar, { marginBottom: scaledSpace.md }]}>
+          <IconButton
+            accessibilityLabel={t("action.back")}
+            icon="←"
+            onPress={handleBack}
+          />
+        </View>
+        <ErrorBanner message={t("add.invalidId")} />
+      </Screen>
+    );
+  }
+
+  if (previewQuery.isLoading && !previewQuery.data) {
     return (
       <Screen>
         <View style={[styles.topBar, { marginBottom: scaledSpace.md }]}>
@@ -215,7 +259,7 @@ export default function MoviePreviewScreen() {
     );
   }
 
-  if (previewQuery.isError) {
+  if (previewQuery.isError && !previewQuery.data) {
     return (
       <Screen>
         <View style={[styles.topBar, { marginBottom: scaledSpace.md }]}>
@@ -295,6 +339,37 @@ export default function MoviePreviewScreen() {
         posterUrl={candidate.posterUrl}
         title={candidate.title}
       />
+
+      {deviceOffline ? (
+        <ErrorBanner message={t("offline.deviceOffline")} />
+      ) : null}
+      {previewQuery.isError ? (
+        <ErrorBanner
+          message={getErrorMessage(previewQuery.error)}
+          onRetry={() => void previewQuery.refetch()}
+          onSettings={handleOpenSettings}
+        />
+      ) : null}
+      {!deviceOffline && defaultsQuery.isError ? (
+        <ErrorBanner
+          message={getErrorMessage(defaultsQuery.error)}
+          onRetry={() => void defaultsQuery.refetch()}
+          onSettings={handleOpenSettings}
+        />
+      ) : null}
+      {!deviceOffline && offlineStatus.radarr === "unreachable" ? (
+        <ErrorBanner
+          message={t("offline.missingDefaults")}
+          onSettings={handleOpenSettings}
+        />
+      ) : null}
+      {defaultsQuery.isSuccess &&
+      (qualityProfileId === undefined || rootFolderPath === undefined) ? (
+        <ErrorBanner
+          message={t("add.defaultsIncomplete")}
+          onSettings={handleOpenSettings}
+        />
+      ) : null}
 
       <Animated.View
         entering={createFadeIn(reduceMotion)}

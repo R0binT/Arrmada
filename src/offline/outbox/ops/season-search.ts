@@ -1,5 +1,6 @@
-import type { OpExecutor } from "../dispatcher";
+import type { OpExecutor, OpExecutorContext } from "../dispatcher";
 import type { ArrOutboxItem } from "../types";
+import { refreshQueueAfterWrite } from "./refresh-queue-after-write";
 
 type SeasonSearchPayload = {
   readonly seriesId: number;
@@ -37,11 +38,15 @@ const requirePayload = (item: ArrOutboxItem): SeasonSearchPayload => {
 export const createSeasonSearchExecutor = (
   client: SeasonSearchClient,
 ): OpExecutor => ({
-  execute: async (item: ArrOutboxItem): Promise<void> => {
+  execute: async (
+    item: ArrOutboxItem,
+    ctx: OpExecutorContext,
+  ): Promise<void> => {
     const payload = requirePayload(item);
     await client.command("SeasonSearch", {
       seriesId: payload.seriesId,
       seasonNumber: payload.seasonNumber,
     });
+    refreshQueueAfterWrite(ctx);
   },
 });

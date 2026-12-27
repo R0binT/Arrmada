@@ -3,9 +3,10 @@ export const queryKeys = {
     all: ["movies"] as const,
     detail: (id: number) => ["movies", id] as const,
     cast: (id: number) => ["movies", id, "cast"] as const,
-    lookup: (term: string) => ["movies", "lookup", term] as const,
-    preview: (tmdbId: number) =>
-      [...queryKeys.movies.all, "preview", tmdbId] as const,
+    lookup: (term: string, arrReachable: boolean) =>
+      ["movies", "lookup", term, arrReachable] as const,
+    preview: (tmdbId: number, arrReachable: boolean) =>
+      [...queryKeys.movies.all, "preview", tmdbId, arrReachable] as const,
     defaults: ["movies", "defaults"] as const,
     releases: (id: number) => ["movies", id, "releases"] as const,
   },
@@ -16,9 +17,10 @@ export const queryKeys = {
     seasons: (id: number) => ["series", id, "seasons"] as const,
     guestStars: (seriesId: number, episodeId: number) =>
       ["series", seriesId, "episode", episodeId, "guests"] as const,
-    lookup: (term: string) => ["series", "lookup", term] as const,
-    preview: (tvdbId: number) =>
-      [...queryKeys.series.all, "preview", tvdbId] as const,
+    lookup: (term: string, arrReachable: boolean) =>
+      ["series", "lookup", term, arrReachable] as const,
+    preview: (tvdbId: number, arrReachable: boolean) =>
+      [...queryKeys.series.all, "preview", tvdbId, arrReachable] as const,
     defaults: ["series", "defaults"] as const,
     releases: (id: number) => ["series", id, "releases"] as const,
     episodeReleases: (episodeId: number) =>

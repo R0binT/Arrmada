@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 
 import type { Season, Series } from "@/arr-client/types";
+import { invalidateSeriesLibraryQueries } from "@/lib/invalidate-arr-queries";
 import { queryKeys } from "@/lib/query-keys";
 
 import type { OpExecutor, OpExecutorContext } from "../dispatcher";
@@ -160,6 +161,6 @@ export const createDeleteSeriesExecutor = (
     queryClient.removeQueries({
       queryKey: queryKeys.series.seasons(payload.seriesId),
     });
-    await queryClient.invalidateQueries({ queryKey: queryKeys.series.all });
+    await invalidateSeriesLibraryQueries(queryClient);
   },
 });

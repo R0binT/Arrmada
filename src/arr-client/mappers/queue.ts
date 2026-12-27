@@ -18,25 +18,43 @@ const normalizeQueueStatus = (
   const combined =
     `${String(status ?? "")} ${String(trackedDownloadState ?? "")}`.toLowerCase();
 
-  if (combined.includes("download")) return "downloading";
-  if (combined.includes("queue")) return "queued";
+  if (combined.includes("unavailable") || combined.includes("fail")) {
+    return "failed";
+  }
   if (combined.includes("pause")) return "paused";
+  if (combined.includes("download")) return "downloading";
+  if (combined.includes("delay") || combined.includes("queue")) return "queued";
   if (combined.includes("warn") || combined.includes("stall")) return "stalled";
-  if (combined.includes("fail")) return "failed";
   if (combined.includes("complete")) return "completed";
   return "unknown";
 };
 
+const TIMELEFT_PATTERN =
+  /^(?:(\d+)\.)?(\d+):(\d{2}):(\d{2})(?:\.(\d+))?$/;
+
 const parseEtaSeconds = (timeleft: unknown): number | undefined => {
   if (typeof timeleft !== "string" || timeleft.length === 0) return undefined;
-
-  const parts = timeleft.split(":").map((part) => Number(part));
-  if (parts.length !== 3 || parts.some((part) => Number.isNaN(part))) {
+  const match = TIMELEFT_PATTERN.exec(timeleft.trim());
+  if (match === null) return undefined;
+  const days = match[1] === undefined ? 0 : Number(match[1]);
+  const hours = Number(match[2]);
+  const minutes = Number(match[3]);
+  const seconds = Number(match[4]);
+  if (
+    !Number.isFinite(days) ||
+    !Number.isFinite(hours) ||
+    !Number.isFinite(minutes) ||
+    !Number.isFinite(seconds)
+  ) {
     return undefined;
   }
-
-  const [hours, minutes, seconds] = parts;
-  return hours * 3600 + minutes * 60 + seconds;
+  const wholeSeconds = days * 86_400 + hours * 3600 + minutes * 60 + seconds;
+  const hasFraction =
+    match[5] !== undefined && match[5].split("").some((digit) => digit !== "0");
+  if (wholeSeconds === 0 && hasFraction) {
+    return 1;
+  }
+  return wholeSeconds;
 };
 
 const extractPosterFromQueueItem = (

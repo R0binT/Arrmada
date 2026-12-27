@@ -4,6 +4,7 @@ import {
   type LookupCandidatesPage,
 } from "@/features/lookup/lookup-candidates-page";
 import {
+  isStrongNameMatch,
   mergeMediaHits,
   pickBestNamedMatch,
   type TmdbMediaHit,
@@ -63,8 +64,16 @@ const collectPage = async (
     tmdb.searchCompanies(term),
     tmdb.searchKeywords(term),
   ]);
-  const company = pickBestNamedMatch(term, companies);
-  const keyword = pickBestNamedMatch(term, keywords);
+  const companyMatch = pickBestNamedMatch(term, companies);
+  const keywordMatch = pickBestNamedMatch(term, keywords);
+  const company =
+    companyMatch !== undefined && isStrongNameMatch(term, companyMatch.name)
+      ? companyMatch
+      : undefined;
+  const keyword =
+    keywordMatch !== undefined && isStrongNameMatch(term, keywordMatch.name)
+      ? keywordMatch
+      : undefined;
 
   let primary: TmdbPagedHits;
   if (company !== undefined) {

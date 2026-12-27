@@ -1,20 +1,41 @@
 import { Redirect } from "expo-router";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 
+import { ErrorBanner, Screen } from "@/components";
+import { t } from "@/i18n";
 import { ensureArrConfigBootstrapped } from "@/lib/env-arr-config";
 import { colors } from "@/lib/theme";
 
 export default function Index() {
   const [target, setTarget] = useState<"/(tabs)" | "/onboarding" | null>(null);
+  const [bootFailed, setBootFailed] = useState(false);
 
-  useEffect(() => {
-    const resolveRoute = async () => {
+  const resolveRoute = useCallback(async () => {
+    setBootFailed(false);
+    setTarget(null);
+    try {
       const config = await ensureArrConfigBootstrapped();
       setTarget(config ? "/(tabs)" : "/onboarding");
-    };
-    void resolveRoute();
+    } catch {
+      setBootFailed(true);
+    }
   }, []);
+
+  useEffect(() => {
+    void resolveRoute();
+  }, [resolveRoute]);
+
+  if (bootFailed) {
+    return (
+      <Screen>
+        <ErrorBanner
+          message={t("error.bootFailed")}
+          onRetry={() => void resolveRoute()}
+        />
+      </Screen>
+    );
+  }
 
   if (!target) {
     return (

@@ -2,6 +2,7 @@ import { useCallback } from "react";
 
 import type { ArrService, ServiceHealth } from "@/arr-client";
 import { useArrClients } from "@/hooks/use-arr-clients";
+import { t } from "@/i18n";
 import type { ArrConfig } from "@/lib/secure-config";
 
 import { getConnectionErrorMessage } from "./connection-messages";
@@ -38,12 +39,16 @@ export const useConnectionTest = (): {
           ? radarr.getHealth().catch((error) =>
               offlineHealth("radarr", getConnectionErrorMessage("radarr", error)),
             )
-          : Promise.resolve(offlineHealth("radarr", "Not configured")),
+          : Promise.resolve(
+              offlineHealth("radarr", t("connection.notConfigured")),
+            ),
         sonarr
           ? sonarr.getHealth().catch((error) =>
               offlineHealth("sonarr", getConnectionErrorMessage("sonarr", error)),
             )
-          : Promise.resolve(offlineHealth("sonarr", "Not configured")),
+          : Promise.resolve(
+              offlineHealth("sonarr", t("connection.notConfigured")),
+            ),
       ]);
 
       return { radarr: radarrHealth, sonarr: sonarrHealth };

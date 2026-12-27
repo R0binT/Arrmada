@@ -288,4 +288,32 @@ describe("outbox dispatcher", () => {
     expect(leftover[0]?.status).toBe("failed");
     expect((leftover[0]?.payload as { tmdbId: number }).tmdbId).toBe(1);
   });
+
+  it("refuses to cancel an item that is already running", async () => {
+    const dispatcher = createTestDispatcher({
+      isServiceOnline: () => false,
+      seed: [
+        {
+          id: "op-running",
+          service: "radarr",
+          type: "addMovie",
+          payload: { tmdbId: 9, qualityProfileId: 1, rootFolderPath: "/" },
+          status: "running",
+          attempts: 0,
+          createdAt: "2026-08-07T00:00:00.000Z",
+          updatedAt: "2026-08-07T00:00:00.000Z",
+        },
+      ],
+      executors: {
+        addMovie: {
+          execute: async () => undefined,
+        },
+      },
+    });
+    await dispatcher.cancel("op-running");
+    const leftover = await dispatcher.list();
+    expect(leftover).toHaveLength(1);
+    expect(leftover[0]?.id).toBe("op-running");
+    expect(leftover[0]?.status).toBe("running");
+  });
 });

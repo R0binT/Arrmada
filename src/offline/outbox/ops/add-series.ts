@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 
 import type { Series } from "@/arr-client/types";
+import { invalidateSeriesLibraryQueries } from "@/lib/invalidate-arr-queries";
 import { queryKeys } from "@/lib/query-keys";
 import {
   buildOptimisticSeries,
@@ -125,6 +126,6 @@ export const createAddSeriesExecutor = (
       return;
     }
     removeOptimisticSeries(queryClient, optimisticSeriesId(payload.tvdbId));
-    await queryClient.invalidateQueries({ queryKey: queryKeys.series.all });
+    await invalidateSeriesLibraryQueries(queryClient);
   },
 });
