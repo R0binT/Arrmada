@@ -1,23 +1,27 @@
 import { fetchLatestRelease } from "../fetch-latest-release";
 
+const APK_URL =
+  "https://github.com/R0binT/Arrmada/releases/download/v1.2.0/Arrmada-1.2.0.apk";
+
+const mockFetch = (payload: unknown): jest.Mock =>
+  jest.fn(async () => ({
+    ok: true,
+    json: async () => payload,
+  }));
+
 describe("fetchLatestRelease", () => {
-  it("returns version and apk url on happy path", async () => {
-    const mockFetch = jest.fn(async () => ({
-      ok: true,
-      json: async () => ({
+  it("returns version, apk url and size on happy path", async () => {
+    const actual = await fetchLatestRelease({
+      fetchFn: mockFetch({
         tag_name: "v1.2.0",
         assets: [
           {
             name: "Arrmada-1.2.0.apk",
-            browser_download_url:
-              "https://github.com/R0binT/Arrmada/releases/download/v1.2.0/Arrmada-1.2.0.apk",
+            browser_download_url: APK_URL,
+            size: 5_242_880,
           },
         ],
-      }),
-    }));
-
-    const actual = await fetchLatestRelease({
-      fetchFn: mockFetch as unknown as typeof fetch,
+      }) as unknown as typeof fetch,
     });
 
     expect(actual).toEqual({
@@ -25,41 +29,56 @@ describe("fetchLatestRelease", () => {
       release: {
         version: "1.2.0",
         tag: "v1.2.0",
-        apkUrl:
-          "https://github.com/R0binT/Arrmada/releases/download/v1.2.0/Arrmada-1.2.0.apk",
+        apkUrl: APK_URL,
+        apkSize: 5_242_880,
       },
     });
   });
 
-  it("returns ok false when HTTP fails", async () => {
-    const mockFetch = jest.fn(async () => ({
-      ok: false,
-      json: async () => ({}),
-    }));
+  it("reports network errors when fetch rejects", async () => {
     const actual = await fetchLatestRelease({
-      fetchFn: mockFetch as unknown as typeof fetch,
+      fetchFn: jest.fn(async () => {
+        throw new Error("offline");
+      }) as unknown as typeof fetch,
     });
-    expect(actual).toEqual({ ok: false });
+    expect(actual).toEqual({ ok: false, error: { kind: "network" } });
   });
 
-  it("returns ok false when apk asset missing", async () => {
-    const mockFetch = jest.fn(async () => ({
-      ok: true,
-      json: async () => ({
+  it("reports http errors when the response is not ok", async () => {
+    const actual = await fetchLatestRelease({
+      fetchFn: jest.fn(async () => ({
+        ok: false,
+        json: async () => ({}),
+      })) as unknown as typeof fetch,
+    });
+    expect(actual).toEqual({ ok: false, error: { kind: "http" } });
+  });
+
+  it("reports parse errors when the body is not valid json", async () => {
+    const actual = await fetchLatestRelease({
+      fetchFn: jest.fn(async () => ({
+        ok: true,
+        json: async () => {
+          throw new Error("not json");
+        },
+      })) as unknown as typeof fetch,
+    });
+    expect(actual).toEqual({ ok: false, error: { kind: "parse" } });
+  });
+
+  it("reports noApk when the release has no matching asset", async () => {
+    const actual = await fetchLatestRelease({
+      fetchFn: mockFetch({
         tag_name: "v1.2.0",
         assets: [{ name: "notes.txt", browser_download_url: "https://x" }],
-      }),
-    }));
-    const actual = await fetchLatestRelease({
-      fetchFn: mockFetch as unknown as typeof fetch,
+      }) as unknown as typeof fetch,
     });
-    expect(actual).toEqual({ ok: false });
+    expect(actual).toEqual({ ok: false, error: { kind: "noApk" } });
   });
 
-  it("returns ok false when tag is not semver", async () => {
-    const mockFetch = jest.fn(async () => ({
-      ok: true,
-      json: async () => ({
+  it("reports parse errors when the tag is not semver", async () => {
+    const actual = await fetchLatestRelease({
+      fetchFn: mockFetch({
         tag_name: "latest",
         assets: [
           {
@@ -67,18 +86,14 @@ describe("fetchLatestRelease", () => {
             browser_download_url: "https://x/Arrmada-1.0.0.apk",
           },
         ],
-      }),
-    }));
-    const actual = await fetchLatestRelease({
-      fetchFn: mockFetch as unknown as typeof fetch,
+      }) as unknown as typeof fetch,
     });
-    expect(actual).toEqual({ ok: false });
+    expect(actual).toEqual({ ok: false, error: { kind: "parse" } });
   });
 
   it("parses component-prefixed tags like arrmada-v1.2.0", async () => {
-    const mockFetch = jest.fn(async () => ({
-      ok: true,
-      json: async () => ({
+    const actual = await fetchLatestRelease({
+      fetchFn: mockFetch({
         tag_name: "arrmada-v1.2.0",
         assets: [
           {
@@ -87,10 +102,7 @@ describe("fetchLatestRelease", () => {
               "https://github.com/R0binT/Arrmada/releases/download/arrmada-v1.2.0/Arrmada-1.2.0.apk",
           },
         ],
-      }),
-    }));
-    const actual = await fetchLatestRelease({
-      fetchFn: mockFetch as unknown as typeof fetch,
+      }) as unknown as typeof fetch,
     });
     expect(actual).toEqual({
       ok: true,
