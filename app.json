@@ -15,7 +15,7 @@
     },
     "android": {
       "package": "com.arrmada.mobile",
-      "versionCode": 19,
+      "versionCode": 20,
       "permissions": [
         "REQUEST_INSTALL_PACKAGES"
       ],
