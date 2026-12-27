@@ -1,5 +1,4 @@
-import * as WebBrowser from "expo-web-browser";
-import { Alert, Linking, Pressable, View } from "react-native";
+import { Pressable, View } from "react-native";
 
 import {
   GITHUB_AUTHOR_URL,
@@ -10,25 +9,9 @@ import { getLocalAppVersion } from "@/features/app-update/get-local-app-version"
 import type { UpdateFailureKind } from "@/features/app-update/types";
 import { useAppUpdate } from "@/features/app-update/use-app-update";
 import { useI18n } from "@/i18n";
+import { openExternalUrl } from "@/lib/open-external-url";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { Button, Surface, Text } from "@/ui";
-
-const openExternalUrl = async (url: string, failTitle: string): Promise<void> => {
-  try {
-    const canOpen = await Linking.canOpenURL(url);
-    if (canOpen) {
-      await Linking.openURL(url);
-      return;
-    }
-  } catch {
-    // Fall through to in-app browser.
-  }
-  try {
-    await WebBrowser.openBrowserAsync(url);
-  } catch {
-    Alert.alert(failTitle, url);
-  }
-};
 
 export const AboutCard = () => {
   const { t } = useI18n();

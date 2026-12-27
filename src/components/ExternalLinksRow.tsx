@@ -1,8 +1,8 @@
-import * as WebBrowser from "expo-web-browser";
-import { Alert, Linking, Pressable, StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import type { ExternalIds } from "@/arr-client";
 import { t } from "@/i18n";
+import { openExternalUrl } from "@/lib/open-external-url";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { pressScaleStyle, useReduceMotion } from "@/ui";
 import { Chip } from "@/ui/Chip";
@@ -49,24 +49,6 @@ const buildLinks = (
   return links;
 };
 
-const openExternalUrl = async (url: string): Promise<void> => {
-  try {
-    const canOpen = await Linking.canOpenURL(url);
-    if (canOpen) {
-      await Linking.openURL(url);
-      return;
-    }
-  } catch {
-    // Fall through to in-app browser.
-  }
-  try {
-    await WebBrowser.openBrowserAsync(url);
-    return;
-  } catch {
-    Alert.alert(t("detail.links"), t("detail.linkOpenFailed"));
-  }
-};
-
 export const ExternalLinksRow = ({ ids, kind }: ExternalLinksRowProps) => {
   const { space } = useUiSize();
   const reduceMotion = useReduceMotion();
@@ -74,7 +56,7 @@ export const ExternalLinksRow = ({ ids, kind }: ExternalLinksRowProps) => {
   if (links.length === 0) return null;
 
   const handleOpen = (url: string): void => {
-    void openExternalUrl(url);
+    void openExternalUrl(url, t("detail.links"));
   };
 
   return (
