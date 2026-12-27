@@ -272,7 +272,6 @@ export const frMessages = {
   "detail.crewJobWriter": "Scénario",
   "detail.crewJobExecProducer": "Prod. exéc.",
   "detail.crewJobShowrunner": "Showrunner",
-  "detail.linkOpenFailed": "Impossible d’ouvrir le lien (aucun navigateur).",
 
   // Retirer
   "retirer.title": "Retirer",
