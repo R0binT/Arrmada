@@ -1,4 +1,4 @@
-import { scoreNameMatch } from "../score-name-match";
+import { isStrongNameMatch, scoreNameMatch } from "../score-name-match";
 import { pickBestNamedMatch } from "../pick-best-named-match";
 
 describe("scoreNameMatch", () => {
@@ -7,6 +7,13 @@ describe("scoreNameMatch", () => {
     expect(scoreNameMatch("marvel", "Marvel Studios")).toBe(2);
     expect(scoreNameMatch("marvel", "Studio Marvel France")).toBe(1);
     expect(scoreNameMatch("marvel", "DC Comics")).toBe(0);
+  });
+
+  it("treats exact and prefix as strong matches only", () => {
+    expect(isStrongNameMatch("marvel", "Marvel")).toBe(true);
+    expect(isStrongNameMatch("marvel", "Marvel Studios")).toBe(true);
+    expect(isStrongNameMatch("marvel", "Studio Marvel France")).toBe(false);
+    expect(isStrongNameMatch("marvel", "DC Comics")).toBe(false);
   });
 });
 

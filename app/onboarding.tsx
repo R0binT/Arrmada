@@ -79,6 +79,8 @@ export default function OnboardingScreen() {
           offline?.message ?? t("onboarding.fixConnection"),
         );
       }
+    } catch {
+      setBannerMessage(t("error.generic"));
     } finally {
       setIsTesting(false);
     }
@@ -98,6 +100,8 @@ export default function OnboardingScreen() {
       await saveArrConfig(config);
       await refreshConfig();
       router.replace("/(tabs)");
+    } catch {
+      setBannerMessage(t("settings.saveFailed"));
     } finally {
       setIsSaving(false);
     }

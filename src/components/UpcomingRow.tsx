@@ -1,7 +1,7 @@
-import { Image } from "expo-image";
 import { Pressable, StyleSheet, View } from "react-native";
 
 import type { UpcomingItem } from "@/arr-client";
+import { ArrRemoteImage } from "@/components/ArrRemoteImage";
 import { formatUpcomingDate } from "@/arr-client";
 import { localeToBcp47, useI18n } from "@/i18n";
 import { colors, radii } from "@/lib/theme";
@@ -53,10 +53,10 @@ export const UpcomingRow = ({ item, onPress }: UpcomingRowProps) => {
           ]}
         >
           {item.posterUrl ? (
-            <Image
+            <ArrRemoteImage
               accessibilityIgnoresInvertColors
               contentFit="cover"
-              source={{ uri: item.posterUrl }}
+              uri={item.posterUrl}
               style={styles.poster}
             />
           ) : (

@@ -1,6 +1,6 @@
-import { Image } from "expo-image";
 import { Pressable, StyleSheet, View } from "react-native";
 
+import { ArrRemoteImage } from "@/components/ArrRemoteImage";
 import { ProgressBar } from "@/components/ProgressBar";
 import { useI18n } from "@/i18n";
 import { colors, elevation, radii } from "@/lib/theme";
@@ -67,10 +67,10 @@ export const HeroBanner = ({
       ]}
     >
       {posterUrl ? (
-        <Image
+        <ArrRemoteImage
           accessibilityIgnoresInvertColors
           contentFit="cover"
-          source={{ uri: posterUrl }}
+          uri={posterUrl}
           style={StyleSheet.absoluteFill}
           transition={220}
         />

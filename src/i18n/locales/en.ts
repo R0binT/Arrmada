@@ -78,6 +78,7 @@ export const enMessages: Record<MessageKey, string> = {
     "This server is “{{actual}}”, not {{expected}}. Check the address and key.",
   "connection.unknownApp": "unknown",
   "connection.notReady": "Failed",
+  "connection.notConfigured": "Not configured",
 
   "settings.title": "Settings",
   "settings.language": "Language",
@@ -90,6 +91,8 @@ export const enMessages: Record<MessageKey, string> = {
   "settings.saved": "Settings saved.",
   "settings.fillBeforeSave": "Fill in every field before saving.",
   "settings.loading": "Loading settings…",
+  "settings.loadFailed": "Could not load settings.",
+  "settings.saveFailed": "Could not save settings.",
   "settings.appearance": "Appearance",
   "settings.appearanceBody": "Arrmada stays in dark theme for a cinema feel.",
   "settings.themeLockedA11y": "Theme locked",
@@ -146,6 +149,8 @@ export const enMessages: Record<MessageKey, string> = {
   "home.ctaMovie": "See movie",
   "home.ctaSeries": "See series",
   "home.seeAllA11y": "See all: {{title}}",
+  "home.emptyTitle": "Nothing to show",
+  "home.emptyBody": "Add a movie or series to fill Home.",
 
   "library.searchPlaceholder": "Search your library",
   "library.searchMoviesA11y": "Search movies",
@@ -159,6 +164,7 @@ export const enMessages: Record<MessageKey, string> = {
   "library.emptySeriesBody": "Add a series to start your library.",
   "library.emptyFilterBody": "Nothing matches your search or filter.",
   "library.emptyFilterMoviesBody": "No movies match your search or filter.",
+  "library.percentDownloaded": "{{percent}} percent downloaded",
   "library.emptyFilterSeriesBody": "No series match your search or filter.",
 
   "add.movieTitle": "Add a movie",
@@ -173,6 +179,7 @@ export const enMessages: Record<MessageKey, string> = {
   "add.defaultsHint":
     "Added with your home default quality and folder settings.",
   "add.tryAnotherTitle": "Try another title or check the spelling.",
+  "add.invalidId": "This title could not be found.",
   "add.movieAdded": "{{title}} added",
   "add.seriesAdded": "{{title}} added",
   "add.inLibrary": "In library",
@@ -295,6 +302,8 @@ export const enMessages: Record<MessageKey, string> = {
   "queue.pauseA11y": "Pause",
   "queue.resumeA11y": "Resume",
   "queue.cancelA11y": "Cancel download",
+  "queue.remainingLine": "Remaining {{eta}} · {{downloaded}} / {{size}}",
+  "queue.openNamedA11y": "Open {{title}}",
   "queue.missingId": "Download id is missing.",
   "queue.status.queued": "Queued",
   "queue.status.downloading": "In progress",
@@ -346,6 +355,7 @@ export const enMessages: Record<MessageKey, string> = {
   "notif.failedBody": "The download of {{title}} failed.",
 
   "error.generic": "Something went wrong.",
+  "error.bootFailed": "Could not start Arrmada. Try again.",
   "error.network": "Could not reach the service.",
   "notFound.title": "Not found",
   "notFound.body": "This page does not exist.",
@@ -360,6 +370,8 @@ export const enMessages: Record<MessageKey, string> = {
   "offline.missingDefaults":
     "Connect to Arr once to load folders and profiles",
   "offline.addQueued": "Add queued — will sync when Arr is reachable",
+  "offline.outboxCorrupt":
+    "Offline action queue is unreadable — pending actions were kept",
   "a11y.loadingLibrary": "Loading library",
   "a11y.loadingQueue": "Loading queue",
   "units.mb": "{{n}} MB",
@@ -368,4 +380,6 @@ export const enMessages: Record<MessageKey, string> = {
   "units.hoursMinutes": "{{h}} h {{m}} min",
   "units.seconds": "{{n}} s",
   "units.hours": "{{n}} h",
+  "units.days": "{{n}} d",
+  "units.daysHours": "{{d}} d {{h}} h",
 };

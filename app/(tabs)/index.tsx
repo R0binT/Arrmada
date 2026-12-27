@@ -13,6 +13,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import {
   AppLogo,
+  EmptyState,
   ErrorBanner,
   HeroBanner,
   MediaQuickSheet,
@@ -226,6 +227,29 @@ export default function HomeScreen() {
           </View>
         ))}
 
+        {upcoming.networkErrors
+          .filter(
+            (entry) =>
+              !home.networkErrors.some(
+                (homeError) => homeError.service === entry.service,
+              ),
+          )
+          .map((entry) => (
+            <View
+              key={`upcoming-${entry.service}`}
+              style={{
+                marginBottom: scaledSpace.md,
+                paddingHorizontal: scaledSpace.md,
+              }}
+            >
+              <ErrorBanner
+                message={entry.message}
+                onRetry={() => upcoming.refetchService(entry.service)}
+                onSettings={handleOpenSettings}
+              />
+            </View>
+          ))}
+
         {home.isLoading ? (
           <View style={styles.loading}>
             <ActivityIndicator color={colors.accent} size="large" />
@@ -363,6 +387,21 @@ export default function HomeScreen() {
                   );
                 })}
               </PosterRow>
+            ) : null}
+
+            {!home.isLoading &&
+            !upcoming.isLoading &&
+            !home.hero &&
+            home.downloadingItems.length === 0 &&
+            upcoming.previewItems.length === 0 &&
+            home.recentMovies.length === 0 &&
+            home.recentSeries.length === 0 &&
+            home.networkErrors.length === 0 &&
+            upcoming.networkErrors.length === 0 ? (
+              <EmptyState
+                message={t("home.emptyBody")}
+                title={t("home.emptyTitle")}
+              />
             ) : null}
           </Animated.View>
         )}

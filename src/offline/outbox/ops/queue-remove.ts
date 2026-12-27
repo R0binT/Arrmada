@@ -1,5 +1,6 @@
-import type { OpExecutor } from "../dispatcher";
+import type { OpExecutor, OpExecutorContext } from "../dispatcher";
 import type { ArrOutboxItem } from "../types";
+import { refreshQueueAfterWrite } from "./refresh-queue-after-write";
 
 type QueueRemovePayload = {
   readonly id: number;
@@ -59,12 +60,16 @@ const requireClient = (
 export const createQueueRemoveExecutor = (
   clients: QueueRemoveClients,
 ): OpExecutor => ({
-  execute: async (item: ArrOutboxItem): Promise<void> => {
+  execute: async (
+    item: ArrOutboxItem,
+    ctx: OpExecutorContext,
+  ): Promise<void> => {
     const payload = requirePayload(item);
     const client = requireClient(item, clients);
     await client.removeQueueItem(payload.id, {
       removeFromClient: payload.removeFromClient,
       blocklist: payload.blocklist,
     });
+    refreshQueueAfterWrite(ctx);
   },
 });

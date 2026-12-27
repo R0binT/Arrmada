@@ -253,4 +253,23 @@ describe("lookupSeriesWithTmdb", () => {
     expect(actual.items).toEqual(fallback);
     expect(actual.hasMore).toBe(false);
   });
+
+  it("does not discover by a substring company match", async () => {
+    const discoverTvByCompany = jest.fn(async () => paged([gotHit]));
+    const searchTv = jest.fn(async () => paged([gotHit]));
+
+    await lookupSeriesWithTmdb({
+      term: "hbo",
+      tmdb: createPort({
+        searchCompanies: async () => [{ id: 1, name: "Studio HBO France" }],
+        discoverTvByCompany,
+        searchTv,
+      }),
+      lookupByTvdbId: async () => null,
+      lookupByTerm: async () => [],
+    });
+
+    expect(discoverTvByCompany).not.toHaveBeenCalled();
+    expect(searchTv).toHaveBeenCalled();
+  });
 });

@@ -6,7 +6,10 @@ import { colors, radii } from "@/lib/theme";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { selectOfflineBanner } from "@/offline/offline-ui-selectors";
 import { useOfflineStatus } from "@/offline/use-offline-status";
-import { useOutboxPendingCount } from "@/offline/use-outbox-items";
+import {
+  useOutboxCorrupt,
+  useOutboxPendingCount,
+} from "@/offline/use-outbox-items";
 import { Text } from "@/ui";
 
 /**
@@ -18,15 +21,22 @@ export const OfflineBanner = () => {
   const insets = useSafeAreaInsets();
   const status = useOfflineStatus();
   const pendingCount = useOutboxPendingCount();
+  const outboxCorrupt = useOutboxCorrupt();
   const banner = selectOfflineBanner(status, pendingCount);
-  if (!banner.visible) {
+  if (!banner.visible && !outboxCorrupt) {
     return null;
   }
-  const message = banner.lines
-    .map((line) =>
-      line.count === undefined ? t(line.key) : t(line.key, { count: line.count }),
-    )
-    .join(" · ");
+  const lines = banner.visible
+    ? banner.lines.map((line) =>
+        line.count === undefined
+          ? t(line.key)
+          : t(line.key, { count: line.count }),
+      )
+    : [];
+  if (outboxCorrupt) {
+    lines.push(t("offline.outboxCorrupt"));
+  }
+  const message = lines.join(" · ");
   return (
     <View
       accessibilityLiveRegion="polite"

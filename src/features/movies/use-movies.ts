@@ -24,6 +24,7 @@ import { startQueueBurstFromCache } from "@/features/queue/start-queue-burst";
 import { useArrClients } from "@/hooks/use-arr-clients";
 import { t } from "@/i18n";
 import { readTmdbApiKeyFromProcessEnv } from "@/lib/env-tmdb-api-key";
+import { invalidateMovieLibraryQueries } from "@/lib/invalidate-arr-queries";
 import { queryKeys } from "@/lib/query-keys";
 import type { OptimisticAddMoviePayload } from "@/offline/optimistic/pending-meta";
 import {
@@ -105,11 +106,11 @@ export const useMovieLookup = (term: string) => {
   const trimmed = term.trim();
   const hasTmdbKey = Boolean(readTmdbApiKeyFromProcessEnv());
 
+  const arrUnreachable = !radarr || status.radarr === "unreachable";
   const query = useInfiniteQuery({
-    queryKey: queryKeys.movies.lookup(trimmed),
+    queryKey: queryKeys.movies.lookup(trimmed, !arrUnreachable),
     queryFn: async ({ pageParam }) => {
       const apiKey = readTmdbApiKeyFromProcessEnv();
-      const arrUnreachable = !radarr || status.radarr === "unreachable";
       if (arrUnreachable && apiKey) {
         return lookupMoviesWithTmdb({
           term: trimmed,
@@ -166,7 +167,7 @@ export const useMovieCandidatePreview = (tmdbId: number) => {
   const hasTmdbKey = Boolean(readTmdbApiKeyFromProcessEnv());
   const arrUnreachable = !radarr || status.radarr === "unreachable";
   return useQuery({
-    queryKey: queryKeys.movies.preview(tmdbId),
+    queryKey: queryKeys.movies.preview(tmdbId, !arrUnreachable),
     queryFn: async () => {
       const apiKey = readTmdbApiKeyFromProcessEnv();
       return resolveMovieCandidatePreview({
@@ -239,7 +240,7 @@ export const useAddMovie = () => {
       if (isQueuedArrWrite(result)) {
         return;
       }
-      await queryClient.invalidateQueries({ queryKey: queryKeys.movies.all });
+      await invalidateMovieLibraryQueries(queryClient);
     },
   });
 };
@@ -343,7 +344,7 @@ export const useUpdateMovieMonitored = () => {
         return;
       }
       queryClient.setQueryData(queryKeys.movies.detail(result.id), result);
-      await queryClient.invalidateQueries({ queryKey: queryKeys.movies.all });
+      await invalidateMovieLibraryQueries(queryClient);
     },
   });
 };
@@ -387,11 +388,11 @@ export const useDeleteMovie = () => {
       queryClient.removeQueries({
         queryKey: queryKeys.movies.detail(input.movieId),
       });
-      await queryClient.invalidateQueries({ queryKey: queryKeys.movies.all });
+      await invalidateMovieLibraryQueries(queryClient);
     },
     onError: async () => {
       // Server may have deleted already if the client timed out mid-request.
-      await queryClient.invalidateQueries({ queryKey: queryKeys.movies.all });
+      await invalidateMovieLibraryQueries(queryClient);
     },
   });
 };

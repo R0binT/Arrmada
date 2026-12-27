@@ -1,4 +1,5 @@
 import type { Movie } from "@/arr-client/types";
+import { invalidateMovieLibraryQueries } from "@/lib/invalidate-arr-queries";
 import { queryKeys } from "@/lib/query-keys";
 
 import type { OpExecutor, OpExecutorContext } from "../dispatcher";
@@ -90,7 +91,7 @@ export const createUpdateMovieMonitoredExecutor = (
     if (queryClient === undefined) {
       return;
     }
-    await queryClient.invalidateQueries({ queryKey: queryKeys.movies.all });
+    await invalidateMovieLibraryQueries(queryClient);
     await queryClient.invalidateQueries({
       queryKey: queryKeys.movies.detail(payload.movieId),
     });

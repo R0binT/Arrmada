@@ -11,6 +11,7 @@ import {
   subscribePendingSync,
 } from "@/offline/optimistic/pending-sync-index";
 import {
+  getOutboxCorrupt,
   getOutboxSnapshot,
   subscribeOutbox,
 } from "@/offline/outbox/storage";
@@ -21,6 +22,9 @@ export const useOutboxItems = (): readonly ArrOutboxItem[] =>
 
 export const useOutboxPendingCount = (): number =>
   countOutboxPending(useOutboxItems());
+
+export const useOutboxCorrupt = (): boolean =>
+  useSyncExternalStore(subscribeOutbox, getOutboxCorrupt, getOutboxCorrupt);
 
 export const useLibrarySyncBadge = (
   optimisticKey: string | undefined,

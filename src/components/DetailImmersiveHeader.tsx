@@ -1,8 +1,8 @@
-import { Image } from "expo-image";
 import type { ReactNode } from "react";
 import { StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { ArrRemoteImage } from "@/components/ArrRemoteImage";
 import { IconButton } from "@/components/IconButton";
 import { colors, elevation, radii } from "@/lib/theme";
 import { useUiSize } from "@/lib/UiSizeProvider";
@@ -52,10 +52,10 @@ export const DetailImmersiveHeader = ({
     >
       <View style={{ height: heroHeight + insets.top, overflow: "hidden" }}>
         {posterUrl ? (
-          <Image
+          <ArrRemoteImage
             accessibilityIgnoresInvertColors
             contentFit="cover"
-            source={{ uri: posterUrl }}
+            uri={posterUrl}
             style={[StyleSheet.absoluteFill, styles.backdrop]}
             transition={220}
           />
@@ -105,10 +105,10 @@ export const DetailImmersiveHeader = ({
                   { height: posterHeight, width: posterWidth },
                 ]}
               >
-                <Image
+                <ArrRemoteImage
                   accessibilityIgnoresInvertColors
                   contentFit="cover"
-                  source={{ uri: posterUrl }}
+                  uri={posterUrl}
                   style={StyleSheet.absoluteFill}
                   transition={220}
                 />
@@ -146,21 +146,31 @@ export const DetailLoadingSkeleton = ({
 
   return (
     <>
-      <View style={{ marginBottom: space.md }}>
-        <IconButton
-          accessibilityLabel={backLabel}
-          icon="←"
-          onPress={onBack}
-        />
-      </View>
-      <Skeleton
-        height={heroHeight + insets.top}
+      <View
         style={{
           marginBottom: space.lg,
           marginHorizontal: -space.md,
           marginTop: -space.md - insets.top,
         }}
-      />
+      >
+        <View style={{ height: heroHeight + insets.top }}>
+          <Skeleton height={heroHeight + insets.top} />
+          <View
+            style={{
+              left: space.md,
+              position: "absolute",
+              top: insets.top + space.sm,
+              zIndex: 3,
+            }}
+          >
+            <IconButton
+              accessibilityLabel={backLabel}
+              icon="←"
+              onPress={onBack}
+            />
+          </View>
+        </View>
+      </View>
       <View style={{ gap: space.md }}>
         <Skeleton height={28} width="75%" />
         <Skeleton height={16} width="45%" />

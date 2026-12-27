@@ -42,13 +42,16 @@ const resolveImageUrl = (
   const image = preferred ?? fallback;
   if (!image) return undefined;
 
-  if (typeof image.remoteUrl === "string" && image.remoteUrl.length > 0) {
-    return image.remoteUrl;
+  const remoteUrl =
+    typeof image.remoteUrl === "string" ? image.remoteUrl.trim() : "";
+  if (remoteUrl.length > 0) {
+    return remoteUrl;
   }
-  if (typeof image.url === "string" && image.url.length > 0) {
-    if (image.url.startsWith("http") || !baseUrl) return image.url;
+  const localUrl = typeof image.url === "string" ? image.url.trim() : "";
+  if (localUrl.length > 0) {
+    if (localUrl.startsWith("http") || !baseUrl) return localUrl;
     const base = baseUrl.replace(/\/$/, "");
-    const path = image.url.startsWith("/") ? image.url : `/${image.url}`;
+    const path = localUrl.startsWith("/") ? localUrl : `/${localUrl}`;
     return `${base}${path}`;
   }
   return undefined;

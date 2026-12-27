@@ -25,8 +25,8 @@ type UseUpcomingOptions = {
   readonly visibleMonth?: Date;
 };
 
-const isNetworkError = (error: unknown): boolean =>
-  error instanceof ArrHttpError && error.kind === "network";
+const isServiceError = (error: unknown): boolean =>
+  error instanceof ArrHttpError || error instanceof Error;
 
 const startOfMonth = (date: Date): Date =>
   new Date(date.getFullYear(), date.getMonth(), 1);
@@ -84,13 +84,13 @@ export const useUpcoming = (options: UseUpcomingOptions = {}) => {
 
   const networkErrors = useMemo((): readonly UpcomingNetworkError[] => {
     const errors: UpcomingNetworkError[] = [];
-    if (radarr && isNetworkError(radarrQuery.error)) {
+    if (radarr && isServiceError(radarrQuery.error)) {
       errors.push({
         service: "radarr",
         message: getConnectionErrorMessage("radarr", radarrQuery.error),
       });
     }
-    if (sonarr && isNetworkError(sonarrQuery.error)) {
+    if (sonarr && isServiceError(sonarrQuery.error)) {
       errors.push({
         service: "sonarr",
         message: getConnectionErrorMessage("sonarr", sonarrQuery.error),

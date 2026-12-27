@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 
 import type { Movie } from "@/arr-client/types";
+import { invalidateMovieLibraryQueries } from "@/lib/invalidate-arr-queries";
 import { queryKeys } from "@/lib/query-keys";
 import {
   buildOptimisticMovie,
@@ -121,6 +122,6 @@ export const createAddMovieExecutor = (client: AddMovieClient): OpExecutor => ({
       return;
     }
     removeOptimisticMovie(queryClient, optimisticMovieId(payload.tmdbId));
-    await queryClient.invalidateQueries({ queryKey: queryKeys.movies.all });
+    await invalidateMovieLibraryQueries(queryClient);
   },
 });

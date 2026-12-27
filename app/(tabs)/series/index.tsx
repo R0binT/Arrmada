@@ -93,7 +93,7 @@ export default function SeriesScreen() {
   ];
   const filterLabelStyle = { fontSize: fontSize(12), fontFamily: fonts.uiMedium };
 
-  if (!seriesQuery.isLoading && seriesQuery.isError) {
+  if (!seriesQuery.isLoading && seriesQuery.isError && !seriesQuery.data) {
     return (
       <Screen>
         <View style={[styles.header, { marginBottom: scaledSpace.md }]}>
@@ -131,6 +131,16 @@ export default function SeriesScreen() {
           variant="outline"
         />
       </View>
+
+      {seriesQuery.isError ? (
+        <View style={{ marginBottom: scaledSpace.md }}>
+          <ErrorBanner
+            message={getErrorMessage(seriesQuery.error)}
+            onRetry={() => void seriesQuery.refetch()}
+            onSettings={handleOpenSettings}
+          />
+        </View>
+      ) : null}
 
       <TextInput
         accessibilityLabel={t("library.searchSeriesA11y")}

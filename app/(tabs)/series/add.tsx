@@ -1,4 +1,3 @@
-import { Image } from "expo-image";
 import { router, useFocusEffect } from "expo-router";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
@@ -10,6 +9,7 @@ import {
 } from "react-native";
 
 import {
+  ArrRemoteImage,
   AudioChoiceSheet,
   EmptyState,
   ErrorBanner,
@@ -236,10 +236,17 @@ export default function AddSeriesScreen() {
         <ErrorBanner message={t("offline.deviceOffline")} />
       ) : null}
 
-      {defaultsQuery.isError ? (
+      {!deviceOffline && defaultsQuery.isError ? (
         <ErrorBanner
           message={getErrorMessage(defaultsQuery.error)}
           onRetry={() => void defaultsQuery.refetch()}
+          onSettings={handleOpenSettings}
+        />
+      ) : null}
+
+      {!deviceOffline && offlineStatus.sonarr === "unreachable" ? (
+        <ErrorBanner
+          message={t("offline.missingDefaults")}
           onSettings={handleOpenSettings}
         />
       ) : null}
@@ -252,6 +259,14 @@ export default function AddSeriesScreen() {
         />
       ) : null}
 
+      {lookupQuery.isError && !lookupQuery.isFetchNextPageError ? (
+        <ErrorBanner
+          message={getErrorMessage(lookupQuery.error)}
+          onRetry={() => void lookupQuery.refetch()}
+          onSettings={handleOpenSettings}
+        />
+      ) : null}
+
       {lookupQuery.isFetching && !lookupQuery.isFetchingNextPage ? (
         <View style={[styles.loading, { marginBottom: scaledSpace.sm }]}>
           <ActivityIndicator color={colors.accent} />
@@ -259,6 +274,7 @@ export default function AddSeriesScreen() {
       ) : null}
 
       {term.trim().length >= 2 &&
+      !lookupQuery.isError &&
       !lookupQuery.isFetching &&
       !lookupQuery.isFetchingNextPage &&
       lookupQuery.data.length === 0 ? (
@@ -271,13 +287,18 @@ export default function AddSeriesScreen() {
   );
 
   const handleLoadMore = useCallback(() => {
-    if (!lookupQuery.hasNextPage || lookupQuery.isFetchingNextPage) {
+    if (
+      !lookupQuery.hasNextPage ||
+      lookupQuery.isFetchingNextPage ||
+      lookupQuery.isFetchNextPageError
+    ) {
       return;
     }
     void lookupQuery.fetchNextPage();
   }, [
     lookupQuery.fetchNextPage,
     lookupQuery.hasNextPage,
+    lookupQuery.isFetchNextPageError,
     lookupQuery.isFetchingNextPage,
   ]);
 
@@ -297,6 +318,12 @@ export default function AddSeriesScreen() {
             <View style={[styles.loading, { marginVertical: scaledSpace.md }]}>
               <ActivityIndicator color={colors.accent} />
             </View>
+          ) : lookupQuery.isFetchNextPageError ? (
+            <ErrorBanner
+              message={getErrorMessage(lookupQuery.error)}
+              onRetry={() => void lookupQuery.fetchNextPage()}
+              onSettings={handleOpenSettings}
+            />
           ) : null
         }
         ListHeaderComponent={listHeader}
@@ -343,10 +370,10 @@ export default function AddSeriesScreen() {
                 tone="raised"
               >
                 {item.posterUrl ? (
-                  <Image
+                  <ArrRemoteImage
                     accessibilityIgnoresInvertColors
                     contentFit="cover"
-                    source={{ uri: item.posterUrl }}
+                    uri={item.posterUrl}
                     style={[
                       styles.resultPoster,
                       { height: posterHeight, width: posterWidth },

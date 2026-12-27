@@ -1,7 +1,7 @@
-import { Image } from "expo-image";
-import { StyleSheet, View } from "react-native";
+import { Pressable, StyleSheet, View } from "react-native";
 
 import type { QueueItem } from "@/arr-client";
+import { ArrRemoteImage } from "@/components/ArrRemoteImage";
 import { formatBytes, formatEta } from "@/components/format";
 import { IconButton } from "@/components/IconButton";
 import { ProgressBar } from "@/components/ProgressBar";
@@ -15,9 +15,10 @@ type QueueRowProps = {
   readonly item: QueueItem;
   readonly onPause?: () => void;
   readonly onRemove: () => void;
+  readonly onPress?: () => void;
 };
 
-export const QueueRow = ({ item, onPause, onRemove }: QueueRowProps) => {
+export const QueueRow = ({ item, onPause, onRemove, onPress }: QueueRowProps) => {
   const { space, scale } = useUiSize();
   const downloaded = item.size - item.sizeLeft;
   const percent = Math.round(item.progress * 100);
@@ -40,8 +41,18 @@ export const QueueRow = ({ item, onPause, onRemove }: QueueRowProps) => {
       ]}
       tone="raised"
     >
-      <View accessibilityLabel={t("queue.itemA11y", { title: item.title })}>
-        <View style={[styles.topRow, { gap: space.sm }]}>
+      <View style={[styles.topRow, { gap: space.sm }]}>
+        <Pressable
+          accessibilityLabel={
+            onPress
+              ? t("queue.openNamedA11y", { title: item.title })
+              : t("queue.itemA11y", { title: item.title })
+          }
+          accessibilityRole={onPress ? "button" : undefined}
+          disabled={onPress === undefined}
+          onPress={onPress}
+          style={[styles.identity, { gap: space.sm }]}
+        >
           <View
             style={[
               styles.posterWrap,
@@ -49,10 +60,10 @@ export const QueueRow = ({ item, onPause, onRemove }: QueueRowProps) => {
             ]}
           >
             {item.posterUrl ? (
-              <Image
+              <ArrRemoteImage
                 accessibilityIgnoresInvertColors
                 contentFit="cover"
-                source={{ uri: item.posterUrl }}
+                uri={item.posterUrl}
                 style={styles.poster}
                 transition={200}
               />
@@ -70,31 +81,38 @@ export const QueueRow = ({ item, onPause, onRemove }: QueueRowProps) => {
             </Text>
             <StatusChip status={item.status} />
           </View>
-          <View style={[styles.actions, { gap: space.xs }]}>
-            {showPause ? (
-              <IconButton
-                accessibilityLabel={
-                  isPaused
-                    ? t("queue.resumeNamedA11y", { title: item.title })
-                    : t("queue.pauseNamedA11y", { title: item.title })
-                }
-                icon={isPaused ? "▶" : "❚❚"}
-                onPress={onPause}
-                style={{ minHeight: actionSize, minWidth: actionSize }}
-                variant="outline"
-              />
-            ) : null}
+        </Pressable>
+        <View style={[styles.actions, { gap: space.xs }]}>
+          {showPause ? (
             <IconButton
-              accessibilityLabel={t("queue.cancelNamedA11y", {
-                title: item.title,
-              })}
-              icon="✕"
-              onPress={onRemove}
+              accessibilityLabel={
+                isPaused
+                  ? t("queue.resumeNamedA11y", { title: item.title })
+                  : t("queue.pauseNamedA11y", { title: item.title })
+              }
+              icon={isPaused ? "▶" : "❚❚"}
+              onPress={onPause}
               style={{ minHeight: actionSize, minWidth: actionSize }}
+              variant="outline"
             />
-          </View>
+          ) : null}
+          <IconButton
+            accessibilityLabel={t("queue.cancelNamedA11y", {
+              title: item.title,
+            })}
+            icon="✕"
+            onPress={onRemove}
+            style={{ minHeight: actionSize, minWidth: actionSize }}
+          />
         </View>
+      </View>
 
+      <Pressable
+        accessible={false}
+        disabled={onPress === undefined}
+        importantForAccessibility="no-hide-descendants"
+        onPress={onPress}
+      >
         <View style={[styles.progressSection, { gap: space["2xs"] }]}>
           <View style={[styles.progressRow, { gap: space.sm }]}>
             <View style={styles.progressBarWrap}>
@@ -108,10 +126,14 @@ export const QueueRow = ({ item, onPause, onRemove }: QueueRowProps) => {
             </Text>
           </View>
           <Text numberOfLines={1} role="caption" tone="muted">
-            {`Restant ${formatEta(item.etaSeconds)} · ${formatBytes(downloaded)} / ${formatBytes(item.size)}`}
+            {t("queue.remainingLine", {
+              eta: formatEta(item.etaSeconds),
+              downloaded: formatBytes(downloaded),
+              size: formatBytes(item.size),
+            })}
           </Text>
         </View>
-      </View>
+      </Pressable>
     </Surface>
   );
 };
@@ -121,6 +143,12 @@ const styles = StyleSheet.create({
   topRow: {
     alignItems: "center",
     flexDirection: "row",
+  },
+  identity: {
+    alignItems: "center",
+    flex: 1,
+    flexDirection: "row",
+    minWidth: 0,
   },
   posterWrap: {
     borderRadius: radii.sm,

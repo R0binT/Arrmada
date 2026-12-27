@@ -1,6 +1,7 @@
 import type { QueryClient } from "@tanstack/react-query";
 
 import type { Season } from "@/arr-client/types";
+import { invalidateUpcomingQueries } from "@/lib/invalidate-arr-queries";
 import { queryKeys } from "@/lib/query-keys";
 
 import type { OpExecutor, OpExecutorContext } from "../dispatcher";
@@ -108,5 +109,6 @@ export const createUpdateEpisodeMonitoredExecutor = (
     await queryClient.invalidateQueries({
       queryKey: queryKeys.series.seasons(payload.seriesId),
     });
+    await invalidateUpcomingQueries(queryClient);
   },
 });

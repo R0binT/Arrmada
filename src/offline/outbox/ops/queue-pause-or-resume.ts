@@ -1,5 +1,6 @@
-import type { OpExecutor } from "../dispatcher";
+import type { OpExecutor, OpExecutorContext } from "../dispatcher";
 import type { ArrOutboxItem } from "../types";
+import { refreshQueueAfterWrite } from "./refresh-queue-after-write";
 
 type QueuePauseOrResumePayload = {
   readonly downloadId: string;
@@ -58,12 +59,16 @@ const requireClient = (
 export const createQueuePauseOrResumeExecutor = (
   clients: QueuePauseOrResumeClients,
 ): OpExecutor => ({
-  execute: async (item: ArrOutboxItem): Promise<void> => {
+  execute: async (
+    item: ArrOutboxItem,
+    ctx: OpExecutorContext,
+  ): Promise<void> => {
     const payload = requirePayload(item);
     const client = requireClient(item, clients);
     const commandName = payload.isPaused
       ? "DownloadClientResume"
       : "DownloadClientPause";
     await client.command(commandName, { downloadId: payload.downloadId });
+    refreshQueueAfterWrite(ctx);
   },
 });

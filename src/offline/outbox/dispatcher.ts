@@ -59,24 +59,48 @@ export const createOutboxDispatcher = (
     Record<"radarr" | "sonarr", Promise<void>>
   > = {};
   const rerunRequested = new Set<"radarr" | "sonarr">();
+  let writeChain: Promise<void> = Promise.resolve();
+
+  const withOutboxLock = async <T>(fn: () => Promise<T>): Promise<T> => {
+    let release: () => void = () => undefined;
+    const next = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const previous = writeChain;
+    writeChain = previous.then(
+      () => next,
+      () => next,
+    );
+    await previous.then(
+      () => undefined,
+      () => undefined,
+    );
+    try {
+      return await fn();
+    } finally {
+      release();
+    }
+  };
 
   const list = async (): Promise<readonly ArrOutboxItem[]> => load();
 
   const recoverStaleRunning = async (
     service: "radarr" | "sonarr",
   ): Promise<void> => {
-    const items = [...(await load())];
-    let changed = false;
-    const recovered = items.map((item) => {
-      if (item.service !== service || item.status !== "running") {
-        return item;
+    await withOutboxLock(async () => {
+      const items = [...(await load())];
+      let changed = false;
+      const recovered = items.map((item) => {
+        if (item.service !== service || item.status !== "running") {
+          return item;
+        }
+        changed = true;
+        return { ...item, status: "pending" as const };
+      });
+      if (changed) {
+        await save(recovered);
       }
-      changed = true;
-      return { ...item, status: "pending" as const };
     });
-    if (changed) {
-      await save(recovered);
-    }
   };
 
   const rollbackFailedItem = (item: ArrOutboxItem): void => {
@@ -105,8 +129,10 @@ export const createOutboxDispatcher = (
       await deps.executeOnline(item);
       return item;
     }
-    const items = await load();
-    await save([...items, item]);
+    await withOutboxLock(async () => {
+      const items = await load();
+      await save([...items, item]);
+    });
     deps.onOptimisticApply?.(item);
     const executor = deps.getExecutor(item.type);
     executor.applyOptimistic?.(item, resolveQueryClient());
@@ -119,49 +145,67 @@ export const createOutboxDispatcher = (
     }
     await recoverStaleRunning(service);
     for (;;) {
-      const items = [...(await load())];
-      const index = findNextDueIndex(items, service, deps.now());
-      if (index < 0) {
+      const running = await withOutboxLock(async () => {
+        const items = [...(await load())];
+        const index = findNextDueIndex(items, service, deps.now());
+        if (index < 0) {
+          return undefined;
+        }
+        const current = items[index];
+        if (current === undefined) {
+          return undefined;
+        }
+        const nextRunning: ArrOutboxItem = {
+          ...current,
+          status: "running",
+          updatedAt: deps.now().toISOString(),
+        };
+        items[index] = nextRunning;
+        await save(items);
+        return nextRunning;
+      });
+      if (running === undefined) {
         return;
       }
-      const current = items[index];
-      if (current === undefined) {
-        return;
-      }
-      const running: ArrOutboxItem = {
-        ...current,
-        status: "running",
-        updatedAt: deps.now().toISOString(),
-      };
-      items[index] = running;
-      await save(items);
       try {
         await deps.getExecutor(running.type).execute(running, {
           queryClient: resolveQueryClient(),
         });
-        const afterSuccess = (await load()).filter((item) => item.id !== running.id);
-        await save(afterSuccess);
+        await withOutboxLock(async () => {
+          const afterSuccess = (await load()).filter(
+            (item) => item.id !== running.id,
+          );
+          await save(afterSuccess);
+        });
       } catch (error: unknown) {
-        const afterFailure = [...(await load())];
-        const failureIndex = afterFailure.findIndex((item) => item.id === running.id);
-        if (failureIndex < 0) {
+        const failedItem = await withOutboxLock(async () => {
+          const afterFailure = [...(await load())];
+          const failureIndex = afterFailure.findIndex(
+            (item) => item.id === running.id,
+          );
+          if (failureIndex < 0) {
+            return undefined;
+          }
+          const attempts = running.attempts + 1;
+          const lastError = formatError(error);
+          const updatedAt = deps.now().toISOString();
+          const shouldFail =
+            !isRetryableArrError(error) || attempts >= maxAttempts;
+          const nextFailed: ArrOutboxItem = {
+            ...running,
+            attempts,
+            lastError,
+            updatedAt,
+            status: shouldFail ? "failed" : "pending",
+          };
+          afterFailure[failureIndex] = nextFailed;
+          await save(afterFailure);
+          return nextFailed;
+        });
+        if (failedItem === undefined) {
           return;
         }
-        const attempts = running.attempts + 1;
-        const lastError = formatError(error);
-        const updatedAt = deps.now().toISOString();
-        const shouldFail =
-          !isRetryableArrError(error) || attempts >= maxAttempts;
-        const failedItem: ArrOutboxItem = {
-          ...running,
-          attempts,
-          lastError,
-          updatedAt,
-          status: shouldFail ? "failed" : "pending",
-        };
-        afterFailure[failureIndex] = failedItem;
-        await save(afterFailure);
-        if (!shouldFail) {
+        if (failedItem.status !== "failed") {
           // Retryable with remaining attempts: keep FIFO head, stop until backoff.
           return;
         }
@@ -192,37 +236,49 @@ export const createOutboxDispatcher = (
   };
 
   const cancel = async (id: string): Promise<void> => {
-    const items = await load();
-    const target = items.find((item) => item.id === id);
+    const target = await withOutboxLock(async () => {
+      const items = await load();
+      const found = items.find((item) => item.id === id);
+      if (found === undefined || found.status === "running") {
+        return undefined;
+      }
+      await save(items.filter((item) => item.id !== id));
+      return found;
+    });
     if (target === undefined) {
       return;
     }
     deps.onOptimisticRollback?.(target);
     const executor = deps.getExecutor(target.type);
     executor.rollbackOptimistic?.(target, resolveQueryClient());
-    await save(items.filter((item) => item.id !== id));
   };
 
   const retry = async (id: string): Promise<void> => {
-    const items = [...(await load())];
-    const index = items.findIndex((item) => item.id === id);
-    if (index < 0) {
+    const service = await withOutboxLock(async () => {
+      const items = [...(await load())];
+      const index = items.findIndex((item) => item.id === id);
+      if (index < 0) {
+        return undefined;
+      }
+      const target = items[index];
+      if (target === undefined || target.status !== "failed") {
+        return undefined;
+      }
+      const { lastError: _clearedError, ...withoutError } = target;
+      void _clearedError;
+      items[index] = {
+        ...withoutError,
+        status: "pending",
+        attempts: 0,
+        updatedAt: deps.now().toISOString(),
+      };
+      await save(items);
+      return target.service;
+    });
+    if (service === undefined) {
       return;
     }
-    const target = items[index];
-    if (target === undefined || target.status !== "failed") {
-      return;
-    }
-    const { lastError: _clearedError, ...withoutError } = target;
-    void _clearedError;
-    items[index] = {
-      ...withoutError,
-      status: "pending",
-      attempts: 0,
-      updatedAt: deps.now().toISOString(),
-    };
-    await save(items);
-    await flush(target.service);
+    await flush(service);
   };
 
   return { enqueue, flush, cancel, retry, list };

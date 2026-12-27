@@ -44,8 +44,8 @@ type UseHomeDataOptions = {
   readonly isFocused: boolean;
 };
 
-const isNetworkError = (error: unknown): boolean =>
-  error instanceof ArrHttpError && error.kind === "network";
+const isServiceError = (error: unknown): boolean =>
+  error instanceof ArrHttpError || error instanceof Error;
 
 const sortByRecent = <T extends RecentItem>(items: readonly T[]): T[] =>
   [...items].sort((left, right) => {
@@ -96,11 +96,11 @@ const collectNetworkError = (
   service: ArrService,
   errors: readonly unknown[],
 ): ServiceNetworkError | undefined => {
-  const networkError = errors.find(isNetworkError);
-  if (!networkError) return undefined;
+  const serviceError = errors.find(isServiceError);
+  if (!serviceError) return undefined;
   return {
     service,
-    message: getConnectionErrorMessage(service, networkError),
+    message: getConnectionErrorMessage(service, serviceError),
   };
 };
 

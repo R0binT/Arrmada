@@ -36,7 +36,7 @@ export const UnlockOverlay = () => {
       setIsBusy(true);
       const ok = await unlockWithBiometrics();
       if (!cancelled && !ok) {
-        setErrorMessage(t("verrou.biometricUnavailable"));
+        setErrorMessage(t("verrou.biometricFailed"));
       }
       if (!cancelled) {
         setIsBusy(false);

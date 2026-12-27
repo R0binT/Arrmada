@@ -179,4 +179,25 @@ describe("lookupMoviesWithTmdb", () => {
     expect(actual.items).toEqual(fallback);
     expect(actual.hasMore).toBe(false);
   });
+
+  it("does not discover by a substring company match", async () => {
+    const discoverMoviesByCompany = jest.fn(async () => paged([ironManHit]));
+    const searchMovies = jest.fn(async () => paged([ironManHit]));
+
+    await lookupMoviesWithTmdb({
+      term: "marvel",
+      tmdb: createPort({
+        searchCompanies: async () => [
+          { id: 1, name: "Studio Marvel France" },
+        ],
+        discoverMoviesByCompany,
+        searchMovies,
+      }),
+      lookupByTmdbId: async () => null,
+      lookupByTerm: async () => [],
+    });
+
+    expect(discoverMoviesByCompany).not.toHaveBeenCalled();
+    expect(searchMovies).toHaveBeenCalled();
+  });
 });

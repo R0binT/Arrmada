@@ -194,13 +194,28 @@ export default function MovieDetailScreen() {
   );
 
   const handleRetirer = useCallback(() => {
-    const title = movieQuery.data?.title ?? "ce film";
+    const title = movieQuery.data?.title ?? t("detail.thisMovie");
     confirmRetirer(title, (action) => {
       void handleRetirerAction(action);
     });
   }, [handleRetirerAction, movieQuery.data?.title]);
 
-  if (movieQuery.isLoading) {
+  if (!Number.isFinite(movieId) || movieId <= 0) {
+    return (
+      <Screen>
+        <View style={{ marginBottom: scaledSpace.md }}>
+          <IconButton
+            accessibilityLabel={t("action.back")}
+            icon="←"
+            onPress={handleBack}
+          />
+        </View>
+        <ErrorBanner message={t("detail.movieMissing")} />
+      </Screen>
+    );
+  }
+
+  if (movieQuery.isLoading && !movieQuery.data) {
     return (
       <Screen>
         <DetailLoadingSkeleton
@@ -211,7 +226,7 @@ export default function MovieDetailScreen() {
     );
   }
 
-  if (movieQuery.isError || !movieQuery.data) {
+  if (!movieQuery.data) {
     return (
       <Screen>
         <View style={{ marginBottom: scaledSpace.md }}>
@@ -284,6 +299,14 @@ export default function MovieDetailScreen() {
         posterUrl={movie.posterUrl}
         title={movie.title}
       />
+
+      {movieQuery.isError ? (
+        <ErrorBanner
+          message={getErrorMessage(movieQuery.error)}
+          onRetry={() => void movieQuery.refetch()}
+          onSettings={handleOpenSettings}
+        />
+      ) : null}
 
       <Animated.View
         entering={createFadeSlideUp(reduceMotion, 0)}

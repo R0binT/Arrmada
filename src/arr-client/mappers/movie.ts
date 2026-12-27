@@ -33,12 +33,17 @@ export const getPosterUrl = (
   );
   if (!poster) return undefined;
 
-  if (typeof poster.remoteUrl === "string") return poster.remoteUrl;
+  const remoteUrl =
+    typeof poster.remoteUrl === "string" ? poster.remoteUrl.trim() : "";
+  if (remoteUrl.length > 0) {
+    return remoteUrl;
+  }
 
-  if (typeof poster.url === "string") {
-    if (poster.url.startsWith("http")) return poster.url;
+  const localUrl = typeof poster.url === "string" ? poster.url.trim() : "";
+  if (localUrl.length > 0) {
+    if (localUrl.startsWith("http")) return localUrl;
     const base = baseUrl.replace(/\/$/, "");
-    const path = poster.url.startsWith("/") ? poster.url : `/${poster.url}`;
+    const path = localUrl.startsWith("/") ? localUrl : `/${localUrl}`;
     return `${base}${path}`;
   }
 

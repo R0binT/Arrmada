@@ -51,19 +51,31 @@ export default function SettingsServicesScreen() {
   const [isSaving, setIsSaving] = useState(false);
   const [bannerMessage, setBannerMessage] = useState<string | undefined>();
   const [isLoaded, setIsLoaded] = useState(false);
+  const [bannerRetry, setBannerRetry] = useState<
+    "load" | "save" | ArrService | "all" | undefined
+  >();
 
-  useEffect(() => {
-    const load = async () => {
+  const loadSettings = useCallback(async () => {
+    try {
       const stored = await loadArrConfig();
       if (isConfigComplete(stored)) {
         setValues(stored);
         const result = await testAll(stored);
         setHealth(result);
       }
+      setBannerMessage(undefined);
+      setBannerRetry(undefined);
+    } catch {
+      setBannerRetry("load");
+      setBannerMessage(t("settings.loadFailed"));
+    } finally {
       setIsLoaded(true);
-    };
-    void load();
-  }, [testAll]);
+    }
+  }, [t, testAll]);
+
+  useEffect(() => {
+    void loadSettings();
+  }, [loadSettings]);
 
   const handleFieldChange = useCallback(
     (field: keyof ArrConfig, value: string) => {
@@ -73,6 +85,7 @@ export default function SettingsServicesScreen() {
         [field.startsWith("radarr") ? "radarr" : "sonarr"]: undefined,
       }));
       setBannerMessage(undefined);
+      setBannerRetry(undefined);
     },
     [],
   );
@@ -82,10 +95,12 @@ export default function SettingsServicesScreen() {
       const config = buildConfig(values);
       if (!config) {
         setBannerMessage(t("onboarding.fillAll"));
+        setBannerRetry(undefined);
         return;
       }
 
       setTestingService(service);
+      setBannerRetry(service);
       setBannerMessage(undefined);
       try {
         const url = service === "radarr" ? config.radarrUrl : config.sonarrUrl;
@@ -95,7 +110,13 @@ export default function SettingsServicesScreen() {
         setHealth((current) => ({ ...current, [service]: result }));
         if (!result.online && result.message) {
           setBannerMessage(result.message);
+          setBannerRetry(service);
+        } else {
+          setBannerRetry(undefined);
         }
+      } catch {
+        setBannerMessage(t("error.generic"));
+        setBannerRetry(service);
       } finally {
         setTestingService(null);
       }
@@ -107,21 +128,63 @@ export default function SettingsServicesScreen() {
     const config = buildConfig(values);
     if (!config) {
       setBannerMessage(t("settings.fillBeforeSave"));
+      setBannerRetry(undefined);
       return;
     }
 
     setIsSaving(true);
     setBannerMessage(undefined);
+    setBannerRetry("save");
     try {
       await saveArrConfig(config);
       await refreshConfig();
       await queryClient.invalidateQueries();
       const result = await testAll(config);
       setHealth(result);
+      setBannerRetry(
+        result.radarr.online && result.sonarr.online ? undefined : "all",
+      );
+    } catch {
+      setBannerMessage(t("settings.saveFailed"));
+      setBannerRetry("save");
     } finally {
       setIsSaving(false);
     }
   }, [refreshConfig, t, testAll, values]);
+
+  const handleRetryBanner = useCallback(() => {
+    if (bannerRetry === "load") {
+      void loadSettings();
+      return;
+    }
+    if (bannerRetry === "save") {
+      void handleSave();
+      return;
+    }
+    if (bannerRetry === "all") {
+      const config = buildConfig(values);
+      if (!config) {
+        return;
+      }
+      void testAll(config)
+        .then(setHealth)
+        .catch(() => {
+          setBannerMessage(t("error.generic"));
+        });
+      return;
+    }
+    if (bannerRetry === "radarr" || bannerRetry === "sonarr") {
+      void handleTestService(bannerRetry);
+    }
+  }, [
+    bannerRetry,
+    handleSave,
+    handleTestService,
+    loadSettings,
+    t,
+    testAll,
+    values,
+  ]);
 
   if (!isLoaded) {
     return (
@@ -175,7 +238,7 @@ export default function SettingsServicesScreen() {
         <View style={{ marginTop: space.md }}>
           <ErrorBanner
             message={bannerMessage}
-            onRetry={() => void handleTestService("radarr")}
+            onRetry={handleRetryBanner}
           />
         </View>
       ) : null}

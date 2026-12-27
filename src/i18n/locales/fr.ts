@@ -83,6 +83,7 @@ export const frMessages = {
     "Ce serveur est « {{actual}} », pas {{expected}}. Vérifie l’adresse et la clé.",
   "connection.unknownApp": "inconnu",
   "connection.notReady": "Échec",
+  "connection.notConfigured": "Non configuré",
 
   // Settings
   "settings.title": "Réglages",
@@ -96,6 +97,8 @@ export const frMessages = {
   "settings.saved": "Réglages enregistrés.",
   "settings.fillBeforeSave": "Remplis tous les champs avant d’enregistrer.",
   "settings.loading": "Chargement des réglages…",
+  "settings.loadFailed": "Impossible de charger les réglages.",
+  "settings.saveFailed": "Impossible d’enregistrer les réglages.",
   "settings.appearance": "Apparence",
   "settings.appearanceBody":
     "Arrmada reste en thème sombre pour une expérience cinéma.",
@@ -154,6 +157,8 @@ export const frMessages = {
   "home.ctaMovie": "Voir le film",
   "home.ctaSeries": "Voir la série",
   "home.seeAllA11y": "Voir tout : {{title}}",
+  "home.emptyTitle": "Rien à afficher",
+  "home.emptyBody": "Ajoute un Film ou une Série pour remplir l’accueil.",
 
   // Library
   "library.searchPlaceholder": "Rechercher dans la bibliothèque",
@@ -170,6 +175,7 @@ export const frMessages = {
     "Aucun titre ne correspond à ta recherche ou au filtre.",
   "library.emptyFilterMoviesBody":
     "Aucun Film ne correspond à ta recherche ou au filtre.",
+  "library.percentDownloaded": "{{percent}} % téléchargé",
   "library.emptyFilterSeriesBody":
     "Aucune Série ne correspond à ta recherche ou au filtre.",
 
@@ -185,6 +191,7 @@ export const frMessages = {
     "Impossible d’ajouter : les réglages par défaut de la maison sont incomplets.",
   "add.defaultsHint": "Ajout avec les réglages par défaut de la maison.",
   "add.tryAnotherTitle": "Essaie un autre titre ou vérifie l’orthographe.",
+  "add.invalidId": "Ce titre est introuvable.",
   "add.movieAdded": "{{title}} ajouté",
   "add.seriesAdded": "{{title}} ajoutée",
   "add.inLibrary": "Dans la bibliothèque",
@@ -311,6 +318,9 @@ export const frMessages = {
   "queue.pauseA11y": "Mettre en pause",
   "queue.resumeA11y": "Reprendre",
   "queue.cancelA11y": "Annuler le téléchargement",
+  "queue.remainingLine":
+    "Restant {{eta}} · {{downloaded}} / {{size}}",
+  "queue.openNamedA11y": "Ouvrir {{title}}",
   "queue.missingId": "Identifiant de téléchargement manquant.",
   "queue.status.queued": "En file",
   "queue.status.downloading": "En cours",
@@ -365,6 +375,7 @@ export const frMessages = {
 
   // Errors / empty / misc
   "error.generic": "Une erreur est survenue.",
+  "error.bootFailed": "Impossible de démarrer Arrmada. Réessaie.",
   "error.network": "Impossible de joindre le service.",
   "notFound.title": "Introuvable",
   "notFound.body": "Cette page n’existe pas.",
@@ -380,6 +391,8 @@ export const frMessages = {
     "Reconnecte Arr une fois pour charger dossiers et profils",
   "offline.addQueued":
     "Ajout mis en file — sync dès que Arr est joignable",
+  "offline.outboxCorrupt":
+    "File d’actions hors ligne illisible — les actions en attente sont conservées",
   "a11y.loadingLibrary": "Chargement de la bibliothèque",
   "a11y.loadingQueue": "Chargement des téléchargements",
   "units.mb": "{{n}} Mo",
@@ -388,4 +401,6 @@ export const frMessages = {
   "units.hoursMinutes": "{{h}} h {{m}} min",
   "units.seconds": "{{n}} s",
   "units.hours": "{{n}} h",
+  "units.days": "{{n}} j",
+  "units.daysHours": "{{d}} j {{h}} h",
 } as const;
