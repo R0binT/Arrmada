@@ -5,6 +5,21 @@ All notable changes to Arrmada are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.7.3](https://github.com/R0binT/Arrmada/compare/v1.7.2...v1.7.3) (2026-12-27)
+
+
+### Fixed
+
+* explicit hook deps, locale-safe filter chips, clean jest exit ([f1fdff5](https://github.com/R0binT/Arrmada/commit/f1fdff5a9744655afc85be7564d2fbb800d2bee3))
+* make hook dependencies explicit in screens and feature hooks ([92899c0](https://github.com/R0binT/Arrmada/commit/92899c03b64d99252d3c8a0b41a1d53efef26a8d))
+
+
+### Maintenance
+
+* cover calendar, error and crew mapper edge cases ([c52e9a0](https://github.com/R0binT/Arrmada/commit/c52e9a035c4c05e87fbdca5414de51256e750504))
+* cover calendar, error and crew mapper edge cases ([bb5255d](https://github.com/R0binT/Arrmada/commit/bb5255d4bca8a667a931f771a649666a65314f36))
+* dispose query clients so jest workers exit cleanly ([680e243](https://github.com/R0binT/Arrmada/commit/680e24357d7c26407f404f4e76b881a355b24197))
+
 ## [1.7.2](https://github.com/R0binT/Arrmada/compare/v1.7.1...v1.7.2) (2026-12-27)
 
 
