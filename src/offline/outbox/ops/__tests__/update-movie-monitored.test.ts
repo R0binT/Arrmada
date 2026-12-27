@@ -6,6 +6,14 @@ import { queryKeys } from "@/lib/query-keys";
 import type { ArrOutboxItem } from "../../types";
 import { createUpdateMovieMonitoredExecutor } from "../update-movie-monitored";
 
+const createdQueryClients: QueryClient[] = [];
+
+const createTestQueryClient = (): QueryClient => {
+  const client = new QueryClient();
+  createdQueryClients.push(client);
+  return client;
+};
+
 const movie = (overrides: Partial<Movie> = {}): Movie =>
   ({
     id: 12,
@@ -55,6 +63,14 @@ const makeItem = (
 });
 
 describe("updateMovieMonitored op", () => {
+  afterEach(() => {
+    // clear() removes queries and cancels their pending GC timers,
+    // otherwise Jest's worker cannot exit gracefully.
+    while (createdQueryClients.length > 0) {
+      createdQueryClients.pop()?.clear();
+    }
+  });
+
   it("execute calls radarr.updateMovie with id and monitored flag", async () => {
     const updateMovie = jest.fn().mockResolvedValue(movie({ monitored: false }));
     const executor = createUpdateMovieMonitoredExecutor({ updateMovie });
@@ -68,7 +84,7 @@ describe("updateMovieMonitored op", () => {
     const executor = createUpdateMovieMonitoredExecutor({
       updateMovie: jest.fn(),
     });
-    const queryClient = new QueryClient();
+    const queryClient = createTestQueryClient();
     const original = movie({ monitored: true });
     queryClient.setQueryData(queryKeys.movies.all, [original]);
     queryClient.setQueryData(queryKeys.movies.detail(12), original);

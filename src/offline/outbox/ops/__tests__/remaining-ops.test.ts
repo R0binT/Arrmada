@@ -12,6 +12,14 @@ import { createQueuePauseOrResumeExecutor } from "../queue-pause-or-resume";
 import { createQueueRemoveExecutor } from "../queue-remove";
 import { configureOpRegistry, getOpExecutor } from "../registry";
 
+const createdQueryClients: QueryClient[] = [];
+
+const createTestQueryClient = (): QueryClient => {
+  const client = new QueryClient();
+  createdQueryClients.push(client);
+  return client;
+};
+
 const baseItem = (
   type: ArrOutboxOpType,
   payload: unknown,
@@ -30,12 +38,17 @@ const baseItem = (
 describe("remaining Arr outbox ops", () => {
   afterEach(() => {
     configureOpRegistry({});
+    // clear() removes queries and cancels their pending GC timers,
+    // otherwise Jest's worker cannot exit gracefully.
+    while (createdQueryClients.length > 0) {
+      createdQueryClients.pop()?.clear();
+    }
   });
 
   it("deleteMovie execute calls client then applyOptimistic removes from list", async () => {
     const deleteMovie = jest.fn().mockResolvedValue(undefined);
     const executor = createDeleteMovieExecutor({ deleteMovie });
-    const queryClient = new QueryClient();
+    const queryClient = createTestQueryClient();
     const movie = { id: 12, title: "Heat", monitored: true } as Movie;
     queryClient.setQueryData(queryKeys.movies.all, [movie]);
     queryClient.setQueryData(queryKeys.movies.detail(12), movie);
@@ -57,7 +70,7 @@ describe("remaining Arr outbox ops", () => {
     const executor = createDeleteMovieExecutor({
       deleteMovie: jest.fn().mockResolvedValue(undefined),
     });
-    const queryClient = new QueryClient();
+    const queryClient = createTestQueryClient();
     const movie = { id: 12, title: "Heat", monitored: true } as Movie;
     queryClient.setQueryData(queryKeys.movies.all, [] as Movie[]);
     const item = baseItem("deleteMovie", {
@@ -80,7 +93,7 @@ describe("remaining Arr outbox ops", () => {
     const executor = createDeleteSeriesExecutor({
       deleteSeries: jest.fn().mockResolvedValue(undefined),
     });
-    const queryClient = new QueryClient();
+    const queryClient = createTestQueryClient();
     const series = { id: 4, title: "The Wire", monitored: true } as Series;
     queryClient.setQueryData(queryKeys.series.all, [] as Series[]);
     const item = baseItem(
