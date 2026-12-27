@@ -5,6 +5,14 @@ All notable changes to Arrmada are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.8.0](https://github.com/R0binT/Arrmada/compare/v1.7.3...v1.8.0) (2026-12-27)
+
+
+### Added
+
+* **app-update:** persistent update status instead of alerts ([117cb03](https://github.com/R0binT/Arrmada/commit/117cb03980a8c781aa0f1a827c9f54616816a492))
+* **app-update:** show persistent update status instead of alerts ([d539332](https://github.com/R0binT/Arrmada/commit/d53933219e6d84cc598f8cd5f02cbf1a62f0b9e7))
+
 ## [1.7.3](https://github.com/R0binT/Arrmada/compare/v1.7.2...v1.7.3) (2026-12-27)
 
 
