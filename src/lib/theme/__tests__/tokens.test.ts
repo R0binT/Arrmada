@@ -1,5 +1,4 @@
 import {
-  colors,
   darkPalette,
   elevation,
   fonts,
@@ -67,11 +66,6 @@ describe("Cool Modern palettes", () => {
     }
   });
 
-  it("aliases colors to the dark palette during migration", () => {
-    expect(colors).toBe(darkPalette);
-    expect(theme.colors).toBe(colors);
-  });
-
   it("keeps the legacy secondary alias pointing at textMuted", () => {
     expect(darkPalette.secondary).toBe(darkPalette.textMuted);
     expect(lightPalette.secondary).toBe(lightPalette.textMuted);
@@ -104,7 +98,6 @@ describe("theme tokens", () => {
     expect(motion.duration.fast).toBeLessThan(motion.duration.normal);
     expect(motion.duration.normal).toBeLessThan(motion.duration.slow);
     expect(minTouchTarget).toBe(44);
-    expect(theme.colors).toBe(colors);
     expect(theme.space).toBe(space);
   });
 });

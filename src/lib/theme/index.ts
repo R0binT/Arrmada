@@ -1,4 +1,3 @@
-import { darkPalette } from "@/lib/theme/palettes";
 import { elevation } from "@/lib/theme/elevation";
 import { motion } from "@/lib/theme/motion";
 import { radii } from "@/lib/theme/radii";
@@ -22,17 +21,9 @@ export type { TypeRole, TypeRoleName } from "@/lib/theme/typography";
 export { elevation } from "@/lib/theme/elevation";
 export { motion } from "@/lib/theme/motion";
 
-/**
- * Migration alias: the dark Cool Modern palette. Every screen should read
- * colors from `useTheme()` instead; this binding is removed once nothing
- * imports it anymore (V5).
- */
-export const colors = darkPalette;
-
 export const minTouchTarget = 44;
 
 export const theme = {
-  colors,
   space,
   radii,
   fonts,

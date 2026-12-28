@@ -36,8 +36,8 @@ Arrmada shipped dark-only styling: color tokens were module-level constants cons
 - [x] Theme mode persists across relaunch and defaults to System
 - [x] Preferences exposes a System / Dark / Light selector
 - [x] All UI reads colors via `useTheme()`; no static-colors consumers remain
-- [ ] Final hex/rgba sweep outside `src/lib/theme/**` (V5)
-- [ ] Barrel `colors` alias removed once unused (V5)
+- [x] Final hex/rgba sweep outside `src/lib/theme/**` (V5)
+- [x] Barrel `colors` alias removed once unused (V5)
 
 ## More Information
 
