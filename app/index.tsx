@@ -5,9 +5,10 @@ import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { ErrorBanner, Screen } from "@/components";
 import { t } from "@/i18n";
 import { ensureArrConfigBootstrapped } from "@/lib/env-arr-config";
-import { colors } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 
 export default function Index() {
+  const { colors } = useTheme();
   const [target, setTarget] = useState<"/(tabs)" | "/onboarding" | null>(null);
   const [bootFailed, setBootFailed] = useState(false);
 
@@ -39,7 +40,7 @@ export default function Index() {
 
   if (!target) {
     return (
-      <View style={styles.loading}>
+      <View style={[styles.loading, { backgroundColor: colors.bg }]}>
         <ActivityIndicator color={colors.accent} />
       </View>
     );
@@ -51,7 +52,6 @@ export default function Index() {
 const styles = StyleSheet.create({
   loading: {
     alignItems: "center",
-    backgroundColor: colors.bg,
     flex: 1,
     justifyContent: "center",
   },

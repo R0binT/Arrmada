@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import { useVerrou } from "@/features/verrou/VerrouProvider";
-import { colors } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { t } from "@/i18n";
 import { Button } from "@/ui/Button";
@@ -11,6 +11,7 @@ import { Text } from "@/ui/Text";
 import { TextField } from "@/ui/TextField";
 
 export const UnlockOverlay = () => {
+  const { colors } = useTheme();
   const { space: scaledSpace } = useUiSize();
   const {
     isReady,
@@ -57,7 +58,7 @@ export const UnlockOverlay = () => {
       <View
         accessibilityViewIsModal
         pointerEvents="auto"
-        style={styles.overlay}
+        style={[styles.overlay, { backgroundColor: colors.overlaySolid }]}
       />
     );
   }
@@ -89,7 +90,10 @@ export const UnlockOverlay = () => {
     <View
       accessibilityViewIsModal
       pointerEvents="auto"
-      style={[styles.overlay, { padding: scaledSpace.lg }]}
+      style={[
+        styles.overlay,
+        { backgroundColor: colors.overlaySolid, padding: scaledSpace.lg },
+      ]}
     >
       <Surface
         padded
@@ -111,7 +115,10 @@ export const UnlockOverlay = () => {
           }}
           placeholder="••••"
           secureTextEntry
-          style={styles.pinField}
+          style={{
+            backgroundColor: colors.bg,
+            borderColor: colors.borderInput,
+          }}
           value={pin}
         />
         {errorMessage ? (
@@ -145,15 +152,10 @@ const styles = StyleSheet.create({
   overlay: {
     ...StyleSheet.absoluteFill,
     alignItems: "center",
-    backgroundColor: colors.overlaySolid,
     justifyContent: "center",
     zIndex: 1000,
   },
   card: {
     width: "100%",
-  },
-  pinField: {
-    backgroundColor: colors.bg,
-    borderColor: colors.borderInput,
   },
 });

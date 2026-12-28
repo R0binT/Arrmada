@@ -1,7 +1,7 @@
 import type { ViewStyle } from "react-native";
 
 import type { LibraryFilter } from "@/features/library/filter-library-items";
-import { colors } from "@/lib/theme";
+import type { Palette } from "@/lib/theme/palettes";
 
 export type LibraryFilterChipVisual = {
   readonly container: ViewStyle;
@@ -12,6 +12,7 @@ export type LibraryFilterChipVisual = {
  * Inactive tint + clear active fill per library filter key.
  */
 export const resolveLibraryFilterChipStyle = (
+  colors: Palette,
   key: LibraryFilter,
   isActive: boolean,
 ): LibraryFilterChipVisual => {

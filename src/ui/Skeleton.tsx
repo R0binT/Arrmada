@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { StyleSheet, type StyleProp, type ViewStyle } from "react-native";
+import { type StyleProp, type ViewStyle } from "react-native";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -7,7 +7,8 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { colors, radii } from "@/lib/theme";
+import { radii } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useReduceMotion } from "@/ui/motion/use-reduce-motion";
 
 type SkeletonProps = {
@@ -24,6 +25,7 @@ export const Skeleton = ({
   style,
 }: SkeletonProps) => {
   const reduceMotion = useReduceMotion();
+  const { colors } = useTheme();
   const opacity = useSharedValue(0.45);
 
   useEffect(() => {
@@ -42,13 +44,11 @@ export const Skeleton = ({
     <Animated.View
       accessibilityElementsHidden
       importantForAccessibility="no-hide-descendants"
-      style={[styles.block, { width, height, borderRadius }, animatedStyle, style]}
+      style={[
+        { width, height, borderRadius, backgroundColor: colors.surface },
+        animatedStyle,
+        style,
+      ]}
     />
   );
 };
-
-const styles = StyleSheet.create({
-  block: {
-    backgroundColor: colors.surface,
-  },
-});

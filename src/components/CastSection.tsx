@@ -3,7 +3,8 @@ import { ScrollView, StyleSheet, View } from "react-native";
 import type { CastMember } from "@/arr-client";
 import { ArrRemoteImage } from "@/components/ArrRemoteImage";
 import { t } from "@/i18n";
-import { colors, radii } from "@/lib/theme";
+import { radii } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { Text } from "@/ui/Text";
 
@@ -24,6 +25,7 @@ const initialForName = (name: string): string => {
  * Returns null when the list is empty.
  */
 export const CastSection = ({ members, title }: CastSectionProps) => {
+  const { colors } = useTheme();
   const { space, scale } = useUiSize();
   if (members.length === 0) return null;
 

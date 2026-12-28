@@ -6,7 +6,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-import { colors } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 
 type ProgressBarProps = {
   readonly progress: number;
@@ -16,6 +16,7 @@ type ProgressBarProps = {
 const clampProgress = (value: number): number => Math.min(1, Math.max(0, value));
 
 export const ProgressBar = ({ progress, height = 4 }: ProgressBarProps) => {
+  const { colors } = useTheme();
   const animatedProgress = useSharedValue(clampProgress(progress));
 
   useEffect(() => {
@@ -34,12 +35,12 @@ export const ProgressBar = ({ progress, height = 4 }: ProgressBarProps) => {
         max: 100,
         now: Math.round(clampProgress(progress) * 100),
       }}
-      style={[styles.track, { height, borderRadius: height / 2 }]}
+      style={[styles.track, { backgroundColor: colors.borderSubtle, height, borderRadius: height / 2 }]}
     >
       <Animated.View
         style={[
           styles.fill,
-          { height, borderRadius: height / 2 },
+          { backgroundColor: colors.accent, height, borderRadius: height / 2 },
           fillStyle,
         ]}
       />
@@ -49,12 +50,10 @@ export const ProgressBar = ({ progress, height = 4 }: ProgressBarProps) => {
 
 const styles = StyleSheet.create({
   track: {
-    backgroundColor: colors.borderSubtle,
     overflow: "hidden",
     width: "100%",
   },
   fill: {
-    backgroundColor: colors.accent,
     transformOrigin: "left",
     width: "100%",
   },

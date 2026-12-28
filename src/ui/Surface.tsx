@@ -1,7 +1,8 @@
 import type { ReactNode } from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
 
-import { colors, elevation, radii } from "@/lib/theme";
+import { elevation, radii } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 
 type SurfaceProps = {
@@ -20,6 +21,7 @@ export const Surface = ({
   style,
 }: SurfaceProps) => {
   const { space: scaled } = useUiSize();
+  const { colors } = useTheme();
   const backgroundColor =
     tone === "elevated"
       ? colors.bgElevated

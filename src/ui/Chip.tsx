@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 import { View, type StyleProp, type ViewStyle } from "react-native";
 
 import { radii } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { Text } from "@/ui/Text";
 import { resolveChipToneStyle, type ChipTone } from "@/ui/variant-styles";
@@ -18,7 +19,8 @@ export const Chip = ({
   style,
 }: ChipProps) => {
   const { space } = useUiSize();
-  const toneStyle = resolveChipToneStyle(tone);
+  const { colors } = useTheme();
+  const toneStyle = resolveChipToneStyle(tone, colors);
 
   return (
     <View

@@ -4,7 +4,8 @@ import type { UpcomingItem } from "@/arr-client";
 import { ArrRemoteImage } from "@/components/ArrRemoteImage";
 import { formatUpcomingDate } from "@/arr-client";
 import { localeToBcp47, useI18n } from "@/i18n";
-import { colors, radii } from "@/lib/theme";
+import { radii } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { pressScaleStyle, Surface, Text, useReduceMotion } from "@/ui";
 
@@ -14,6 +15,7 @@ type UpcomingRowProps = {
 };
 
 export const UpcomingRow = ({ item, onPress }: UpcomingRowProps) => {
+  const { colors } = useTheme();
   const { t, locale } = useI18n();
   const { space, minTouchTarget, scale } = useUiSize();
   const reduceMotion = useReduceMotion();
@@ -60,7 +62,7 @@ export const UpcomingRow = ({ item, onPress }: UpcomingRowProps) => {
               style={styles.poster}
             />
           ) : (
-            <View style={styles.posterFallback} />
+            <View style={[styles.posterFallback, { backgroundColor: colors.borderSubtle }]} />
           )}
         </View>
         <View style={[styles.body, { gap: space["2xs"] }]}>
@@ -98,7 +100,6 @@ const styles = StyleSheet.create({
     width: "100%",
   },
   posterFallback: {
-    backgroundColor: colors.borderSubtle,
     flex: 1,
   },
   body: {

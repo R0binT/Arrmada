@@ -14,7 +14,8 @@ import type { ReleaseOffer } from "@/arr-client";
 import { formatBytes } from "@/components/format";
 import { sortReleaseOffers } from "@/features/releases/filter-season-releases";
 import { useI18n } from "@/i18n";
-import { colors, radii } from "@/lib/theme";
+import { radii } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { Button } from "@/ui/Button";
 import {
@@ -45,6 +46,7 @@ export const ReleasePickerSheet = ({
   onDismiss,
   onRetry,
 }: ReleasePickerSheetProps) => {
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { t } = useI18n();
   const { space } = useUiSize();
@@ -116,7 +118,7 @@ export const ReleasePickerSheet = ({
 
     if (item.rejected) {
       return (
-        <View style={[styles.row, { paddingVertical: space.sm }]}>
+        <View style={[styles.row, { borderBottomColor: colors.borderMuted, paddingVertical: space.sm }]}>
           <Text numberOfLines={2} role="body" tone="muted">
             {item.title}
           </Text>
@@ -146,6 +148,7 @@ export const ReleasePickerSheet = ({
         style={({ pressed }) => [
           styles.row,
           {
+            borderBottomColor: colors.borderMuted,
             opacity: isGrabbing && !isThisGrabbing ? 0.5 : pressed ? 0.7 : 1,
             paddingVertical: space.sm,
           },
@@ -227,13 +230,14 @@ export const ReleasePickerSheet = ({
             accessibilityLabel={t("action.cancel")}
             accessibilityRole="button"
             onPress={handleDismiss}
-            style={styles.scrim}
+            style={[styles.scrim, { backgroundColor: colors.scrim }]}
           />
         </Animated.View>
         <Animated.View
           style={[
             styles.sheet,
             {
+              backgroundColor: colors.surface,
               gap: space.sm,
               opacity: sheetOpacity,
               paddingBottom: Math.max(insets.bottom, space.md),
@@ -260,10 +264,8 @@ const styles = StyleSheet.create({
   },
   scrim: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: colors.scrim,
   },
   sheet: {
-    backgroundColor: colors.surface,
     borderTopLeftRadius: radii.lg,
     borderTopRightRadius: radii.lg,
     maxHeight: "80%",
@@ -276,7 +278,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
   row: {
-    borderBottomColor: colors.borderMuted,
     borderBottomWidth: StyleSheet.hairlineWidth,
   },
   rowHeader: {

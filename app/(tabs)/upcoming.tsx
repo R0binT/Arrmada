@@ -26,7 +26,8 @@ import {
 } from "@/features/upcoming/upcoming-view-preference";
 import { useUpcoming } from "@/features/upcoming/use-upcoming";
 import { useI18n } from "@/i18n";
-import { colors, radii } from "@/lib/theme";
+import { radii } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import {
   createFadeSlideUp,
@@ -40,6 +41,7 @@ const startOfMonth = (date: Date): Date =>
   new Date(date.getFullYear(), date.getMonth(), 1);
 
 export default function UpcomingScreen() {
+  const { colors } = useTheme();
   const { t } = useI18n();
   const { space: scaledSpace, minTouchTarget: touchTarget } = useUiSize();
   const reduceMotion = useReduceMotion();
@@ -109,7 +111,7 @@ export default function UpcomingScreen() {
             minHeight: touchTarget - 8,
             paddingHorizontal: scaledSpace.md,
           },
-          selected ? styles.toggleActive : null,
+          selected ? { backgroundColor: colors.accentMuted } : null,
           pressScaleStyle(pressed, reduceMotion),
         ]}
       >
@@ -205,9 +207,6 @@ const styles = StyleSheet.create({
   toggleButton: {
     borderRadius: radii.md - 2,
     justifyContent: "center",
-  },
-  toggleActive: {
-    backgroundColor: colors.accentMuted,
   },
   loading: {
     alignItems: "center",

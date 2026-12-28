@@ -1,4 +1,4 @@
-import { colors } from "@/lib/theme";
+import { darkPalette } from "@/lib/theme";
 import {
   resolveButtonVariantStyle,
   resolveChipToneStyle,
@@ -8,111 +8,111 @@ import {
 describe("ui variant styles", () => {
   describe("resolveButtonVariantStyle", () => {
     it("maps primary to accent fill with bg label", () => {
-      expect(resolveButtonVariantStyle("primary")).toEqual({
-        backgroundColor: colors.accent,
+      expect(resolveButtonVariantStyle("primary", darkPalette)).toEqual({
+        backgroundColor: darkPalette.accent,
         borderColor: "transparent",
         borderWidth: 0,
-        labelColor: colors.bg,
+        labelColor: darkPalette.bg,
       });
     });
 
     it("maps secondary to surface with border", () => {
-      expect(resolveButtonVariantStyle("secondary")).toEqual({
-        backgroundColor: colors.surface,
-        borderColor: colors.borderMuted,
+      expect(resolveButtonVariantStyle("secondary", darkPalette)).toEqual({
+        backgroundColor: darkPalette.surface,
+        borderColor: darkPalette.borderMuted,
         borderWidth: 1,
-        labelColor: colors.text,
+        labelColor: darkPalette.text,
       });
     });
 
     it("maps ghost to muted text", () => {
-      expect(resolveButtonVariantStyle("ghost")).toEqual({
+      expect(resolveButtonVariantStyle("ghost", darkPalette)).toEqual({
         backgroundColor: "transparent",
         borderColor: "transparent",
         borderWidth: 0,
-        labelColor: colors.textMuted,
+        labelColor: darkPalette.textMuted,
       });
     });
 
     it("maps ghostAccent to accent outline", () => {
-      expect(resolveButtonVariantStyle("ghostAccent")).toEqual({
-        backgroundColor: colors.accentMuted,
-        borderColor: colors.accent,
+      expect(resolveButtonVariantStyle("ghostAccent", darkPalette)).toEqual({
+        backgroundColor: darkPalette.accentMuted,
+        borderColor: darkPalette.accent,
         borderWidth: 1,
-        labelColor: colors.accent,
+        labelColor: darkPalette.accent,
       });
     });
 
     it("maps danger to danger tint outline", () => {
-      expect(resolveButtonVariantStyle("danger")).toEqual({
-        backgroundColor: colors.dangerMuted,
-        borderColor: colors.danger,
+      expect(resolveButtonVariantStyle("danger", darkPalette)).toEqual({
+        backgroundColor: darkPalette.dangerMuted,
+        borderColor: darkPalette.danger,
         borderWidth: 1,
-        labelColor: colors.danger,
+        labelColor: darkPalette.danger,
       });
     });
   });
 
   describe("resolveChipToneStyle", () => {
     it("maps neutral to raised surface and muted text", () => {
-      expect(resolveChipToneStyle("neutral")).toEqual({
-        backgroundColor: colors.surfaceRaised,
-        borderColor: colors.borderMuted,
-        labelColor: colors.textMuted,
+      expect(resolveChipToneStyle("neutral", darkPalette)).toEqual({
+        backgroundColor: darkPalette.surfaceRaised,
+        borderColor: darkPalette.borderMuted,
+        labelColor: darkPalette.textMuted,
       });
     });
 
     it("maps accent to soft tint with accent label", () => {
-      expect(resolveChipToneStyle("accent")).toEqual({
-        backgroundColor: colors.accentMuted,
-        borderColor: colors.accent,
-        labelColor: colors.accent,
+      expect(resolveChipToneStyle("accent", darkPalette)).toEqual({
+        backgroundColor: darkPalette.accentMuted,
+        borderColor: darkPalette.accent,
+        labelColor: darkPalette.accent,
       });
     });
 
     it("maps success danger warning and info to soft tints", () => {
-      expect(resolveChipToneStyle("success")).toEqual({
-        backgroundColor: colors.successMuted,
-        borderColor: colors.success,
-        labelColor: colors.success,
+      expect(resolveChipToneStyle("success", darkPalette)).toEqual({
+        backgroundColor: darkPalette.successMuted,
+        borderColor: darkPalette.success,
+        labelColor: darkPalette.success,
       });
-      expect(resolveChipToneStyle("danger")).toEqual({
-        backgroundColor: colors.dangerMuted,
-        borderColor: colors.danger,
-        labelColor: colors.danger,
+      expect(resolveChipToneStyle("danger", darkPalette)).toEqual({
+        backgroundColor: darkPalette.dangerMuted,
+        borderColor: darkPalette.danger,
+        labelColor: darkPalette.danger,
       });
-      expect(resolveChipToneStyle("warning")).toEqual({
-        backgroundColor: colors.warningMuted,
-        borderColor: colors.warning,
-        labelColor: colors.warning,
+      expect(resolveChipToneStyle("warning", darkPalette)).toEqual({
+        backgroundColor: darkPalette.warningMuted,
+        borderColor: darkPalette.warning,
+        labelColor: darkPalette.warning,
       });
-      expect(resolveChipToneStyle("info")).toEqual({
-        backgroundColor: colors.infoMuted,
-        borderColor: colors.info,
-        labelColor: colors.info,
+      expect(resolveChipToneStyle("info", darkPalette)).toEqual({
+        backgroundColor: darkPalette.infoMuted,
+        borderColor: darkPalette.info,
+        labelColor: darkPalette.info,
       });
     });
   });
 
   describe("resolveIconButtonVariantStyle", () => {
     it("maps default accent and outline variants", () => {
-      expect(resolveIconButtonVariantStyle("default")).toEqual({
-        backgroundColor: colors.surface,
+      expect(resolveIconButtonVariantStyle("default", darkPalette)).toEqual({
+        backgroundColor: darkPalette.surface,
         borderColor: "transparent",
         borderWidth: 0,
-        iconColor: colors.text,
+        iconColor: darkPalette.text,
       });
-      expect(resolveIconButtonVariantStyle("accent")).toEqual({
-        backgroundColor: colors.accent,
+      expect(resolveIconButtonVariantStyle("accent", darkPalette)).toEqual({
+        backgroundColor: darkPalette.accent,
         borderColor: "transparent",
         borderWidth: 0,
-        iconColor: colors.bg,
+        iconColor: darkPalette.bg,
       });
-      expect(resolveIconButtonVariantStyle("outline")).toEqual({
+      expect(resolveIconButtonVariantStyle("outline", darkPalette)).toEqual({
         backgroundColor: "transparent",
-        borderColor: colors.accent,
+        borderColor: darkPalette.accent,
         borderWidth: 1.5,
-        iconColor: colors.accent,
+        iconColor: darkPalette.accent,
       });
     });
   });

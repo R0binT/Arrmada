@@ -3,7 +3,8 @@ import { Pressable, StyleSheet, View } from "react-native";
 import { ArrRemoteImage } from "@/components/ArrRemoteImage";
 import { ProgressBar } from "@/components/ProgressBar";
 import { useI18n } from "@/i18n";
-import { colors, elevation, radii } from "@/lib/theme";
+import { elevation, radii } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { pressScaleStyle, Text, useReduceMotion } from "@/ui";
 
@@ -20,15 +21,18 @@ type HeroBannerProps = {
   readonly layout?: "cinema" | "card";
 };
 
-const HeroGradientOverlay = () => (
-  <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-    <View style={[styles.overlayStep, styles.overlayTop]} />
-    <View style={[styles.overlayStep, styles.overlayMid]} />
-    <View style={[styles.overlayStep, styles.overlayLow]} />
-    <View style={[styles.overlayStep, styles.overlayBottom]} />
-    <View style={styles.accentWash} />
-  </View>
-);
+const HeroGradientOverlay = () => {
+  const { colors } = useTheme();
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <View style={[styles.overlayStep, styles.overlayTop, { backgroundColor: colors.bg }]} />
+      <View style={[styles.overlayStep, styles.overlayMid, { backgroundColor: colors.overlay }]} />
+      <View style={[styles.overlayStep, styles.overlayLow, { backgroundColor: colors.bg }]} />
+      <View style={[styles.overlayStep, styles.overlayBottom, { backgroundColor: colors.bg }]} />
+      <View style={[styles.accentWash, { backgroundColor: colors.accentGlow }]} />
+    </View>
+  );
+};
 
 export const HeroBanner = ({
   title,
@@ -39,6 +43,7 @@ export const HeroBanner = ({
   onPress,
   layout = "cinema",
 }: HeroBannerProps) => {
+  const { colors } = useTheme();
   const { t } = useI18n();
   const { space, scale } = useUiSize();
   const reduceMotion = useReduceMotion();
@@ -75,7 +80,7 @@ export const HeroBanner = ({
           transition={220}
         />
       ) : (
-        <View style={[StyleSheet.absoluteFill, styles.placeholder]} />
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.surfaceRaised }]} />
       )}
       <HeroGradientOverlay />
       <View
@@ -98,7 +103,7 @@ export const HeroBanner = ({
         </Text>
         <Text
           role="title"
-          style={styles.heroTitle}
+          style={[styles.heroTitle, { textShadowColor: colors.bg }]}
         >
           {title}
         </Text>
@@ -114,13 +119,15 @@ export const HeroBanner = ({
           style={[
             styles.cta,
             {
+              backgroundColor: colors.accentMuted,
+              borderColor: colors.accent,
               marginTop: space.xs,
               paddingHorizontal: space.md,
               paddingVertical: space.xs,
             },
           ]}
         >
-          <Text role="caption" style={styles.ctaLabel}>
+          <Text role="caption" style={{ color: colors.accent }}>
             {ctaLabel}
           </Text>
         </View>
@@ -140,41 +147,33 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: radii.xl,
   },
-  placeholder: {
-    backgroundColor: colors.surfaceRaised,
-  },
   overlayStep: {
     ...StyleSheet.absoluteFill,
     left: 0,
     right: 0,
   },
   overlayTop: {
-    backgroundColor: colors.bg,
     height: "28%",
     opacity: 0.35,
     top: 0,
   },
   overlayMid: {
-    backgroundColor: colors.overlay,
     height: "40%",
     opacity: 0.55,
     top: "35%",
   },
   overlayLow: {
-    backgroundColor: colors.bg,
     height: "45%",
     opacity: 0.75,
     top: "55%",
   },
   overlayBottom: {
-    backgroundColor: colors.bg,
     height: "28%",
     opacity: 0.92,
     top: "72%",
   },
   accentWash: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: colors.accentGlow,
     opacity: 0.22,
     top: "70%",
   },
@@ -184,20 +183,14 @@ const styles = StyleSheet.create({
   },
   heroTitle: {
     letterSpacing: -0.4,
-    textShadowColor: colors.bg,
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 14,
   },
   cta: {
     alignItems: "center",
     alignSelf: "flex-start",
-    backgroundColor: colors.accentMuted,
-    borderColor: colors.accent,
     borderRadius: radii.full,
     borderWidth: 1,
     justifyContent: "center",
-  },
-  ctaLabel: {
-    color: colors.accent,
   },
 });

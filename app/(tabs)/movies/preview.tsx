@@ -30,7 +30,7 @@ import { startQueueBurstFromCache } from "@/features/queue/start-queue-burst";
 import { useArrClients } from "@/hooks/use-arr-clients";
 import { useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@/i18n";
-import { colors } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { isDeviceOffline } from "@/offline/should-enqueue-arr-write";
 import { isQueuedArrWrite } from "@/offline/use-arr-mutation";
@@ -49,6 +49,7 @@ const parseTmdbId = (value: string | string[] | undefined): number => {
 };
 
 export default function MoviePreviewScreen() {
+  const { colors } = useTheme();
   const { t } = useI18n();
   const { space: scaledSpace } = useUiSize();
   const reduceMotion = useReduceMotion();

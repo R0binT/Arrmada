@@ -9,7 +9,8 @@ import type {
   PrimaryDestination,
 } from "@/features/media-quick/types";
 import { t } from "@/i18n";
-import { colors, elevation, radii } from "@/lib/theme";
+import { elevation, radii } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { Button } from "@/ui/Button";
 import { Chip } from "@/ui/Chip";
@@ -92,6 +93,7 @@ export const MediaQuickPanel = ({
   addActions,
   omitActions = false,
 }: MediaQuickPanelProps) => {
+  const { colors } = useTheme();
   const { space, scale } = useUiSize();
   const hasProgress =
     viewModel.progress !== undefined && viewModel.progress > 0;
@@ -123,7 +125,7 @@ export const MediaQuickPanel = ({
                 style={[
                   styles.posterFrame,
                   elevation.low,
-                  { height: posterSize * 1.5, width: posterSize },
+                  { backgroundColor: colors.surface, borderColor: colors.borderSubtle, height: posterSize * 1.5, width: posterSize },
                 ]}
               >
                 <ArrRemoteImage
@@ -228,8 +230,6 @@ const styles = StyleSheet.create({
     flexShrink: 0,
   },
   posterFrame: {
-    backgroundColor: colors.surface,
-    borderColor: colors.borderSubtle,
     borderRadius: radii.md,
     borderWidth: 1,
     overflow: "hidden",

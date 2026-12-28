@@ -3,7 +3,8 @@ import { Animated, Modal, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useI18n } from "@/i18n";
-import { colors, radii } from "@/lib/theme";
+import { radii } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { Button } from "@/ui/Button";
 import {
@@ -28,6 +29,7 @@ export const AudioChoiceSheet = ({
   onChooseVo,
   onDismiss,
 }: AudioChoiceSheetProps) => {
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { t } = useI18n();
   const { space } = useUiSize();
@@ -92,13 +94,14 @@ export const AudioChoiceSheet = ({
             accessibilityLabel={t("audio.closeA11y")}
             accessibilityRole="button"
             onPress={handleDismiss}
-            style={styles.scrim}
+            style={[styles.scrim, { backgroundColor: colors.scrim }]}
           />
         </Animated.View>
         <Animated.View
           style={[
             styles.sheet,
             {
+              backgroundColor: colors.surface,
               gap: space.sm,
               opacity: sheetOpacity,
               paddingBottom: Math.max(insets.bottom, space.md),
@@ -142,10 +145,8 @@ const styles = StyleSheet.create({
   },
   scrim: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: colors.scrim,
   },
   sheet: {
-    backgroundColor: colors.surface,
     borderTopLeftRadius: radii.lg,
     borderTopRightRadius: radii.lg,
   },

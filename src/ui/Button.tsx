@@ -9,6 +9,7 @@ import {
 } from "react-native";
 
 import { radii } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { pressScaleStyle } from "@/ui/motion/presets";
 import { useReduceMotion } from "@/ui/motion/use-reduce-motion";
@@ -40,8 +41,9 @@ export const Button = ({
   style,
 }: ButtonProps) => {
   const { minTouchTarget, space } = useUiSize();
+  const { colors } = useTheme();
   const reduceMotion = useReduceMotion();
-  const variantStyle = resolveButtonVariantStyle(variant);
+  const variantStyle = resolveButtonVariantStyle(variant, colors);
   const isDisabled = disabled || loading;
   const isCompact = size === "compact";
 

@@ -39,7 +39,8 @@ import { openSettingsServices } from "@/features/settings/open-settings";
 import { useArrClients } from "@/hooks/use-arr-clients";
 import { useQueryClient } from "@tanstack/react-query";
 import { useI18n } from "@/i18n";
-import { colors, radii } from "@/lib/theme";
+import { radii } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { isDeviceOffline } from "@/offline/should-enqueue-arr-write";
 import { isQueuedArrWrite } from "@/offline/use-arr-mutation";
@@ -53,6 +54,7 @@ import {
 } from "@/ui";
 
 export default function AddSeriesScreen() {
+  const { colors } = useTheme();
   const { t } = useI18n();
   const { space: scaledSpace, minTouchTarget, scale } = useUiSize();
   const reduceMotion = useReduceMotion();
@@ -359,7 +361,7 @@ export default function AddSeriesScreen() {
                     minHeight: minTouchTarget,
                     padding: scaledSpace.sm,
                   },
-                  isSelected ? styles.resultRowSelected : null,
+                  isSelected ? { borderColor: colors.accent } : null,
                 ]}
                 tone="raised"
               >
@@ -377,7 +379,7 @@ export default function AddSeriesScreen() {
                   <View
                     style={[
                       styles.resultPoster,
-                      styles.resultPosterPlaceholder,
+                      [styles.resultPosterPlaceholder, { backgroundColor: colors.bg }],
                       { height: posterHeight, width: posterWidth },
                     ]}
                   >
@@ -516,15 +518,11 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
   },
-  resultRowSelected: {
-    borderColor: colors.accent,
-  },
   resultPoster: {
     borderRadius: radii.md,
   },
   resultPosterPlaceholder: {
     alignItems: "center",
-    backgroundColor: colors.bg,
     justifyContent: "center",
   },
   resultCopy: {

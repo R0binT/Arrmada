@@ -4,7 +4,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { ArrRemoteImage } from "@/components/ArrRemoteImage";
 import { IconButton } from "@/components/IconButton";
-import { colors, elevation, radii } from "@/lib/theme";
+import { elevation, radii } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { Skeleton, Text } from "@/ui";
 
@@ -18,14 +19,17 @@ type DetailImmersiveHeaderProps = {
   readonly actions?: ReactNode;
 };
 
-const DetailGradientOverlay = () => (
-  <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-    <View style={[styles.overlayStep, styles.overlayTop]} />
-    <View style={[styles.overlayStep, styles.overlayMid]} />
-    <View style={[styles.overlayStep, styles.overlayLow]} />
-    <View style={[styles.overlayStep, styles.overlayFloor]} />
-  </View>
-);
+const DetailGradientOverlay = () => {
+  const { colors } = useTheme();
+  return (
+    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
+      <View style={[styles.overlayStep, styles.overlayTop, { backgroundColor: colors.bg }]} />
+      <View style={[styles.overlayStep, styles.overlayMid, { backgroundColor: colors.overlay }]} />
+      <View style={[styles.overlayStep, styles.overlayLow, { backgroundColor: colors.bg }]} />
+      <View style={[styles.overlayStep, styles.overlayFloor, { backgroundColor: colors.bg }]} />
+    </View>
+  );
+};
 
 export const DetailImmersiveHeader = ({
   title,
@@ -36,6 +40,7 @@ export const DetailImmersiveHeader = ({
   subtitle,
   actions,
 }: DetailImmersiveHeaderProps) => {
+  const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const { space, scale } = useUiSize();
   const heroHeight = Math.round(440 * scale);
@@ -60,7 +65,7 @@ export const DetailImmersiveHeader = ({
             transition={220}
           />
         ) : (
-          <View style={[StyleSheet.absoluteFill, styles.placeholder]} />
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.surfaceRaised }]} />
         )}
         <DetailGradientOverlay />
         <View
@@ -102,7 +107,12 @@ export const DetailImmersiveHeader = ({
                 style={[
                   styles.posterFrame,
                   elevation.mid,
-                  { height: posterHeight, width: posterWidth },
+                  {
+                    backgroundColor: colors.surface,
+                    borderColor: colors.borderStrong,
+                    height: posterHeight,
+                    width: posterWidth,
+                  },
                 ]}
               >
                 <ArrRemoteImage
@@ -115,7 +125,7 @@ export const DetailImmersiveHeader = ({
               </View>
             ) : null}
             <View style={{ flex: 1, gap: space.xs, paddingBottom: space.xs }}>
-              <Text numberOfLines={2} role="title" style={styles.title}>
+              <Text numberOfLines={2} role="title" style={[styles.title, { textShadowColor: colors.bg }]}>
                 {title}
               </Text>
               {subtitle}
@@ -187,25 +197,21 @@ const styles = StyleSheet.create({
     right: 0,
   },
   overlayTop: {
-    backgroundColor: colors.bg,
     height: "32%",
     opacity: 0.45,
     top: 0,
   },
   overlayMid: {
-    backgroundColor: colors.overlay,
     height: "40%",
     opacity: 0.45,
     top: "28%",
   },
   overlayLow: {
-    backgroundColor: colors.bg,
     height: "48%",
     opacity: 0.82,
     top: "48%",
   },
   overlayFloor: {
-    backgroundColor: colors.bg,
     height: "28%",
     opacity: 0.96,
     top: "78%",
@@ -213,19 +219,13 @@ const styles = StyleSheet.create({
   backdrop: {
     transform: [{ scale: 1.1 }],
   },
-  placeholder: {
-    backgroundColor: colors.surfaceRaised,
-  },
   posterFrame: {
-    backgroundColor: colors.surface,
-    borderColor: colors.borderStrong,
     borderRadius: radii.lg,
     borderWidth: 1,
     overflow: "hidden",
   },
   title: {
     letterSpacing: -0.5,
-    textShadowColor: colors.bg,
     textShadowOffset: { width: 0, height: 2 },
     textShadowRadius: 12,
   },

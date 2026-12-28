@@ -7,6 +7,7 @@ import {
 } from "react-native";
 
 import { fonts, radii } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { pressScaleStyle } from "@/ui/motion/presets";
 import { useReduceMotion } from "@/ui/motion/use-reduce-motion";
@@ -35,8 +36,9 @@ export const IconButton = ({
   style,
 }: IconButtonProps) => {
   const { fontSize, minTouchTarget, space } = useUiSize();
+  const { colors } = useTheme();
   const reduceMotion = useReduceMotion();
-  const variantStyle = resolveIconButtonVariantStyle(variant);
+  const variantStyle = resolveIconButtonVariantStyle(variant, colors);
   const isCompact = size === "compact";
   const side = isCompact ? Math.round(minTouchTarget * 0.72) : minTouchTarget;
 

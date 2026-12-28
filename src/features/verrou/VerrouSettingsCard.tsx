@@ -4,7 +4,7 @@ import { StyleSheet, Switch, View } from "react-native";
 import { useVerrou } from "@/features/verrou/VerrouProvider";
 import { t } from "@/i18n";
 import { isValidPin } from "@/lib/app-lock";
-import { colors } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { Button } from "@/ui/Button";
 import { Surface } from "@/ui/Surface";
@@ -12,6 +12,7 @@ import { Text } from "@/ui/Text";
 import { TextField } from "@/ui/TextField";
 
 export const VerrouSettingsCard = () => {
+  const { colors } = useTheme();
   const { isEnabled, enable, disable } = useVerrou();
   const { space } = useUiSize();
   const [draftPin, setDraftPin] = useState("");
@@ -19,6 +20,11 @@ export const VerrouSettingsCard = () => {
   const [mode, setMode] = useState<"idle" | "enable" | "disable">("idle");
   const [message, setMessage] = useState<string | undefined>();
   const [isBusy, setIsBusy] = useState(false);
+
+  const inputStyle = {
+    backgroundColor: colors.bg,
+    borderColor: colors.borderInput,
+  };
 
   const resetForm = () => {
     setDraftPin("");
@@ -106,7 +112,7 @@ export const VerrouSettingsCard = () => {
             }
             placeholder={t("verrou.pinPlaceholder")}
             secureTextEntry
-            style={styles.input}
+            style={inputStyle}
             value={draftPin}
           />
           <TextField
@@ -118,7 +124,7 @@ export const VerrouSettingsCard = () => {
             }
             placeholder={t("verrou.pinConfirm")}
             secureTextEntry
-            style={styles.input}
+            style={inputStyle}
             value={confirmPin}
           />
           <View style={[styles.actions, { gap: space.sm }]}>
@@ -154,7 +160,7 @@ export const VerrouSettingsCard = () => {
             }
             placeholder={t("verrou.pinCurrent")}
             secureTextEntry
-            style={styles.input}
+            style={inputStyle}
             value={draftPin}
           />
           <View style={[styles.actions, { gap: space.sm }]}>
@@ -196,10 +202,6 @@ const styles = StyleSheet.create({
   },
   copy: {
     flex: 1,
-  },
-  input: {
-    backgroundColor: colors.bg,
-    borderColor: colors.borderInput,
   },
   actions: {
     flexDirection: "row",

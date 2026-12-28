@@ -2,13 +2,15 @@ import { Pressable, View } from "react-native";
 
 import type { LanguagePreference } from "@/i18n";
 import { useI18n } from "@/i18n";
-import { colors, radii } from "@/lib/theme";
+import { radii } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { pressScaleStyle, Surface, Text, useReduceMotion } from "@/ui";
 
 const OPTIONS: readonly LanguagePreference[] = ["system", "fr", "en"];
 
 export const LanguagePreferenceCard = () => {
+  const { colors } = useTheme();
   const { t, preference, setPreference } = useI18n();
   const { space, minTouchTarget } = useUiSize();
   const reduceMotion = useReduceMotion();

@@ -100,9 +100,10 @@ export const frMessages = {
   "settings.loadFailed": "Impossible de charger les réglages.",
   "settings.saveFailed": "Impossible d’enregistrer les réglages.",
   "settings.appearance": "Apparence",
-  "settings.appearanceBody":
-    "Arrmada reste en thème sombre pour une expérience cinéma.",
-  "settings.themeLockedA11y": "Thème verrouillé",
+  "settings.themeSystem": "Système",
+  "settings.themeDark": "Sombre",
+  "settings.themeLight": "Clair",
+  "settings.themeA11y": "Thème de l’interface",
   "settings.saveA11y": "Enregistrer les réglages",
   "settings.services": "Services",
   "settings.servicesHint": "Radarr et Sonarr",

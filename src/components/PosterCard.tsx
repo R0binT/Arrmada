@@ -4,7 +4,9 @@ import { type Availability } from "@/arr-client";
 import { ArrRemoteImage } from "@/components/ArrRemoteImage";
 import { ProgressBar } from "@/components/ProgressBar";
 import { availabilityLabel, t } from "@/i18n";
-import { colors, radii } from "@/lib/theme";
+import { radii } from "@/lib/theme";
+import type { Palette } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { pressScaleStyle, Text, useReduceMotion } from "@/ui";
 
@@ -22,11 +24,11 @@ type PosterCardProps = {
   readonly aspectRatio?: number;
 };
 
-const CORNER_COLOR: Record<Availability, string> = {
+const cornerColor = (colors: Palette): Record<Availability, string> => ({
   dispo: colors.success,
   aTelecharger: colors.info,
   aVenir: colors.warning,
-};
+});
 
 export const PosterCard = ({
   title,
@@ -40,6 +42,7 @@ export const PosterCard = ({
   width = 112,
   aspectRatio = 2 / 3,
 }: PosterCardProps) => {
+  const { colors } = useTheme();
   const { space, minTouchTarget, scale } = useUiSize();
   const reduceMotion = useReduceMotion();
   const height = width / aspectRatio;
@@ -66,8 +69,13 @@ export const PosterCard = ({
       <View
         style={[
           styles.posterWrap,
-          { width, height },
-          selected ? styles.selected : null,
+          {
+            backgroundColor: colors.surface,
+            borderColor: colors.borderSubtle,
+            width,
+            height,
+          },
+          selected ? { borderColor: colors.accentGlow, borderWidth: 2 } : null,
         ]}
       >
         {posterUrl ? (
@@ -79,7 +87,7 @@ export const PosterCard = ({
             transition={200}
           />
         ) : (
-          <View style={styles.placeholder}>
+          <View style={[styles.placeholder, { backgroundColor: colors.surface }]}>
             <Text role="display" tone="muted">
               {title.slice(0, 1).toUpperCase()}
             </Text>
@@ -93,7 +101,7 @@ export const PosterCard = ({
               styles.statusCorner,
               {
                 borderRightWidth: cornerSize,
-                borderTopColor: CORNER_COLOR[availability],
+                borderTopColor: cornerColor(colors)[availability],
                 borderTopWidth: cornerSize,
               },
             ]}
@@ -106,6 +114,7 @@ export const PosterCard = ({
             style={[
               styles.cornerBadge,
               {
+                backgroundColor: colors.overlay,
                 bottom: space.xs,
                 maxWidth: "92%",
                 paddingHorizontal: Math.max(5, space.xs + 1),
@@ -124,6 +133,7 @@ export const PosterCard = ({
             style={[
               styles.progressOverlay,
               {
+                backgroundColor: colors.overlay,
                 gap: space.xs,
                 paddingBottom: space.xs,
                 paddingHorizontal: space.xs,
@@ -145,15 +155,9 @@ export const PosterCard = ({
 
 const styles = StyleSheet.create({
   posterWrap: {
-    backgroundColor: colors.surface,
-    borderColor: colors.borderSubtle,
     borderRadius: radii.lg,
     borderWidth: 1,
     overflow: "hidden",
-  },
-  selected: {
-    borderColor: colors.accentGlow,
-    borderWidth: 2,
   },
   poster: {
     height: "100%",
@@ -161,7 +165,6 @@ const styles = StyleSheet.create({
   },
   placeholder: {
     alignItems: "center",
-    backgroundColor: colors.surface,
     flex: 1,
     justifyContent: "center",
   },
@@ -174,12 +177,10 @@ const styles = StyleSheet.create({
     width: 0,
   },
   cornerBadge: {
-    backgroundColor: colors.overlay,
     borderRadius: radii.sm,
     position: "absolute",
   },
   progressOverlay: {
-    backgroundColor: colors.overlay,
     bottom: 0,
     left: 0,
     position: "absolute",

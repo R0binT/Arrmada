@@ -33,3 +33,5 @@ Arrmada ADRs are **executable specs for coding agents**: each includes an Implem
 - [Use silent defaults when adding a Film or Série](0012-use-silent-defaults-when-adding-film-or-serie.md) (accepted, 2026-07-26)
 - [Deliver local Notifications for download lifecycle on LAN](0013-deliver-local-notifications-for-download-lifecycle-on-lan.md) (proposed, 2026-07-26)
 - [Target a complete personal French app, not arr UI parity](0014-target-complete-personal-french-app-not-arr-ui-parity.md) (accepted, 2026-07-26)
+- [Settings hub with Services / Preferences and UI size presets](0015-settings-hub-and-ui-size.md) (accepted, 2026-07-26)
+- [Dark and light theme system with a user-selectable mode](0016-dark-and-light-theme-system.md) (accepted, 2026-12-28)

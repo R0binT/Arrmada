@@ -1,7 +1,9 @@
 import type { QueueStatus } from "@/arr-client";
 import { queueStatusLabel } from "@/features/media-quick/queue-status-label";
 import { t } from "@/i18n";
-import { colors, fonts, radii } from "@/lib/theme";
+import { fonts, radii } from "@/lib/theme";
+import type { Palette } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { StyleSheet, Text, View } from "react-native";
 
@@ -15,7 +17,7 @@ type StatusStyle = {
   readonly textColor: string;
 };
 
-const STATUS_STYLE: Record<QueueStatus, StatusStyle> = {
+const statusStyle = (colors: Palette): Record<QueueStatus, StatusStyle> => ({
   downloading: {
     icon: "↓",
     backgroundColor: colors.accent,
@@ -51,11 +53,12 @@ const STATUS_STYLE: Record<QueueStatus, StatusStyle> = {
     backgroundColor: colors.surface,
     textColor: colors.secondary,
   },
-};
+});
 
 export const StatusChip = ({ status }: StatusChipProps) => {
+  const { colors } = useTheme();
   const { space, fontSize } = useUiSize();
-  const style = STATUS_STYLE[status];
+  const style = statusStyle(colors)[status];
   const label = queueStatusLabel(status);
 
   return (

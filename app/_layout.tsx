@@ -6,7 +6,7 @@ import {
 import { Fraunces_600SemiBold } from "@expo-google-fonts/fraunces";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { useFonts } from "expo-font";
-import { DarkTheme, Stack, ThemeProvider } from "expo-router";
+import { DarkTheme, DefaultTheme, Stack, ThemeProvider as RouterThemeProvider } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { View } from "react-native";
@@ -17,7 +17,8 @@ import { UnlockOverlay } from "@/features/verrou/UnlockOverlay";
 import { VerrouProvider } from "@/features/verrou/VerrouProvider";
 import { I18nProvider } from "@/i18n";
 import { queryClient, setupAppStateFocusManager } from "@/lib/query-client";
-import { colors, fonts } from "@/lib/theme";
+import { fonts } from "@/lib/theme";
+import { ThemeProvider, useTheme } from "@/lib/theme/ThemeProvider";
 import { UiSizeProvider } from "@/lib/UiSizeProvider";
 import { configureNotificationHandler } from "@/notifications/present";
 import { useQueueNotifications } from "@/notifications/use-queue-notifications";
@@ -27,14 +28,6 @@ import { arrPersistOptions } from "@/offline/query-persister";
 
 export const unstable_settings = {
   initialRouteName: "index",
-};
-
-const ArrDarkTheme = {
-  ...DarkTheme,
-  colors: {
-    ...DarkTheme.colors,
-    background: colors.bg,
-  },
 };
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
@@ -74,7 +67,9 @@ export default function RootLayout() {
         <UiSizeProvider>
           <VerrouProvider>
             <ArrClientsProvider>
-              <RootLayoutNav />
+              <ThemeProvider>
+                <RootLayoutNav />
+              </ThemeProvider>
             </ArrClientsProvider>
           </VerrouProvider>
         </UiSizeProvider>
@@ -84,13 +79,24 @@ export default function RootLayout() {
 }
 
 function RootLayoutNav() {
+  const { colors, resolvedMode } = useTheme();
+
   useEffect(() => {
     configureNotificationHandler();
   }, []);
   useQueueNotifications();
 
+  const baseTheme = resolvedMode === "light" ? DefaultTheme : DarkTheme;
+  const navTheme = {
+    ...baseTheme,
+    colors: {
+      ...baseTheme.colors,
+      background: colors.bg,
+    },
+  };
+
   return (
-    <ThemeProvider value={ArrDarkTheme}>
+    <RouterThemeProvider value={navTheme}>
       <View style={{ flex: 1 }}>
         <OfflineBootstrap />
         <OfflineBanner />
@@ -110,6 +116,6 @@ function RootLayoutNav() {
         </View>
         <UnlockOverlay />
       </View>
-    </ThemeProvider>
+    </RouterThemeProvider>
   );
 }

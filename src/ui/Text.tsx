@@ -1,6 +1,7 @@
 import { Text as RNText, type TextProps as RNTextProps } from "react-native";
 
-import { colors, typeRoles, type TypeRoleName } from "@/lib/theme";
+import { typeRoles, type TypeRoleName } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 
 type AppTextProps = Omit<RNTextProps, "children" | "role"> & {
@@ -8,15 +9,6 @@ type AppTextProps = Omit<RNTextProps, "children" | "role"> & {
   readonly tone?: "default" | "muted" | "faint" | "accent" | "danger" | "success";
   readonly children: RNTextProps["children"];
 };
-
-const TONE_COLOR = {
-  default: colors.text,
-  muted: colors.textMuted,
-  faint: colors.textFaint,
-  accent: colors.accent,
-  danger: colors.danger,
-  success: colors.success,
-} as const;
 
 export const Text = ({
   role = "body",
@@ -26,13 +18,22 @@ export const Text = ({
   ...rest
 }: AppTextProps) => {
   const { fontSize } = useUiSize();
+  const { colors } = useTheme();
   const roleStyle = typeRoles[role];
+  const toneColor = {
+    default: colors.text,
+    muted: colors.textMuted,
+    faint: colors.textFaint,
+    accent: colors.accent,
+    danger: colors.danger,
+    success: colors.success,
+  }[tone];
   return (
     <RNText
       {...rest}
       style={[
         {
-          color: TONE_COLOR[tone],
+          color: toneColor,
           fontFamily: roleStyle.fontFamily,
           fontSize: fontSize(roleStyle.fontSize),
           lineHeight: fontSize(roleStyle.lineHeight),
