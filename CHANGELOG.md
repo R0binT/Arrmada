@@ -5,6 +5,13 @@ All notable changes to Arrmada are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.3](https://github.com/R0binT/Arrmada/compare/v1.9.2...v1.9.3) (2026-12-28)
+
+
+### Fixed
+
+* **settings:** stop blocking services form on remote health checks ([#153](https://github.com/R0binT/Arrmada/issues/153)) ([f654de0](https://github.com/R0binT/Arrmada/commit/f654de01bf6961fdc6ada9d822454594e6a66666))
+
 ## [1.9.2](https://github.com/R0binT/Arrmada/compare/v1.9.1...v1.9.2) (2026-12-28)
 
 
