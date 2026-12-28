@@ -5,6 +5,14 @@ All notable changes to Arrmada are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.2](https://github.com/R0binT/Arrmada/compare/v1.9.1...v1.9.2) (2026-12-28)
+
+
+### Fixed
+
+* **settings:** open services sub-page from any tab ([b0a8070](https://github.com/R0binT/Arrmada/commit/b0a8070470dc60dc482bd6c1b87767a5d8557992))
+* **settings:** open services sub-page from any tab ([c8356ba](https://github.com/R0binT/Arrmada/commit/c8356bac2ca341d1ef301438eecd4ad48f7eb7ba))
+
 ## [1.9.1](https://github.com/R0binT/Arrmada/compare/v1.9.0...v1.9.1) (2026-12-28)
 
 
