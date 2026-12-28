@@ -5,6 +5,26 @@ All notable changes to Arrmada are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.0](https://github.com/R0binT/Arrmada/compare/v1.8.0...v1.9.0) (2026-12-28)
+
+
+### Added
+
+* **theme:** add Cool Modern dark/light theme system ([15d3da4](https://github.com/R0binT/Arrmada/commit/15d3da4c4058a070f0d31b6294b41c0bf6d7a8d0))
+* **theme:** add Cool Modern palettes, theme-mode persistence and ThemeProvider ([4de9b2f](https://github.com/R0binT/Arrmada/commit/4de9b2f7a105eb7b8f48a574d50cc9d03cbb661a))
+* **theme:** add theme selector and migrate remaining color consumers ([1282546](https://github.com/R0binT/Arrmada/commit/1282546ca86c5ca507dfe3c69177ad446bb9c307))
+
+
+### Changed
+
+* **app:** make screens adapt to dark and light themes ([1597c99](https://github.com/R0binT/Arrmada/commit/1597c99f2ed209e2d581cd5eb3c0956cc5d8ea21))
+* **components:** make components adapt to dark and light themes ([6eacf02](https://github.com/R0binT/Arrmada/commit/6eacf02b1142a6c880c0db5da2977e9455f41ae9))
+* **http:** extract shared joinUrl helper into src/lib/url ([0e1491f](https://github.com/R0binT/Arrmada/commit/0e1491f1b29f243f6dca99efd47b36041fe8a3b1))
+* **http:** extract shared joinUrl helper into src/lib/url ([abb1470](https://github.com/R0binT/Arrmada/commit/abb14706831e5a1a4f50f7aef26bd6fac45d5bb1))
+* **links:** share openExternalUrl helper across AboutCard and detail links ([9bc99ea](https://github.com/R0binT/Arrmada/commit/9bc99ea960e05b95ea8374afe7b5b8571b43fca1))
+* **theme:** remove the migration colors alias ([e445622](https://github.com/R0binT/Arrmada/commit/e4456221dd863d0973b67c5d72bbaa21e7ec21d0))
+* **ui:** make primitives adapt to dark and light themes ([e4be46f](https://github.com/R0binT/Arrmada/commit/e4be46f57b693096d9bc5ed9398a4a4142a400bb))
+
 ## [1.8.0](https://github.com/R0binT/Arrmada/compare/v1.7.3...v1.8.0) (2026-12-27)
 
 
