@@ -7,7 +7,8 @@ import { IconButton } from "@/components/IconButton";
 import { ProgressBar } from "@/components/ProgressBar";
 import { StatusChip } from "@/components/StatusChip";
 import { t } from "@/i18n";
-import { colors, radii } from "@/lib/theme";
+import { radii } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { Surface, Text } from "@/ui";
 
@@ -19,6 +20,7 @@ type QueueRowProps = {
 };
 
 export const QueueRow = ({ item, onPause, onRemove, onPress }: QueueRowProps) => {
+  const { colors } = useTheme();
   const { space, scale } = useUiSize();
   const downloaded = item.size - item.sizeLeft;
   const percent = Math.round(item.progress * 100);
@@ -68,7 +70,7 @@ export const QueueRow = ({ item, onPause, onRemove, onPress }: QueueRowProps) =>
                 transition={200}
               />
             ) : (
-              <View style={styles.posterPlaceholder}>
+              <View style={[styles.posterPlaceholder, { backgroundColor: colors.bg }]}>
                 <Text role="headline" tone="faint">
                   {item.title.slice(0, 1)}
                 </Text>
@@ -160,7 +162,6 @@ const styles = StyleSheet.create({
   },
   posterPlaceholder: {
     alignItems: "center",
-    backgroundColor: colors.bg,
     flex: 1,
     justifyContent: "center",
   },

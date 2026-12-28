@@ -3,7 +3,8 @@ import { StyleSheet, Text, View } from "react-native";
 import type { ServiceHealth } from "@/arr-client";
 import { ArrServiceLogo } from "@/components/ArrServiceLogo";
 import { t } from "@/i18n";
-import { colors, fonts } from "@/lib/theme";
+import { fonts } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 
 type ServiceHealthDotProps = {
@@ -24,6 +25,7 @@ export const ServiceHealthDot = ({
   showLabel = true,
   useLogo = false,
 }: ServiceHealthDotProps) => {
+  const { colors } = useTheme();
   const { space, fontSize, scale } = useUiSize();
   const statusLabel = health.online ? t("health.online") : t("health.offline");
   const serviceLabel = SERVICE_LABELS[health.service];
@@ -56,21 +58,21 @@ export const ServiceHealthDot = ({
             style={[
               styles.status,
               { fontSize: fontSize(12) },
-              health.online ? styles.online : styles.offline,
+              health.online ? { color: colors.accent } : { color: colors.secondary },
             ]}
           >
             {statusLabel}
           </Text>
         ) : (
           <View style={styles.textBlock}>
-            <Text style={[styles.service, { fontSize: fontSize(14) }]}>
+            <Text style={[styles.service, { color: colors.text, fontSize: fontSize(14) }]}>
               {serviceLabel}
             </Text>
             <Text
               style={[
                 styles.status,
                 { fontSize: fontSize(12) },
-                health.online ? styles.online : styles.offline,
+                health.online ? { color: colors.accent } : { color: colors.secondary },
               ]}
             >
               {statusLabel}
@@ -92,16 +94,9 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   service: {
-    color: colors.text,
     fontFamily: fonts.uiMedium,
   },
   status: {
     fontFamily: fonts.ui,
-  },
-  online: {
-    color: colors.accent,
-  },
-  offline: {
-    color: colors.secondary,
   },
 });

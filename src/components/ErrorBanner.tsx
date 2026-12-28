@@ -1,7 +1,7 @@
 import { Pressable, View } from "react-native";
 
 import { t } from "@/i18n";
-import { colors } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { pressScaleStyle, Surface, Text, useReduceMotion } from "@/ui";
 
@@ -16,6 +16,7 @@ export const ErrorBanner = ({
   onRetry,
   onSettings,
 }: ErrorBannerProps) => {
+  const { colors } = useTheme();
   const { space, minTouchTarget } = useUiSize();
   const reduceMotion = useReduceMotion();
 

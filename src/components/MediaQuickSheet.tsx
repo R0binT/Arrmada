@@ -23,7 +23,8 @@ import type {
 import { useMovieCast } from "@/features/movies/use-movies";
 import { useSeriesCast } from "@/features/series/use-series";
 import { t } from "@/i18n";
-import { colors, radii } from "@/lib/theme";
+import { radii } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import {
   sheetDismissDuration,
@@ -48,6 +49,7 @@ export const MediaQuickSheet = ({
   onOpenPrimary,
   addActions,
 }: MediaQuickSheetProps) => {
+  const { colors } = useTheme();
   const visible = selection !== undefined;
   const insets = useSafeAreaInsets();
   const { space, scale } = useUiSize();
@@ -232,13 +234,13 @@ export const MediaQuickSheet = ({
             accessibilityLabel={t("mediaQuick.dismiss")}
             accessibilityRole="button"
             onPress={dismiss}
-            style={styles.scrim}
+            style={[styles.scrim, { backgroundColor: colors.scrim }]}
           />
         </Animated.View>
         <Animated.View
           style={[
             styles.sheet,
-            { paddingBottom: Math.max(insets.bottom, space.sm) },
+            { backgroundColor: colors.surfaceRaised, paddingBottom: Math.max(insets.bottom, space.sm) },
             reduceMotion
               ? { opacity: sheetOpacity }
               : { transform: [{ translateY }] },
@@ -262,6 +264,7 @@ export const MediaQuickSheet = ({
                 style={[
                   styles.dragHandleBar,
                   {
+                    backgroundColor: colors.handle,
                     height: Math.max(4, Math.round(4 * scale)),
                     width: Math.round(40 * scale),
                   },
@@ -301,10 +304,8 @@ const styles = StyleSheet.create({
   },
   scrim: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: colors.scrim,
   },
   sheet: {
-    backgroundColor: colors.surfaceRaised,
     borderTopLeftRadius: radii.lg,
     borderTopRightRadius: radii.lg,
     overflow: "hidden",
@@ -314,7 +315,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   dragHandleBar: {
-    backgroundColor: colors.handle,
     borderRadius: 2,
   },
 });

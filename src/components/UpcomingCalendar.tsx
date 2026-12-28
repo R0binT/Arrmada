@@ -5,7 +5,9 @@ import type { Availability, CalendarEvent } from "@/arr-client";
 import { upcomingDayKey } from "@/arr-client";
 import { UpcomingRow } from "@/components/UpcomingRow";
 import { availabilityLabel, getI18nLocale, localeToBcp47, t } from "@/i18n";
-import { colors, radii } from "@/lib/theme";
+import { radii } from "@/lib/theme";
+import type { Palette } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { IconButton, pressScaleStyle, Text, useReduceMotion } from "@/ui";
 
@@ -38,7 +40,7 @@ const mondayIndex = (date: Date): number => {
   return day === 0 ? 6 : day - 1;
 };
 
-const chipBackground = (availability: Availability): string => {
+const chipBackground = (colors: Palette, availability: Availability): string => {
   switch (availability) {
     case "dispo":
       return colors.success;
@@ -53,7 +55,7 @@ const chipBackground = (availability: Availability): string => {
   }
 };
 
-const chipTextColor = (availability: Availability): string => {
+const chipTextColor = (colors: Palette, availability: Availability): string => {
   switch (availability) {
     case "dispo":
       return colors.bg;
@@ -81,6 +83,7 @@ export const UpcomingCalendar = ({
   onMonthChange,
   onPressItem,
 }: UpcomingCalendarProps) => {
+  const { colors } = useTheme();
   const { space: scaledSpace, scale } = useUiSize();
   const reduceMotion = useReduceMotion();
   const dayCellMinHeight = Math.round(84 * scale);
@@ -215,8 +218,12 @@ export const UpcomingCalendar = ({
                   paddingHorizontal: chipPaddingH,
                   paddingVertical: chipPaddingV + 1,
                 },
-                isToday ? styles.dayToday : null,
-                isSelected ? styles.daySelected : null,
+                isToday
+                  ? { borderColor: colors.accentGlow, borderRadius: radii.md, borderWidth: 1 }
+                  : null,
+                isSelected
+                  ? { backgroundColor: colors.surface, borderRadius: radii.md }
+                  : null,
                 pressScaleStyle(pressed, reduceMotion),
               ]}
             >
@@ -237,7 +244,7 @@ export const UpcomingCalendar = ({
                     style={[
                       styles.chip,
                       {
-                        backgroundColor: chipBackground(event.availability),
+                        backgroundColor: chipBackground(colors, event.availability),
                         paddingHorizontal: chipPaddingH,
                         paddingVertical: chipPaddingV,
                       },
@@ -246,7 +253,7 @@ export const UpcomingCalendar = ({
                     <Text
                       numberOfLines={1}
                       role="caption"
-                      style={{ color: chipTextColor(event.availability) }}
+                      style={{ color: chipTextColor(colors, event.availability) }}
                     >
                       {chipLabel(event)}
                     </Text>
@@ -361,15 +368,6 @@ const styles = StyleSheet.create({
   },
   dayCell: {
     width: `${100 / 7}%`,
-  },
-  dayToday: {
-    borderColor: colors.accentGlow,
-    borderRadius: radii.md,
-    borderWidth: 1,
-  },
-  daySelected: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.md,
   },
   chips: {},
   chip: {
