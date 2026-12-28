@@ -19,12 +19,13 @@ import {
 import { openSettingsServices } from "@/features/settings/open-settings";
 import { useI18n } from "@/i18n";
 import { queryKeys } from "@/lib/query-keys";
-import { colors } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { createFadeSlideUp, Surface, Text, useReduceMotion } from "@/ui";
 import { useQueryClient } from "@tanstack/react-query";
 
 export default function QueueScreen() {
+  const { colors } = useTheme();
   const { t } = useI18n();
   const { space: scaledSpace } = useUiSize();
   const reduceMotion = useReduceMotion();

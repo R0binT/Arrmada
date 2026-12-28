@@ -32,7 +32,7 @@ import { formatPosterDate } from "@/features/media-quick/format-media-meta";
 import { useMediaQuickController } from "@/features/media-quick/use-media-quick-controller";
 import { useUpcoming } from "@/features/upcoming/use-upcoming";
 import { t, useI18n } from "@/i18n";
-import { colors } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { createFadeIn, Text, useReduceMotion } from "@/ui";
 
@@ -59,6 +59,7 @@ const getHeroProgress = (hero: HomeHero): number | undefined => {
 };
 
 export default function HomeScreen() {
+  const { colors } = useTheme();
   const { t } = useI18n();
   const { space: scaledSpace, scale } = useUiSize();
   const reduceMotion = useReduceMotion();
@@ -162,7 +163,7 @@ export default function HomeScreen() {
   const fadeIn = createFadeIn(reduceMotion);
 
   return (
-    <View style={styles.root}>
+    <View style={[styles.root, { backgroundColor: colors.bg }]}>
       <Animated.ScrollView
         contentContainerStyle={styles.scrollContent}
         keyboardShouldPersistTaps="handled"
@@ -176,7 +177,7 @@ export default function HomeScreen() {
           />
         }
         scrollEventThrottle={16}
-        style={styles.scroll}
+        style={[styles.scroll, { backgroundColor: colors.bg }]}
       >
         <SafeAreaView edges={["top"]} style={styles.topSafe}>
           <View
@@ -414,14 +415,12 @@ export default function HomeScreen() {
 
 const styles = StyleSheet.create({
   root: {
-    backgroundColor: colors.bg,
     flex: 1,
   },
   topSafe: {
     backgroundColor: "transparent",
   },
   scroll: {
-    backgroundColor: colors.bg,
     flex: 1,
   },
   scrollContent: {

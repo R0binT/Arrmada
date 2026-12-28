@@ -31,7 +31,8 @@ import {
     useMovies,
 } from "@/features/movies/use-movies";
 import { useI18n } from "@/i18n";
-import { colors, fonts, radii, space } from "@/lib/theme";
+import { fonts, radii, space } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { LibrarySyncPosterCard } from "@/offline/LibrarySyncPosterCard";
 import { resolveMovieOptimisticKey } from "@/offline/offline-ui-selectors";
@@ -40,6 +41,7 @@ const CARD_WIDTH = 108;
 const CARD_GAP = space.sm;
 
 export default function MoviesScreen() {
+  const { colors } = useTheme();
   const { t, locale } = useI18n();
   const { fontSize, space: scaledSpace, minTouchTarget } = useUiSize();
   const [filter, setFilter] = useState<MovieFilter>("all");
@@ -77,10 +79,13 @@ export default function MoviesScreen() {
     openSettingsServices();
   }, []);
 
-  const titleStyle = [styles.title, { fontSize: fontSize(32) }];
+  const titleStyle = [styles.title, { color: colors.text, fontSize: fontSize(32) }];
   const searchStyle = [
     styles.searchInput,
     {
+      backgroundColor: colors.surface,
+      borderColor: colors.borderSubtle,
+      color: colors.text,
       fontSize: fontSize(15),
       marginBottom: scaledSpace.md,
       minHeight: minTouchTarget,
@@ -267,16 +272,12 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   title: {
-    color: colors.text,
     flex: 1,
     fontFamily: fonts.display,
   },
   searchInput: {
-    backgroundColor: colors.surface,
-    borderColor: colors.borderSubtle,
     borderRadius: radii.md,
     borderWidth: 1,
-    color: colors.text,
     fontFamily: fonts.ui,
   },
   filtersBar: {

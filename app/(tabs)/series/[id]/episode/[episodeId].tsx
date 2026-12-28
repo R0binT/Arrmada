@@ -33,7 +33,7 @@ import {
   useUpdateEpisodeMonitored,
 } from "@/features/series/use-series";
 import { useArrClients } from "@/hooks/use-arr-clients";
-import { colors } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import {
   Button,
@@ -45,6 +45,7 @@ import {
 } from "@/ui";
 
 export default function EpisodeDetailScreen() {
+  const { colors } = useTheme();
   const { space: scaledSpace } = useUiSize();
   const reduceMotion = useReduceMotion();
   const { id: idParam, episodeId: episodeIdParam } = useLocalSearchParams<{

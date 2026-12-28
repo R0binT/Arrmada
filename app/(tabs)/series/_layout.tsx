@@ -1,8 +1,9 @@
 import { Stack } from "expo-router";
 
-import { colors } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 
 export default function SeriesLayout() {
+  const { colors } = useTheme();
   return (
     <Stack
       initialRouteName="index"

@@ -63,7 +63,7 @@ import { openSettingsServices } from "@/features/settings/open-settings";
 import { useArrClients } from "@/hooks/use-arr-clients";
 import { availabilityChipTone } from "@/features/library/availability-chip-tone";
 import { availabilityLabel, t } from "@/i18n";
-import { colors } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import {
   Button,
@@ -111,6 +111,7 @@ const episodesNeedingDownload = (
     );
 
 export default function SeriesDetailScreen() {
+  const { colors } = useTheme();
   const { space: scaledSpace } = useUiSize();
   const reduceMotion = useReduceMotion();
   const { id: idParam } = useLocalSearchParams<{ id: string }>();

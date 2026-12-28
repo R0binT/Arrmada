@@ -10,7 +10,8 @@ import {
 } from "react-native";
 
 import { useI18n } from "@/i18n";
-import { colors, fonts } from "@/lib/theme";
+import { fonts } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 
 type SymbolName = ComponentProps<typeof SymbolView>["name"];
@@ -23,25 +24,27 @@ type TabIconProps = {
 };
 
 /** Contained Android ripple — Expo defaults to borderless, which overflows the tab bar. */
-const TAB_BAR_RIPPLE =
-  Platform.OS === "android"
-    ? { borderless: false as const, color: "rgba(244, 240, 232, 0.12)" }
-    : undefined;
-
 const TabBarButton = ({
   android_ripple: _ignoredRipple,
   style,
   ...props
-}: PressableProps) => (
-  <Pressable
-    {...props}
-    android_ripple={TAB_BAR_RIPPLE}
-    style={(state) => [
-      styles.tabBarButton,
-      typeof style === "function" ? style(state) : style,
-    ]}
-  />
-);
+}: PressableProps) => {
+  const { colors } = useTheme();
+  const ripple =
+    Platform.OS === "android"
+      ? { borderless: false as const, color: colors.borderInput }
+      : undefined;
+  return (
+    <Pressable
+      {...props}
+      android_ripple={ripple}
+      style={(state) => [
+        styles.tabBarButton,
+        typeof style === "function" ? style(state) : style,
+      ]}
+    />
+  );
+};
 
 const TabIcon = ({ color, focused, name, size }: TabIconProps) => (
   <SymbolView
@@ -57,6 +60,7 @@ const navigateToTabRoot = (href: "/(tabs)/movies" | "/(tabs)/series") => {
 };
 
 export default function TabLayout() {
+  const { colors } = useTheme();
   const { t } = useI18n();
   const { fontSize, scale } = useUiSize();
   const iconSize = Math.round(24 * scale);
@@ -69,7 +73,7 @@ export default function TabLayout() {
         tabBarInactiveTintColor: colors.textMuted,
         tabBarButton: TabBarButton,
         tabBarItemStyle: styles.tabBarItem,
-        tabBarStyle: styles.tabBar,
+        tabBarStyle: [styles.tabBar, { backgroundColor: colors.bgElevated, borderTopColor: colors.borderSubtle }],
         tabBarLabelStyle: [styles.tabBarLabel, { fontSize: fontSize(11) }],
       }}
     >
@@ -202,8 +206,6 @@ export default function TabLayout() {
 
 const styles = StyleSheet.create({
   tabBar: {
-    backgroundColor: colors.bgElevated,
-    borderTopColor: colors.borderSubtle,
     overflow: "hidden",
     ...(Platform.OS === "ios"
       ? { borderTopWidth: StyleSheet.hairlineWidth }

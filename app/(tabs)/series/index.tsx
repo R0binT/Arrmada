@@ -31,7 +31,8 @@ import {
     useSeriesList,
 } from "@/features/series/use-series";
 import { useI18n } from "@/i18n";
-import { colors, fonts, radii, space } from "@/lib/theme";
+import { fonts, radii, space } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { LibrarySyncPosterCard } from "@/offline/LibrarySyncPosterCard";
 import { resolveSeriesOptimisticKey } from "@/offline/offline-ui-selectors";
@@ -40,6 +41,7 @@ const CARD_WIDTH = 108;
 const CARD_GAP = space.sm;
 
 export default function SeriesScreen() {
+  const { colors } = useTheme();
   const { t, locale } = useI18n();
   const {
     fontSize,
@@ -81,10 +83,13 @@ export default function SeriesScreen() {
     openSettingsServices();
   }, []);
 
-  const titleStyle = [styles.title, { fontSize: fontSize(32) }];
+  const titleStyle = [styles.title, { color: colors.text, fontSize: fontSize(32) }];
   const searchStyle = [
     styles.searchInput,
     {
+      backgroundColor: colors.surface,
+      borderColor: colors.borderSubtle,
+      color: colors.text,
       fontSize: fontSize(15),
       marginBottom: scaledSpace.md,
       minHeight: touchTarget,
@@ -271,16 +276,12 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
   },
   title: {
-    color: colors.text,
     flex: 1,
     fontFamily: fonts.display,
   },
   searchInput: {
-    backgroundColor: colors.surface,
-    borderColor: colors.borderSubtle,
     borderRadius: radii.md,
     borderWidth: 1,
-    color: colors.text,
     fontFamily: fonts.ui,
   },
   filtersBar: {
