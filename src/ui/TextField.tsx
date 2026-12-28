@@ -6,7 +6,8 @@ import {
   type ViewStyle,
 } from "react-native";
 
-import { colors, fonts, radii } from "@/lib/theme";
+import { fonts, radii } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 
 type TextFieldOwnProps = {
@@ -33,6 +34,7 @@ export const TextField = ({
   ...rest
 }: TextFieldProps) => {
   const { fontSize, minTouchTarget, space } = useUiSize();
+  const { colors } = useTheme();
 
   return (
     <View

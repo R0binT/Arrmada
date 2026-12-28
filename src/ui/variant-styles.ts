@@ -1,4 +1,4 @@
-import { colors } from "@/lib/theme";
+import type { Palette } from "@/lib/theme";
 
 export type ButtonVariant =
   | "primary"
@@ -48,6 +48,7 @@ type IconButtonVariantStyle = {
  */
 export const resolveButtonVariantStyle = (
   variant: ButtonVariant,
+  colors: Palette,
 ): ButtonVariantStyle => {
   switch (variant) {
     case "primary":
@@ -91,7 +92,10 @@ export const resolveButtonVariantStyle = (
 /**
  * Soft tint + colored label — readable without neon pills fighting the UI.
  */
-export const resolveChipToneStyle = (tone: ChipTone): ChipToneStyle => {
+export const resolveChipToneStyle = (
+  tone: ChipTone,
+  colors: Palette,
+): ChipToneStyle => {
   switch (tone) {
     case "neutral":
       return {
@@ -134,6 +138,7 @@ export const resolveChipToneStyle = (tone: ChipTone): ChipToneStyle => {
 
 export const resolveIconButtonVariantStyle = (
   variant: IconButtonVariant,
+  colors: Palette,
 ): IconButtonVariantStyle => {
   switch (variant) {
     case "accent":

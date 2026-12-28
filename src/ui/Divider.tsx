@@ -1,6 +1,6 @@
 import { View, type StyleProp, type ViewStyle } from "react-native";
 
-import { colors } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 
 type DividerProps = {
@@ -10,6 +10,7 @@ type DividerProps = {
 
 export const Divider = ({ inset = false, style }: DividerProps) => {
   const { space } = useUiSize();
+  const { colors } = useTheme();
 
   return (
     <View
