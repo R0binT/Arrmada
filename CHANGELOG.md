@@ -5,6 +5,14 @@ All notable changes to Arrmada are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.1](https://github.com/R0binT/Arrmada/compare/v1.9.0...v1.9.1) (2026-12-28)
+
+
+### Maintenance
+
+* add android-cache-warm workflow to keep Gradle/npm caches warm on master ([161557e](https://github.com/R0binT/Arrmada/commit/161557ec8a68c4deaaa83d0b77dc99aa775c68fd))
+* warm Gradle/npm caches on master to speed up release APK builds ([7adc387](https://github.com/R0binT/Arrmada/commit/7adc3872106547c93dc7d3ca198299e39ed98b4f))
+
 ## [1.9.0](https://github.com/R0binT/Arrmada/compare/v1.8.0...v1.9.0) (2026-12-28)
 
 
