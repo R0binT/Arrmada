@@ -1,6 +1,6 @@
 import { Platform, type ViewStyle } from "react-native";
 
-import { colors } from "@/lib/theme/colors";
+import { darkPalette } from "@/lib/theme/palettes";
 
 export const elevation = {
   none: {} as ViewStyle,
@@ -25,7 +25,7 @@ export const elevation = {
     default: {},
   })!,
   glowAccent: {
-    shadowColor: colors.accent,
+    shadowColor: darkPalette.accent,
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.45,
     shadowRadius: 12,
