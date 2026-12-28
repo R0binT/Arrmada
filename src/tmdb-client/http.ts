@@ -1,4 +1,5 @@
 import { isAbortError, kindFromStatus, TmdbHttpError } from "./errors";
+import { joinUrl } from "@/lib/url";
 
 const TMDB_BASE_URL = "https://api.themoviedb.org/3";
 const TIMEOUT_MS = 20_000;
@@ -8,12 +9,6 @@ export type TmdbHttp = {
     path: string,
     query?: Record<string, string>,
   ) => Promise<T>;
-};
-
-const joinUrl = (baseUrl: string, path: string): string => {
-  const base = baseUrl.replace(/\/$/, "");
-  const suffix = path.startsWith("/") ? path : `/${path}`;
-  return `${base}${suffix}`;
 };
 
 export const createTmdbHttp = (apiKey: string): TmdbHttp => {

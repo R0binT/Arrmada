@@ -1,4 +1,5 @@
 import { ArrHttpError, isAbortError, kindFromStatus } from "./errors";
+import { joinUrl } from "@/lib/url";
 
 /** Sonarr/Radarr add + indexer search often need more than a few seconds. */
 const TIMEOUT_MS = 60_000;
@@ -22,12 +23,6 @@ export type ArrHttp = {
     options?: ArrHttpRequestOptions,
   ) => Promise<T>;
   readonly putJson: <T>(path: string, body?: unknown) => Promise<T>;
-};
-
-const joinUrl = (baseUrl: string, path: string): string => {
-  const base = baseUrl.replace(/\/$/, "");
-  const suffix = path.startsWith("/") ? path : `/${path}`;
-  return `${base}${suffix}`;
 };
 
 export const createArrHttp = (baseUrl: string, apiKey: string): ArrHttp => {
