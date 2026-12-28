@@ -1,13 +1,15 @@
 import { Pressable, View } from "react-native";
 
 import { useI18n } from "@/i18n";
-import { colors, radii } from "@/lib/theme";
+import { radii } from "@/lib/theme";
+import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import type { UiSizeId } from "@/lib/ui-size";
 import { UI_SIZE_IDS } from "@/lib/ui-size";
 import { pressScaleStyle, Surface, Text, useReduceMotion } from "@/ui";
 
 export const InterfaceSizeCard = () => {
+  const { colors } = useTheme();
   const { t } = useI18n();
   const { size, setSize, space, minTouchTarget } = useUiSize();
   const reduceMotion = useReduceMotion();

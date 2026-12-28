@@ -1,29 +1,34 @@
 import { resolveLibraryFilterChipStyle } from "@/features/library/library-filter-chip-style";
-import { colors } from "@/lib/theme";
+import { darkPalette } from "@/lib/theme/palettes";
 
 it("tints inactive filters by meaning", () => {
-  expect(resolveLibraryFilterChipStyle("dispo", false).labelColor).toBe(
-    colors.success,
-  );
-  expect(resolveLibraryFilterChipStyle("aTelecharger", false).labelColor).toBe(
-    colors.info,
-  );
-  expect(resolveLibraryFilterChipStyle("aVenir", false).labelColor).toBe(
-    colors.warning,
-  );
-  expect(resolveLibraryFilterChipStyle("all", false).labelColor).toBe(
-    colors.textMuted,
-  );
+  expect(
+    resolveLibraryFilterChipStyle(darkPalette, "dispo", false).labelColor,
+  ).toBe(darkPalette.success);
+  expect(
+    resolveLibraryFilterChipStyle(darkPalette, "aTelecharger", false)
+      .labelColor,
+  ).toBe(darkPalette.info);
+  expect(
+    resolveLibraryFilterChipStyle(darkPalette, "aVenir", false).labelColor,
+  ).toBe(darkPalette.warning);
+  expect(
+    resolveLibraryFilterChipStyle(darkPalette, "all", false).labelColor,
+  ).toBe(darkPalette.textMuted);
 });
 
 it("uses solid fills when active", () => {
-  expect(resolveLibraryFilterChipStyle("dispo", true).container).toEqual(
-    expect.objectContaining({ backgroundColor: colors.success }),
+  expect(
+    resolveLibraryFilterChipStyle(darkPalette, "dispo", true).container,
+  ).toEqual(
+    expect.objectContaining({ backgroundColor: darkPalette.success }),
   );
-  expect(resolveLibraryFilterChipStyle("all", true).container).toEqual(
-    expect.objectContaining({ backgroundColor: colors.accent }),
+  expect(
+    resolveLibraryFilterChipStyle(darkPalette, "all", true).container,
+  ).toEqual(
+    expect.objectContaining({ backgroundColor: darkPalette.accent }),
   );
-  expect(resolveLibraryFilterChipStyle("aVenir", true).labelColor).toBe(
-    colors.bg,
-  );
+  expect(
+    resolveLibraryFilterChipStyle(darkPalette, "aVenir", true).labelColor,
+  ).toBe(darkPalette.bg);
 });

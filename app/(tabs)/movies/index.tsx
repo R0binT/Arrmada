@@ -165,7 +165,7 @@ export default function MoviesScreen() {
       >
         {filterChips.map((item) => {
           const isActive = filter === item.key;
-          const chipStyle = resolveLibraryFilterChipStyle(item.key, isActive);
+          const chipStyle = resolveLibraryFilterChipStyle(colors, item.key, isActive);
           return (
             <Pressable
               key={item.key}
