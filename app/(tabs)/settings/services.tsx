@@ -1,13 +1,14 @@
 import { router } from "expo-router";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import { View } from "react-native";
 
-import type { ArrService, ServiceHealth } from "@/arr-client";
+import type { ArrService } from "@/arr-client";
 import { ErrorBanner, Screen } from "@/components";
 import { ServiceConnectionCard } from "@/features/settings/ServiceConnectionCard";
 import { SettingsBackRow } from "@/features/settings/SettingsNavRow";
 import { testServiceConnection } from "@/features/settings/test-arr-connection";
 import { useConnectionTest } from "@/features/settings/use-connection-test";
+import { useSettingsData } from "@/features/settings/use-settings-data";
 import { useArrClients } from "@/hooks/use-arr-clients";
 import { useI18n } from "@/i18n";
 import { queryClient } from "@/lib/query-client";
@@ -19,13 +20,6 @@ import {
 } from "@/lib/secure-config";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { Button, Text } from "@/ui";
-
-const EMPTY_CONFIG: ArrConfig = {
-  radarrUrl: "",
-  radarrApiKey: "",
-  sonarrUrl: "",
-  sonarrApiKey: "",
-};
 
 const buildConfig = (values: ArrConfig): ArrConfig | undefined => {
   const candidate: ArrConfig = {
@@ -42,40 +36,27 @@ export default function SettingsServicesScreen() {
   const { space } = useUiSize();
   const { testAll } = useConnectionTest();
   const { refreshConfig } = useArrClients();
-  const [values, setValues] = useState<ArrConfig>(EMPTY_CONFIG);
-  const [health, setHealth] = useState<{
-    radarr?: ServiceHealth;
-    sonarr?: ServiceHealth;
-  }>({});
-  const [testingService, setTestingService] = useState<ArrService | null>(null);
-  const [isSaving, setIsSaving] = useState(false);
-  const [bannerMessage, setBannerMessage] = useState<string | undefined>();
-  const [isLoaded, setIsLoaded] = useState(false);
-  const [bannerRetry, setBannerRetry] = useState<
-    "load" | "save" | ArrService | "all" | undefined
-  >();
-
-  const loadSettings = useCallback(async () => {
-    try {
-      const stored = await loadArrConfig();
-      if (isConfigComplete(stored)) {
-        setValues(stored);
-        const result = await testAll(stored);
-        setHealth(result);
-      }
-      setBannerMessage(undefined);
-      setBannerRetry(undefined);
-    } catch {
-      setBannerRetry("load");
-      setBannerMessage(t("settings.loadFailed"));
-    } finally {
-      setIsLoaded(true);
-    }
-  }, [t, testAll]);
-
-  useEffect(() => {
-    void loadSettings();
-  }, [loadSettings]);
+  const {
+    values,
+    setValues,
+    health,
+    setHealth,
+    testingService,
+    isTestingAll,
+    setTestingService,
+    isSaving,
+    setIsSaving,
+    bannerMessage,
+    setBannerMessage,
+    isLoaded,
+    bannerRetry,
+    setBannerRetry,
+    loadSettings,
+  } = useSettingsData({
+    loadConfig: loadArrConfig,
+    testConnections: testAll,
+    t,
+  });
 
   const handleFieldChange = useCallback(
     (field: keyof ArrConfig, value: string) => {
@@ -87,7 +68,7 @@ export default function SettingsServicesScreen() {
       setBannerMessage(undefined);
       setBannerRetry(undefined);
     },
-    [],
+    [setBannerMessage, setBannerRetry, setHealth, setValues],
   );
 
   const handleTestService = useCallback(
@@ -121,7 +102,7 @@ export default function SettingsServicesScreen() {
         setTestingService(null);
       }
     },
-    [t, values],
+    [setBannerMessage, setBannerRetry, setHealth, setTestingService, t, values],
   );
 
   const handleSave = useCallback(async () => {
@@ -150,7 +131,16 @@ export default function SettingsServicesScreen() {
     } finally {
       setIsSaving(false);
     }
-  }, [refreshConfig, t, testAll, values]);
+  }, [
+    refreshConfig,
+    setBannerMessage,
+    setBannerRetry,
+    setHealth,
+    setIsSaving,
+    t,
+    testAll,
+    values,
+  ]);
 
   const handleRetryBanner = useCallback(() => {
     if (bannerRetry === "load") {
@@ -181,6 +171,8 @@ export default function SettingsServicesScreen() {
     handleSave,
     handleTestService,
     loadSettings,
+    setBannerMessage,
+    setHealth,
     t,
     testAll,
     values,
@@ -215,7 +207,7 @@ export default function SettingsServicesScreen() {
         <ServiceConnectionCard
           apiKey={values.radarrApiKey}
           health={health.radarr}
-          isTesting={testingService === "radarr"}
+          isTesting={testingService === "radarr" || isTestingAll}
           onApiKeyChange={(value) => handleFieldChange("radarrApiKey", value)}
           onTest={() => void handleTestService("radarr")}
           onUrlChange={(value) => handleFieldChange("radarrUrl", value)}
@@ -225,7 +217,7 @@ export default function SettingsServicesScreen() {
         <ServiceConnectionCard
           apiKey={values.sonarrApiKey}
           health={health.sonarr}
-          isTesting={testingService === "sonarr"}
+          isTesting={testingService === "sonarr" || isTestingAll}
           onApiKeyChange={(value) => handleFieldChange("sonarrApiKey", value)}
           onTest={() => void handleTestService("sonarr")}
           onUrlChange={(value) => handleFieldChange("sonarrUrl", value)}
