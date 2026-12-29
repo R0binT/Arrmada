@@ -5,6 +5,14 @@ All notable changes to Arrmada are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.0](https://github.com/R0binT/Arrmada/compare/v1.10.0...v1.11.0) (2026-12-29)
+
+
+### Added
+
+* **ui:** rebrand to a violet noir cinematic identity ([a7812d7](https://github.com/R0binT/Arrmada/commit/a7812d747dcad81a0e6ef6f4b71d534a5b20108d))
+* **ui:** rebrand to a violet noir cinematic identity ([8b8c9fe](https://github.com/R0binT/Arrmada/commit/8b8c9fe5f7fa4fe1dd43f8c09e4e89d0fda2ebb9))
+
 ## [1.10.0](https://github.com/R0binT/Arrmada/compare/v1.9.3...v1.10.0) (2026-12-29)
 
 
