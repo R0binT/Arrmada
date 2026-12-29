@@ -2,7 +2,7 @@
   "expo": {
     "name": "Arrmada",
     "slug": "arrmada",
-    "version": "1.9.3",
+    "version": "1.10.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "arrmada",
@@ -15,7 +15,7 @@
     },
     "android": {
       "package": "com.arrmada.mobile",
-      "versionCode": 26,
+      "versionCode": 27,
       "permissions": [
         "REQUEST_INSTALL_PACKAGES"
       ],

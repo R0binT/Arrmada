@@ -5,6 +5,35 @@ All notable changes to Arrmada are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.10.0](https://github.com/R0binT/Arrmada/compare/v1.9.3...v1.10.0) (2026-12-29)
+
+
+### Added
+
+* **home:** cinematic home, upcoming and queue pages ([40c5f22](https://github.com/R0binT/Arrmada/commit/40c5f2245cae99a7bb8c7de4b22ebc2f6d3559a3))
+* **i18n:** wire per-area locale fragments and add design contract ([0944901](https://github.com/R0binT/Arrmada/commit/0944901ec0b7ffd81b455f37c804388b4eafb3ff))
+* **library:** cinematic movies and series pages ([b5951af](https://github.com/R0binT/Arrmada/commit/b5951af09c83c047b3250929e124912663b5bff2))
+* **offline:** durably queue queue-grab retries instead of dropping them ([1db8899](https://github.com/R0binT/Arrmada/commit/1db889910399a289d0b3086ca037ed436d76eebe))
+* **quick:** rebuild media quick sheet on cinema primitives ([5813a93](https://github.com/R0binT/Arrmada/commit/5813a9313aea4611175267e59c55fbf2c6e844e3))
+* **settings:** settings hub, verrou and app-update redesign ([2ae0083](https://github.com/R0binT/Arrmada/commit/2ae008374a30d996559a1d9b12d1f01725ee90aa))
+* **shell:** dark app shell, tabs and onboarding ([1480332](https://github.com/R0binT/Arrmada/commit/14803325ce1d2bfefae917af58ef7e1ce13dcf86))
+* **theme:** cinematic dark foundation - Icon primitive and palette cleanup ([96a5a44](https://github.com/R0binT/Arrmada/commit/96a5a446ff68b7308bb17889f24694d408765eff))
+* **ui:** add cinematic-dark design primitives ([dc279d4](https://github.com/R0binT/Arrmada/commit/dc279d46c83c663089aaca28955c94270b8a4799))
+* **ui:** cinematic shared primitives and component refresh ([8e3cdac](https://github.com/R0binT/Arrmada/commit/8e3cdac76c5599291ad3a52fc742ef805687b750))
+* **ui:** cinematic-dark redesign — structure rebuild, offline hardening, i18n fragments ([d26a18b](https://github.com/R0binT/Arrmada/commit/d26a18bb54c77c287602150f077c150e902381f4))
+
+
+### Fixed
+
+* **lib:** render providers immediately to avoid blank first paint ([3868c9a](https://github.com/R0binT/Arrmada/commit/3868c9a0a9596044baaa22b0b18cabe177555664))
+* **offline:** queue Arr writes durably instead of dropping them offline ([6658483](https://github.com/R0binT/Arrmada/commit/6658483b01f7d7659ea60bd66a55960098652be8))
+* **ui:** stop mutating shared values in ArrRemoteImage effect ([49dc32d](https://github.com/R0binT/Arrmada/commit/49dc32dc0cb2bb6c2a4077287ccbdc866e03c6e7))
+
+
+### Maintenance
+
+* **deps:** drop orphaned expo-symbols ([db92a79](https://github.com/R0binT/Arrmada/commit/db92a790abb4157fa2353a8a46c45aa48d95dea3))
+
 ## [1.9.3](https://github.com/R0binT/Arrmada/compare/v1.9.2...v1.9.3) (2026-12-28)
 
 
