@@ -20,8 +20,8 @@ export type TypeRole = {
 };
 
 export const typeRoles: Record<TypeRoleName, TypeRole> = {
-  display: { fontFamily: fonts.display, fontSize: 40, lineHeight: 46 },
-  title: { fontFamily: fonts.display, fontSize: 28, lineHeight: 34 },
+  display: { fontFamily: fonts.display, fontSize: 42, lineHeight: 48 },
+  title: { fontFamily: fonts.display, fontSize: 30, lineHeight: 36 },
   headline: { fontFamily: fonts.uiBold, fontSize: 18, lineHeight: 24 },
   body: { fontFamily: fonts.ui, fontSize: 15, lineHeight: 22 },
   label: { fontFamily: fonts.uiMedium, fontSize: 13, lineHeight: 18 },

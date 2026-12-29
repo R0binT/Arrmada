@@ -11,22 +11,22 @@ import {
   typeRoles,
 } from "@/lib/theme";
 
-describe("Cool Modern palettes", () => {
-  it("anchors the dark palette to the Cool Modern DNA", () => {
-    expect(darkPalette.bg).toBe("#0A0F14");
-    expect(darkPalette.bgElevated).toBe("#0F161D");
-    expect(darkPalette.text).toBe("#EAF1F6");
-    expect(darkPalette.accent).toBe("#2BD4C6");
+describe("Violet Noir palettes", () => {
+  it("anchors the dark palette to the Violet Noir DNA", () => {
+    expect(darkPalette.bg).toBe("#16121E");
+    expect(darkPalette.bgElevated).toBe("#1E1828");
+    expect(darkPalette.text).toBe("#F4F0EA");
+    expect(darkPalette.accent).toBe("#8C7CF6");
     expect(darkPalette.danger).toBe("#E45563");
     expect(darkPalette.success).toBe("#41CF87");
     expect(darkPalette.info).toBe("#7C93BC");
   });
 
-  it("anchors the light palette to the Cool Modern DNA", () => {
-    expect(lightPalette.bg).toBe("#F3F6F8");
+  it("anchors the light palette to the Violet Noir DNA", () => {
+    expect(lightPalette.bg).toBe("#F5F3F8");
     expect(lightPalette.surface).toBe("#FFFFFF");
-    expect(lightPalette.text).toBe("#121A22");
-    expect(lightPalette.accent).toBe("#0B98A6");
+    expect(lightPalette.text).toBe("#211D28");
+    expect(lightPalette.accent).toBe("#6C5BE0");
     expect(lightPalette.danger).toBe("#C43D4C");
     expect(lightPalette.success).toBe("#1C9A57");
   });
