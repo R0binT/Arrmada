@@ -14,3 +14,10 @@ export {
   createFadeSlideUp,
   pressScaleStyle,
 } from "@/ui/motion/presets";
+export { Gradient } from "@/ui/Gradient";
+export { heroScrim, backdropFade } from "@/ui/gradients";
+export type { CinemaGradient, GradientDirection } from "@/ui/gradients";
+export { Sheet } from "@/ui/Sheet";
+export { Toast, ToastStack } from "@/ui/Toast";
+export type { ToastTone, ToastItem } from "@/ui/Toast";
+export { glyphIconMap, resolveGlyphIcon } from "@/ui/icon-map";
