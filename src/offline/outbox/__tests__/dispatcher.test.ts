@@ -442,3 +442,88 @@ describe("device-offline queueing", () => {
     expect(items[0]?.lastError).toBe("Network request failed");
   });
 });
+
+describe("queueGrab dispatch and classification", () => {
+  it("dispatches a queueGrab queued offline once the service is online", async () => {
+    let online = false;
+    const grabbed: number[] = [];
+    const grabQueueItem = jest.fn(async (id: number) => {
+      grabbed.push(id);
+    });
+    const dispatcher = createTestDispatcher({
+      isServiceOnline: () => online,
+      executors: {
+        queueGrab: {
+          execute: async (item) => {
+            await grabQueueItem((item.payload as { id: number }).id);
+          },
+        },
+      },
+    });
+    await dispatcher.enqueue({
+      service: "radarr",
+      type: "queueGrab",
+      payload: { id: 42 },
+    });
+    // Offline: persisted durably, not executed yet.
+    expect(grabbed).toEqual([]);
+    expect((await dispatcher.list())[0]?.status).toBe("pending");
+    online = true;
+    await dispatcher.flush("radarr");
+    expect(grabbed).toEqual([42]);
+    expect(await dispatcher.list()).toEqual([]);
+  });
+
+  it("keeps a queueGrab network failure retryable (stays pending)", async () => {
+    let online = false;
+    const dispatcher = createTestDispatcher({
+      isServiceOnline: () => online,
+      executors: {
+        queueGrab: {
+          execute: async () => {
+            // Device died mid-dispatch: fetch wrapped as ArrHttpError status 0.
+            throw new ArrHttpError("Network request failed", 0, "network");
+          },
+        },
+      },
+    });
+    await dispatcher.enqueue({
+      service: "radarr",
+      type: "queueGrab",
+      payload: { id: 7 },
+    });
+    online = true;
+    await dispatcher.flush("radarr");
+    const items = await dispatcher.list();
+    expect(items).toHaveLength(1);
+    expect(items[0]?.status).toBe("pending"); // retryable: survives until connectivity returns
+    expect(items[0]?.attempts).toBe(1);
+    expect(items[0]?.lastError).toBe("Network request failed");
+  });
+
+  it("marks a queueGrab 4xx failure terminal (failed)", async () => {
+    let online = false;
+    const dispatcher = createTestDispatcher({
+      isServiceOnline: () => online,
+      executors: {
+        queueGrab: {
+          execute: async () => {
+            // Already grabbed / gone from queue: Arr answers 4xx.
+            throw new ArrHttpError("Item not found", 404, "unknown");
+          },
+        },
+      },
+    });
+    await dispatcher.enqueue({
+      service: "radarr",
+      type: "queueGrab",
+      payload: { id: 7 },
+    });
+    online = true;
+    await dispatcher.flush("radarr");
+    const items = await dispatcher.list();
+    expect(items).toHaveLength(1);
+    expect(items[0]?.status).toBe("failed"); // terminal: no replay corruption
+    expect(items[0]?.attempts).toBe(1);
+  });
+});

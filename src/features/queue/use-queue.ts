@@ -1,12 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 
-import {
-  ArrHttpError,
-  type QueueItem,
-  type RadarrClient,
-  type SonarrClient,
-} from "@/arr-client";
+import { type QueueItem, type RadarrClient, type SonarrClient } from "@/arr-client";
 import {
   getQueuePollPolicyVersion,
   noteQueueSnapshotForBurst,
@@ -15,7 +10,6 @@ import {
 } from "@/features/queue/queue-poll-policy";
 import { useAppIsActive } from "@/hooks/use-app-is-active";
 import { useArrClients } from "@/hooks/use-arr-clients";
-import { t } from "@/i18n";
 import { queryKeys } from "@/lib/query-keys";
 import {
   assertCanMutateArr,
@@ -32,30 +26,7 @@ type UseQueueOptions = {
   readonly poll: boolean;
 };
 
-export const getQueueErrorMessage = (error: unknown): string => {
-  if (error instanceof ArrHttpError) {
-    if (error.kind === "network") {
-      return t("connection.lanGeneric");
-    }
-    if (error.kind === "unauthorized") {
-      return t("connection.unauthorized");
-    }
-    return error.message || t("error.generic");
-  }
-  if (error instanceof Error) {
-    if (error.message === "Radarr is not configured.") {
-      return t("detail.radarrMissing");
-    }
-    if (error.message === "Sonarr is not configured.") {
-      return t("detail.sonarrMissing");
-    }
-    if (error.message === "Download id is missing.") {
-      return t("queue.missingId");
-    }
-    return error.message;
-  }
-  return t("error.generic");
-};
+export { getQueueErrorMessage } from "@/features/queue/queue-error-message";
 
 const getClientForItem = (
   item: QueueItem,
@@ -231,8 +202,26 @@ export const useQueueMutations = () => {
     onSettled,
   });
 
+  const retryMutation = useMutation({
+    mutationFn: async (item: QueueItem) => {
+      assertCanMutateArr(status);
+      if (shouldEnqueueArrWrite(status, item.service)) {
+        const queued = await dispatcher.enqueue({
+          service: item.service,
+          type: "queueGrab",
+          payload: { id: item.id },
+        });
+        return { queued: true as const, id: queued.id };
+      }
+      const client = getClientForItem(item, radarr, sonarr);
+      await client.grabQueueItem(item.id);
+    },
+    onSettled,
+  });
+
   return {
     remove: removeMutation,
     pause: pauseMutation,
+    retry: retryMutation,
   };
 };

@@ -16,7 +16,8 @@ export type ArrOutboxOpType =
   | "seasonSearch"
   | "episodeSearch"
   | "queueRemove"
-  | "queuePauseOrResume";
+  | "queuePauseOrResume"
+  | "queueGrab";
 
 export type ArrOutboxItem = {
   readonly id: string;
