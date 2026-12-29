@@ -9,6 +9,8 @@ import {
 import { fonts, radii } from "@/lib/theme";
 import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
+import { Icon, type IconName } from "@/ui/Icon";
+import { resolveGlyphIcon } from "@/ui/icon-map";
 import { pressScaleStyle } from "@/ui/motion/presets";
 import { useReduceMotion } from "@/ui/motion/use-reduce-motion";
 import {
@@ -19,7 +21,13 @@ import {
 type IconButtonProps = {
   readonly accessibilityLabel: string;
   readonly onPress: () => void;
+  /**
+   * Glyph string. Legacy glyphs are resolved to Ionicons via `glyphIconMap`;
+   * unmapped glyphs fall back to rendering the raw character.
+   */
   readonly icon: string;
+  /** Additive: explicit Ionicons name; takes precedence over resolving `icon`. */
+  readonly iconName?: IconName;
   readonly variant?: IconButtonVariant;
   readonly size?: "default" | "compact";
   readonly disabled?: boolean;
@@ -30,6 +38,7 @@ export const IconButton = ({
   accessibilityLabel,
   onPress,
   icon,
+  iconName,
   variant = "default",
   size = "default",
   disabled = false,
@@ -41,6 +50,7 @@ export const IconButton = ({
   const variantStyle = resolveIconButtonVariantStyle(variant, colors);
   const isCompact = size === "compact";
   const side = isCompact ? Math.round(minTouchTarget * 0.72) : minTouchTarget;
+  const resolvedIcon = iconName ?? resolveGlyphIcon(icon);
 
   return (
     <Pressable
@@ -66,17 +76,25 @@ export const IconButton = ({
         style,
       ]}
     >
-      <Text
-        style={[
-          styles.icon,
-          {
-            color: variantStyle.iconColor,
-            fontSize: fontSize(isCompact ? 12 : 16),
-          },
-        ]}
-      >
-        {icon}
-      </Text>
+      {resolvedIcon !== undefined ? (
+        <Icon
+          color={variantStyle.iconColor}
+          name={resolvedIcon}
+          size={isCompact ? 12 : 16}
+        />
+      ) : (
+        <Text
+          style={[
+            styles.icon,
+            {
+              color: variantStyle.iconColor,
+              fontSize: fontSize(isCompact ? 12 : 16),
+            },
+          ]}
+        >
+          {icon}
+        </Text>
+      )}
     </Pressable>
   );
 };

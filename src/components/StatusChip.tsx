@@ -1,64 +1,75 @@
+import { StyleSheet, View } from "react-native";
+
 import type { QueueStatus } from "@/arr-client";
 import { queueStatusLabel } from "@/features/media-quick/queue-status-label";
 import { t } from "@/i18n";
-import { fonts, radii } from "@/lib/theme";
-import type { Palette } from "@/lib/theme";
+import { radii } from "@/lib/theme";
 import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
-import { StyleSheet, Text, View } from "react-native";
+import { Icon, type IconName, type IconTone } from "@/ui/Icon";
+import type { ChipTone } from "@/ui/variant-styles";
+import { resolveChipToneStyle } from "@/ui/variant-styles";
+import { Text } from "@/ui/Text";
 
 type StatusChipProps = {
   readonly status: QueueStatus;
 };
 
-type StatusStyle = {
-  readonly icon: string;
-  readonly backgroundColor: string;
-  readonly textColor: string;
+/**
+ * Additive pure helper: QueueStatus → semantic chip tone.
+ * Exported so other surfaces (sheets, badges) can share the same mapping.
+ */
+export const resolveStatusChipTone = (status: QueueStatus): ChipTone => {
+  switch (status) {
+    case "downloading":
+      return "accent";
+    case "completed":
+      return "success";
+    case "failed":
+      return "danger";
+    case "stalled":
+      return "warning";
+    case "queued":
+    case "paused":
+    case "unknown":
+    default:
+      return "neutral";
+  }
 };
 
-const statusStyle = (colors: Palette): Record<QueueStatus, StatusStyle> => ({
-  downloading: {
-    icon: "↓",
-    backgroundColor: colors.accent,
-    textColor: colors.bg,
-  },
-  queued: {
-    icon: "◷",
-    backgroundColor: colors.surface,
-    textColor: colors.textMuted,
-  },
-  paused: {
-    icon: "❚❚",
-    backgroundColor: colors.surface,
-    textColor: colors.textMuted,
-  },
-  completed: {
-    icon: "✓",
-    backgroundColor: colors.success,
-    textColor: colors.bg,
-  },
-  failed: {
-    icon: "!",
-    backgroundColor: colors.danger,
-    textColor: colors.text,
-  },
-  stalled: {
-    icon: "⚠",
-    backgroundColor: colors.danger,
-    textColor: colors.text,
-  },
-  unknown: {
-    icon: "?",
-    backgroundColor: colors.surface,
-    textColor: colors.textMuted,
-  },
-});
+const STATUS_ICONS: Record<QueueStatus, IconName> = {
+  downloading: "download",
+  queued: "hourglass",
+  paused: "pause",
+  completed: "checkmark",
+  failed: "alert-circle",
+  stalled: "alert-circle",
+  unknown: "help",
+};
+
+const resolveStatusIconTone = (tone: ChipTone): IconTone => {
+  switch (tone) {
+    case "accent":
+      return "accent";
+    case "success":
+      return "success";
+    case "danger":
+      return "danger";
+    case "warning":
+      return "warning";
+    case "info":
+      return "info";
+    case "neutral":
+    default:
+      return "muted";
+  }
+};
 
 export const StatusChip = ({ status }: StatusChipProps) => {
   const { colors } = useTheme();
-  const { space, fontSize } = useUiSize();
-  const style = statusStyle(colors)[status];
+  const { space } = useUiSize();
+  const tone = resolveStatusChipTone(status);
+  const toneStyle = resolveChipToneStyle(tone, colors);
   const label = queueStatusLabel(status);
 
   return (
@@ -67,27 +78,22 @@ export const StatusChip = ({ status }: StatusChipProps) => {
       style={[
         styles.chip,
         {
-          backgroundColor: style.backgroundColor,
+          backgroundColor: toneStyle.backgroundColor,
+          borderColor: toneStyle.borderColor,
+          borderWidth: 1,
+          borderRadius: radii.full,
           gap: space.xs,
           paddingHorizontal: space.sm,
-          paddingVertical: space.xs,
+          paddingVertical: space["2xs"],
         },
       ]}
     >
-      <Text
-        style={[
-          styles.icon,
-          { color: style.textColor, fontSize: fontSize(11) },
-        ]}
-      >
-        {style.icon}
-      </Text>
-      <Text
-        style={[
-          styles.label,
-          { color: style.textColor, fontSize: fontSize(12) },
-        ]}
-      >
+      <Icon
+        name={STATUS_ICONS[status]}
+        size={11}
+        tone={resolveStatusIconTone(tone)}
+      />
+      <Text role="caption" style={[styles.label, { color: toneStyle.labelColor }]}>
         {label}
       </Text>
     </View>
@@ -98,13 +104,7 @@ const styles = StyleSheet.create({
   chip: {
     alignItems: "center",
     alignSelf: "flex-start",
-    borderRadius: radii.md,
     flexDirection: "row",
   },
-  icon: {
-    fontFamily: fonts.uiMedium,
-  },
-  label: {
-    fontFamily: fonts.uiMedium,
-  },
+  label: {},
 });

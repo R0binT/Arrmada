@@ -7,6 +7,8 @@ export { TextField } from "@/ui/TextField";
 export { Chip } from "@/ui/Chip";
 export { Skeleton } from "@/ui/Skeleton";
 export { Divider } from "@/ui/Divider";
+export { StatusDot, resolveStatusDotToneColor } from "@/ui/StatusDot";
+export type { StatusDotTone } from "@/ui/StatusDot";
 export { Screen } from "@/ui/Screen";
 export { useReduceMotion } from "@/ui/motion/use-reduce-motion";
 export {

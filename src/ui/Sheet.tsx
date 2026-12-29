@@ -11,6 +11,7 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { t } from "@/i18n";
 import { radii } from "@/lib/theme";
 import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
@@ -42,6 +43,12 @@ type SheetProps = {
   readonly autoDismissMs?: number;
   /** Show the grab-handle bar at the top; default true. */
   readonly dragHandle?: boolean;
+  /** Additive: localized accessibility label for the scrim-dismiss control.
+   * Defaults to the core dismiss string (t("core.sheetDismissA11y")). */
+  readonly dismissLabel?: string;
+  /** Additive: optional accessibility label for the grab handle (e.g. a
+   * swipe gesture hint). Default undefined = no label. */
+  readonly handleLabel?: string;
   readonly style?: StyleProp<ViewStyle>;
 };
 
@@ -55,6 +62,9 @@ type SheetProps = {
  * - Optional drag-down-to-dismiss (PanResponder that only claims vertical
  *   drags, so child buttons still receive taps) and scrim-tap dismissal.
  * - Optional auto-dismiss timer.
+ * - `dismissLabel` overrides the scrim control's accessibility label
+ *   (defaults to the localized core dismiss string); `handleLabel` optionally
+ *   labels the grab handle (e.g. a swipe-down gesture hint).
  *
  * Intended to replace the ad-hoc MediaQuickSheet / ReleasePickerSheet /
  * AudioChoiceSheet modals. Render it once per screen and toggle `visible`.
@@ -73,6 +83,8 @@ export const Sheet = ({
   dismissible = true,
   autoDismissMs,
   dragHandle = true,
+  dismissLabel = t("core.sheetDismissA11y"),
+  handleLabel,
   style,
 }: SheetProps) => {
   const { colors } = useTheme();
@@ -197,7 +209,7 @@ export const Sheet = ({
             style={StyleSheet.absoluteFill}
             onPress={() => dismissRef.current()}
             accessibilityRole="button"
-            accessibilityLabel="Dismiss"
+            accessibilityLabel={dismissLabel}
           />
         ) : null}
       </Animated.View>
@@ -226,7 +238,10 @@ export const Sheet = ({
           ]}
         >
           {dragHandle ? (
-            <View style={[styles.handle, { backgroundColor: colors.handle }]} />
+            <View
+              accessibilityLabel={handleLabel}
+              style={[styles.handle, { backgroundColor: colors.handle }]}
+            />
           ) : null}
           {title !== undefined ? (
             <Text role="title" style={styles.title}>

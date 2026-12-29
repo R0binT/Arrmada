@@ -1,13 +1,60 @@
-import { View } from "react-native";
+import Animated from "react-native-reanimated";
+import { StyleSheet, View } from "react-native";
 
 import { useUiSize } from "@/lib/UiSizeProvider";
-import { Button, Surface, Text } from "@/ui";
+import { Button } from "@/ui/Button";
+import { Icon, type IconName, type IconTone } from "@/ui/Icon";
+import { createFadeIn } from "@/ui/motion/presets";
+import { useReduceMotion } from "@/ui/motion/use-reduce-motion";
+import { Surface } from "@/ui/Surface";
+import { Text } from "@/ui/Text";
+import type { ChipTone } from "@/ui/variant-styles";
 
 type EmptyStateProps = {
   readonly title: string;
-  readonly message: string;
+  readonly message?: string;
   readonly actionLabel?: string;
   readonly onAction?: () => void;
+  /** Additive: Ionicons glyph for the icon tile. Defaults to sparkles-outline. */
+  readonly iconName?: IconName;
+  /** Additive: semantic tone for the icon, title accent, and action button. */
+  readonly tone?: ChipTone;
+};
+
+const resolveEmptyStateIconTone = (tone: ChipTone): IconTone => {
+  switch (tone) {
+    case "accent":
+      return "accent";
+    case "success":
+      return "success";
+    case "danger":
+      return "danger";
+    case "warning":
+      return "warning";
+    case "info":
+      return "info";
+    case "neutral":
+    default:
+      return "muted";
+  }
+};
+
+const resolveEmptyStateTitleTone = (
+  tone: ChipTone,
+): "default" | "accent" | "success" | "danger" => {
+  switch (tone) {
+    case "accent":
+      return "accent";
+    case "success":
+      return "success";
+    case "danger":
+      return "danger";
+    case "warning":
+    case "info":
+    case "neutral":
+    default:
+      return "default";
+  }
 };
 
 export const EmptyState = ({
@@ -15,45 +62,76 @@ export const EmptyState = ({
   message,
   actionLabel,
   onAction,
+  iconName = "sparkles-outline",
+  tone = "neutral",
 }: EmptyStateProps) => {
-  const { space } = useUiSize();
+  const { scale, space } = useUiSize();
+  const reduceMotion = useReduceMotion();
+
+  const tileSide = Math.max(56, Math.round(64 * scale));
 
   return (
-    <View
-      style={{
-        alignItems: "center",
-        flex: 1,
-        justifyContent: "center",
-        paddingHorizontal: space.xl,
-        paddingVertical: space.xl,
-      }}
+    <Animated.View
+      entering={createFadeIn(reduceMotion)}
+      style={[styles.container, { gap: space.md }]}
     >
       <Surface
         padded
         radius="xl"
-        style={{ alignItems: "center", gap: space.md, maxWidth: 320 }}
-        tone="raised"
+        style={[styles.card, { gap: space.md, maxWidth: 320 }]}
+        tone="base"
       >
-        <View
-          accessibilityElementsHidden
-          importantForAccessibility="no-hide-descendants"
-        >
-          <Text role="display" tone="faint">
-            ⬇
+        <View style={[styles.content, { gap: space.sm }]}>
+          <Surface
+            radius="full"
+            style={[styles.iconTile, { height: tileSide, width: tileSide }]}
+            tone="raised"
+          >
+            <Icon
+              name={iconName}
+              size={26}
+              tone={resolveEmptyStateIconTone(tone)}
+            />
+          </Surface>
+          <Text
+            accessibilityRole="header"
+            role="headline"
+            style={styles.title}
+            tone={resolveEmptyStateTitleTone(tone)}
+          >
+            {title}
           </Text>
+          {message ? (
+            <Text role="body" style={styles.message} tone="muted">
+              {message}
+            </Text>
+          ) : null}
         </View>
-        <Text accessibilityRole="header" role="headline" style={{ textAlign: "center" }}>
-          {title}
-        </Text>
-        <Text role="body" style={{ textAlign: "center" }} tone="muted">
-          {message}
-        </Text>
         {actionLabel && onAction ? (
-          <Button onPress={onAction} variant="ghost">
+          <Button onPress={onAction} variant="ghostAccent">
             {actionLabel}
           </Button>
         ) : null}
       </Surface>
-    </View>
+    </Animated.View>
   );
 };
+
+const styles = StyleSheet.create({
+  container: {
+    alignItems: "center",
+    flex: 1,
+    justifyContent: "center",
+  },
+  card: {},
+  content: {
+    alignItems: "center",
+  },
+  iconTile: {},
+  title: {
+    textAlign: "center",
+  },
+  message: {
+    textAlign: "center",
+  },
+});
