@@ -1,19 +1,7 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
-import {
-  Animated,
-  Modal,
-  PanResponder,
-  Pressable,
-  StyleSheet,
-  View,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { useMemo } from "react";
 
 import { formatCrewLine } from "@/arr-client";
-import {
-  MediaQuickActions,
-  MediaQuickPanel,
-} from "@/components/MediaQuickPanel";
+import { MediaQuickPanel } from "@/components/MediaQuickPanel";
 import { buildMediaQuickViewModel } from "@/features/media-quick/build-media-quick-view-model";
 import type {
   MediaQuickAddActions,
@@ -22,15 +10,7 @@ import type {
 } from "@/features/media-quick/types";
 import { useMovieCast } from "@/features/movies/use-movies";
 import { useSeriesCast } from "@/features/series/use-series";
-import { t } from "@/i18n";
-import { radii } from "@/lib/theme";
-import { useTheme } from "@/lib/theme/ThemeProvider";
-import { useUiSize } from "@/lib/UiSizeProvider";
-import {
-  sheetDismissDuration,
-  sheetPresentDuration,
-} from "@/ui/motion/presets";
-import { useReduceMotion } from "@/ui/motion/use-reduce-motion";
+import { Sheet } from "@/ui/Sheet";
 
 type MediaQuickSheetProps = {
   readonly selection: MediaQuickSelection | undefined;
@@ -39,27 +19,26 @@ type MediaQuickSheetProps = {
   readonly addActions?: MediaQuickAddActions;
 };
 
-const DISMISS_THRESHOLD = 80;
-const DISMISS_VELOCITY = 0.55;
-const SHEET_OFFSCREEN = 400;
-
+/**
+ * Media quick-look sheet.
+ *
+ * Presentation is delegated to the shared `Sheet` primitive (dark surface,
+ * hairline border, grab handle, scrim-tap + drag-down dismissal, safe-area
+ * spacer, reduce-motion aware slide). The props contract is unchanged:
+ * pages keep spreading `quick.sheetProps` from `useMediaQuickController`.
+ *
+ * The cast/crew lookup stays here (read-only feature hooks): when credits
+ * arrive, the view model picks up cast/crew lines; while a lookup is still
+ * in flight for a movie/series with no credits yet, the panel shows a soft
+ * skeleton placeholder instead of leaving the people line absent — first
+ * paint is never blocked.
+ */
 export const MediaQuickSheet = ({
   selection,
   onDismiss,
   onOpenPrimary,
   addActions,
 }: MediaQuickSheetProps) => {
-  const { colors } = useTheme();
-  const visible = selection !== undefined;
-  const insets = useSafeAreaInsets();
-  const { space, scale } = useUiSize();
-  const reduceMotion = useReduceMotion();
-  const translateY = useRef(new Animated.Value(SHEET_OFFSCREEN)).current;
-  const scrimOpacity = useRef(new Animated.Value(0)).current;
-  const sheetOpacity = useRef(new Animated.Value(0)).current;
-  const onDismissRef = useRef(onDismiss);
-  onDismissRef.current = onDismiss;
-
   const movieId =
     selection?.kind === "movie" && selection.movieId !== undefined
       ? selection.movieId
@@ -94,227 +73,27 @@ export const MediaQuickSheet = ({
     });
   }, [movieCastQuery.data, selection, seriesCastQuery.data]);
 
-  useEffect(() => {
-    if (!visible) {
-      translateY.setValue(SHEET_OFFSCREEN);
-      scrimOpacity.setValue(0);
-      sheetOpacity.setValue(0);
-      return;
-    }
-
-    const presentDuration = sheetPresentDuration(reduceMotion);
-    if (reduceMotion) {
-      Animated.parallel([
-        Animated.timing(scrimOpacity, {
-          toValue: 1,
-          duration: presentDuration,
-          useNativeDriver: true,
-        }),
-        Animated.timing(sheetOpacity, {
-          toValue: 1,
-          duration: presentDuration,
-          useNativeDriver: true,
-        }),
-      ]).start();
-      return;
-    }
-
-    translateY.setValue(SHEET_OFFSCREEN);
-    Animated.parallel([
-      Animated.timing(scrimOpacity, {
-        toValue: 1,
-        duration: presentDuration,
-        useNativeDriver: true,
-      }),
-      Animated.timing(translateY, {
-        toValue: 0,
-        duration: presentDuration,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, [reduceMotion, scrimOpacity, sheetOpacity, translateY, visible]);
-
-  const dismiss = useCallback(() => {
-    const dismissDuration = sheetDismissDuration(reduceMotion);
-    if (reduceMotion) {
-      Animated.parallel([
-        Animated.timing(scrimOpacity, {
-          toValue: 0,
-          duration: dismissDuration,
-          useNativeDriver: true,
-        }),
-        Animated.timing(sheetOpacity, {
-          toValue: 0,
-          duration: dismissDuration,
-          useNativeDriver: true,
-        }),
-      ]).start(({ finished }) => {
-        if (finished) {
-          onDismissRef.current();
-        }
-      });
-      return;
-    }
-
-    Animated.parallel([
-      Animated.timing(scrimOpacity, {
-        toValue: 0,
-        duration: dismissDuration,
-        useNativeDriver: true,
-      }),
-      Animated.timing(translateY, {
-        toValue: SHEET_OFFSCREEN,
-        duration: dismissDuration,
-        useNativeDriver: true,
-      }),
-    ]).start(({ finished }) => {
-      if (finished) {
-        onDismissRef.current();
-      }
-    });
-  }, [reduceMotion, scrimOpacity, sheetOpacity, translateY]);
-
-  const isDownwardDismissGesture = useCallback(
-    (gestureState: { dx: number; dy: number }) =>
-      gestureState.dy > 2 &&
-      Math.abs(gestureState.dy) > Math.abs(gestureState.dx),
-    [],
-  );
-
-  const panResponder = useMemo(
-    () =>
-      reduceMotion
-        ? PanResponder.create({})
-        : PanResponder.create({
-            // Claim immediately so native children cannot swallow the gesture.
-            // Action buttons stay outside this view so taps still work.
-            onStartShouldSetPanResponder: () => true,
-            onMoveShouldSetPanResponder: (_event, gestureState) =>
-              isDownwardDismissGesture(gestureState),
-            onPanResponderTerminationRequest: () => false,
-            onPanResponderMove: (_event, gestureState) => {
-              if (gestureState.dy > 0) {
-                translateY.setValue(gestureState.dy);
-              }
-            },
-            onPanResponderRelease: (_event, gestureState) => {
-              const shouldDismiss =
-                gestureState.dy > DISMISS_THRESHOLD ||
-                (gestureState.dy > 0 && gestureState.vy > DISMISS_VELOCITY);
-              if (shouldDismiss) {
-                dismiss();
-                return;
-              }
-              Animated.timing(translateY, {
-                toValue: 0,
-                duration: sheetDismissDuration(reduceMotion),
-                useNativeDriver: true,
-              }).start();
-            },
-          }),
-    [dismiss, isDownwardDismissGesture, reduceMotion, translateY],
-  );
-
-  if (!visible || !viewModel) {
-    return null;
-  }
+  // A cast/crew lookup is "pending" only while it is actually fetching and
+  // has no data yet. Disabled or errored queries never show the skeleton.
+  const castLoading =
+    movieId > 0 &&
+    movieCastQuery.isFetching &&
+    movieCastQuery.data === undefined
+      ? true
+      : seriesId > 0 &&
+        seriesCastQuery.isFetching &&
+        seriesCastQuery.data === undefined;
 
   return (
-    <Modal
-      animationType="none"
-      onRequestClose={dismiss}
-      transparent
-      visible={visible}
-    >
-      <View style={styles.root}>
-        <Animated.View
-          style={[StyleSheet.absoluteFill, { opacity: scrimOpacity }]}
-        >
-          <Pressable
-            accessibilityLabel={t("mediaQuick.dismiss")}
-            accessibilityRole="button"
-            onPress={dismiss}
-            style={[styles.scrim, { backgroundColor: colors.scrim }]}
-          />
-        </Animated.View>
-        <Animated.View
-          style={[
-            styles.sheet,
-            { backgroundColor: colors.surfaceRaised, paddingBottom: Math.max(insets.bottom, space.sm) },
-            reduceMotion
-              ? { opacity: sheetOpacity }
-              : { transform: [{ translateY }] },
-          ]}
-        >
-          <View {...panResponder.panHandlers}>
-            <View
-              accessibilityHint={t("mediaQuick.handleHint")}
-              accessibilityLabel={t("mediaQuick.handle")}
-              accessibilityRole="adjustable"
-              hitSlop={{ top: 12, bottom: 12, left: 24, right: 24 }}
-              style={[
-                styles.dragHandle,
-                {
-                  paddingBottom: space.xs,
-                  paddingTop: space.sm,
-                },
-              ]}
-            >
-              <View
-                style={[
-                  styles.dragHandleBar,
-                  {
-                    backgroundColor: colors.handle,
-                    height: Math.max(4, Math.round(4 * scale)),
-                    width: Math.round(40 * scale),
-                  },
-                ]}
-              />
-            </View>
-            <MediaQuickPanel
-              addActions={addActions}
-              omitActions
-              onOpenPrimary={onOpenPrimary}
-              viewModel={viewModel}
-            />
-          </View>
-          <View
-            style={{
-              paddingBottom: space.sm,
-              paddingHorizontal: space.lg,
-              paddingTop: space.xs,
-            }}
-          >
-            <MediaQuickActions
-              addActions={addActions}
-              onOpenPrimary={onOpenPrimary}
-              viewModel={viewModel}
-            />
-          </View>
-        </Animated.View>
-      </View>
-    </Modal>
+    <Sheet onRequestDismiss={onDismiss} visible={selection !== undefined}>
+      {viewModel ? (
+        <MediaQuickPanel
+          addActions={addActions}
+          castLoading={castLoading}
+          onOpenPrimary={onOpenPrimary}
+          viewModel={viewModel}
+        />
+      ) : null}
+    </Sheet>
   );
 };
-
-const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    justifyContent: "flex-end",
-  },
-  scrim: {
-    ...StyleSheet.absoluteFill,
-  },
-  sheet: {
-    borderTopLeftRadius: radii.lg,
-    borderTopRightRadius: radii.lg,
-    overflow: "hidden",
-  },
-  dragHandle: {
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  dragHandleBar: {
-    borderRadius: 2,
-  },
-});

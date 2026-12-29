@@ -169,7 +169,7 @@ const pushCastDetail = (
     .filter((name) => name.length > 0)
     .slice(0, 6);
   if (names.length === 0) return;
-  detailParts.push(`${t("mediaQuick.castLabel")}: ${names.join(", ")}`);
+  detailParts.push(t("mediaQuick.castLine", { names: names.join(", ") }));
 };
 
 /** Prefer crew; otherwise cast. Never both. */
@@ -234,7 +234,7 @@ const buildMovieMeta = (selection: MediaQuickSelection): MetaBuckets => {
     pushChip(library, code, "info");
   }
   for (const code of selection.subtitleLanguageCodes ?? []) {
-    pushChip(library, `ST ${code}`, "neutral");
+    pushChip(library, t("mediaQuick.subtitleChip", { code }), "neutral");
   }
   const air = formatAirDate(selection.airDate);
   if (air) detailParts.push(t("mediaQuick.releaseDate", { date: air }));
@@ -315,7 +315,7 @@ const buildEpisodeMeta = (selection: MediaQuickSelection): MetaBuckets => {
     pushChip(schedule, `${code} · ${air}`, "info");
   } else {
     pushChip(schedule, code, "info");
-    if (air) detailParts.push(`Diffusion ${air}`);
+    if (air) detailParts.push(t("mediaQuick.episodeAirDate", { date: air }));
   }
   pushChip(identity, selection.networkOrStudio, "neutral");
   pushRuntimeChip(identity, selection.runtimeMinutes);
@@ -325,7 +325,7 @@ const buildEpisodeMeta = (selection: MediaQuickSelection): MetaBuckets => {
     pushChip(library, code, "info");
   }
   for (const code of selection.subtitleLanguageCodes ?? []) {
-    pushChip(library, `ST ${code}`, "neutral");
+    pushChip(library, t("mediaQuick.subtitleChip", { code }), "neutral");
   }
   return {
     chipRows: nonEmptyRows([schedule, identity, genres, library]),
@@ -352,10 +352,14 @@ const buildDownloadMeta = (selection: MediaQuickSelection): MetaBuckets => {
       "warning",
     );
   } else if (selection.sizeLeft !== undefined && selection.sizeLeft > 0) {
-    pushChip(transfer, `Reste ${formatSizeBytes(selection.sizeLeft)}`, "warning");
+    pushChip(
+      transfer,
+      t("mediaQuick.sizeLeft", { size: formatSizeBytes(selection.sizeLeft) }),
+      "warning",
+    );
   }
   const eta = formatEtaShort(selection.etaSeconds);
-  if (eta) pushChip(transfer, `ETA ${eta}`, "warning");
+  if (eta) pushChip(transfer, t("mediaQuick.etaChip", { value: eta }), "warning");
   return {
     chipRows: nonEmptyRows([service, transfer]),
     detailParts: [],
