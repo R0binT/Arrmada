@@ -1,6 +1,7 @@
 import { setI18nLocale, t } from "@/i18n/t";
 import type { OfflineStatus } from "@/offline/connectivity/types";
 import {
+  countOutboxFailed,
   countOutboxPending,
   resolveMovieOptimisticKey,
   resolveSeriesOptimisticKey,
@@ -28,17 +29,40 @@ const outboxItem = (
 });
 
 describe("countOutboxPending", () => {
-  it("counts pending, running, and failed items, not only add optimistic rows", () => {
+  it("counts actionable rows (pending and running) and excludes failed", () => {
     const items: readonly ArrOutboxItem[] = [
       outboxItem({ id: "a", status: "pending", type: "movieSearch" }),
       outboxItem({ id: "b", status: "running", type: "deleteMovie" }),
       outboxItem({ id: "c", status: "failed", type: "addSeries", service: "sonarr" }),
     ];
-    expect(countOutboxPending(items)).toBe(3);
+    expect(countOutboxPending(items)).toBe(2);
+  });
+
+  it("returns 0 when every row is terminally failed", () => {
+    const items: readonly ArrOutboxItem[] = [
+      outboxItem({ id: "a", status: "failed" }),
+      outboxItem({ id: "b", status: "failed", service: "sonarr" }),
+    ];
+    expect(countOutboxPending(items)).toBe(0);
   });
 
   it("returns 0 for an empty outbox", () => {
     expect(countOutboxPending([])).toBe(0);
+  });
+});
+
+describe("countOutboxFailed", () => {
+  it("counts only terminally failed rows", () => {
+    const items: readonly ArrOutboxItem[] = [
+      outboxItem({ id: "a", status: "pending" }),
+      outboxItem({ id: "b", status: "running" }),
+      outboxItem({ id: "c", status: "failed", service: "sonarr" }),
+    ];
+    expect(countOutboxFailed(items)).toBe(1);
+  });
+
+  it("returns 0 when nothing failed", () => {
+    expect(countOutboxFailed([])).toBe(0);
   });
 });
 

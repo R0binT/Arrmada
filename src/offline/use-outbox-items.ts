@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 
 import {
+  countOutboxFailed,
   countOutboxPending,
   selectLibrarySyncBadge,
   type LibrarySyncBadge,
@@ -20,8 +21,13 @@ import type { ArrOutboxItem } from "@/offline/outbox/types";
 export const useOutboxItems = (): readonly ArrOutboxItem[] =>
   useSyncExternalStore(subscribeOutbox, getOutboxSnapshot, getOutboxSnapshot);
 
+/** Actionable outbox rows (pending + running); failed rows are excluded. */
 export const useOutboxPendingCount = (): number =>
   countOutboxPending(useOutboxItems());
+
+/** Terminally-failed outbox rows (retry/cancel needed). */
+export const useOutboxFailedCount = (): number =>
+  countOutboxFailed(useOutboxItems());
 
 export const useOutboxCorrupt = (): boolean =>
   useSyncExternalStore(subscribeOutbox, getOutboxCorrupt, getOutboxCorrupt);

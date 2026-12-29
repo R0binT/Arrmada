@@ -44,6 +44,7 @@ export const ensureOutboxDispatcher = (
     getExecutor: getOpExecutor,
     getQueryClient: () => boundQueryClient,
     isServiceOnline: (service) => getOfflineStatus()[service] === "online",
+    isDeviceOffline: () => getOfflineStatus().device === "offline",
     executeOnline: async (item) => {
       await getOpExecutor(item.type).execute(item, {
         queryClient: boundQueryClient,

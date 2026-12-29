@@ -28,6 +28,12 @@ export type OutboxDispatcherDeps = {
   readonly createId: () => string;
   readonly getExecutor: (type: ArrOutboxOpType) => OpExecutor;
   readonly isServiceOnline: (service: "radarr" | "sonarr") => boolean;
+  /**
+   * True while the device itself has no network. When true, enqueue persists
+   * instead of attempting online execution, and flush is a no-op: writes
+   * queued offline dispatch once connectivity returns. Defaults to false.
+   */
+  readonly isDeviceOffline?: () => boolean;
   readonly executeOnline: (item: ArrOutboxItem) => Promise<void>;
   readonly getQueryClient?: () => unknown;
   readonly onOptimisticApply?: (item: ArrOutboxItem) => void;
@@ -54,6 +60,7 @@ export const createOutboxDispatcher = (
   const load = deps.loadOutbox ?? defaultLoadOutbox;
   const save = deps.saveOutbox ?? defaultSaveOutbox;
   const maxAttempts = deps.maxAttempts ?? OUTBOX_MAX_ATTEMPTS;
+  const deviceOffline = deps.isDeviceOffline ?? (() => false);
   const resolveQueryClient = (): unknown => deps.getQueryClient?.();
   const inflightFlushes: Partial<
     Record<"radarr" | "sonarr", Promise<void>>
@@ -125,7 +132,7 @@ export const createOutboxDispatcher = (
         ? { optimisticKey: input.optimisticKey }
         : {}),
     };
-    if (deps.isServiceOnline(input.service)) {
+    if (!deviceOffline() && deps.isServiceOnline(input.service)) {
       await deps.executeOnline(item);
       return item;
     }
@@ -140,7 +147,7 @@ export const createOutboxDispatcher = (
   };
 
   const flushOnce = async (service: "radarr" | "sonarr"): Promise<void> => {
-    if (!deps.isServiceOnline(service)) {
+    if (deviceOffline() || !deps.isServiceOnline(service)) {
       return;
     }
     await recoverStaleRunning(service);
