@@ -1,40 +1,29 @@
 import { Stack, useRouter } from "expo-router";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet } from "react-native";
 
-import { Screen } from "@/components";
+import { EmptyState, Screen } from "@/components";
 import { t } from "@/i18n";
-import { useUiSize } from "@/lib/UiSizeProvider";
-import { Button } from "@/ui/Button";
-import { Text } from "@/ui/Text";
+import { useTheme } from "@/lib/theme/ThemeProvider";
+import { backdropFade, Gradient } from "@/ui";
 
 export default function NotFoundScreen() {
-  const { space } = useUiSize();
+  const { colors } = useTheme();
   const router = useRouter();
 
   return (
     <>
       <Stack.Screen options={{ title: t("notFound.title") }} />
       <Screen>
-        <View style={[styles.container, { gap: space.md, padding: space.lg }]}>
-          <Text role="title" style={styles.title}>
-            {t("notFound.body")}
-          </Text>
-          <Button onPress={() => router.replace("/")}>
-            {t("notFound.homeLink")}
-          </Button>
-        </View>
+        <Gradient {...backdropFade(colors)} style={StyleSheet.absoluteFill} />
+        <EmptyState
+          actionLabel={t("notFound.homeLink")}
+          iconName="compass-outline"
+          message={t("notFound.body")}
+          onAction={() => router.replace("/")}
+          title={t("notFound.title")}
+          tone="accent"
+        />
       </Screen>
     </>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    alignItems: "center",
-    flex: 1,
-    justifyContent: "center",
-  },
-  title: {
-    textAlign: "center",
-  },
-});
