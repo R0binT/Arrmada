@@ -75,7 +75,9 @@ export const ThemeProvider = ({ children }: ThemeProviderProps) => {
 
   return (
     <ThemeContext.Provider value={value}>
-      {isReady ? children : null}
+      {/* Render immediately with the default theme; the stored preference
+          is applied once loaded so the first paint is never blank. */}
+      {children}
     </ThemeContext.Provider>
   );
 };
