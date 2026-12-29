@@ -50,6 +50,8 @@ import {
   createFadeSlideUp,
   Surface,
   Text,
+  Toast,
+  type ToastTone,
   useReduceMotion,
 } from "@/ui";
 
@@ -67,6 +69,7 @@ export default function MovieDetailScreen() {
   const monitoredMutation = useUpdateMovieMonitored();
   const deleteMutation = useDeleteMovie();
   const [toast, setToast] = useState<string | undefined>();
+  const [toastTone, setToastTone] = useState<ToastTone>("neutral");
   const [downloadBusy, setDownloadBusy] = useState(false);
   const [pickerVisible, setPickerVisible] = useState(false);
   const [pickerReleases, setPickerReleases] = useState<ReleaseOffer[]>([]);
@@ -88,6 +91,21 @@ export default function MovieDetailScreen() {
     openSettingsServices();
   }, []);
 
+  const showToast = useCallback((message: string, tone: ToastTone) => {
+    setToast(message);
+    setToastTone(tone);
+  }, []);
+
+  const header = (
+    <View style={[styles.topBar, { marginBottom: scaledSpace.md }]}>
+      <IconButton
+        accessibilityLabel={t("action.back")}
+        icon="←"
+        onPress={handleBack}
+      />
+    </View>
+  );
+
   const openPicker = useCallback((releases: readonly ReleaseOffer[]) => {
     setPickerReleases([...releases]);
     setPickerError(undefined);
@@ -96,7 +114,7 @@ export default function MovieDetailScreen() {
 
   const handleDownload = useCallback(async () => {
     if (!radarr) {
-      setToast(t("detail.radarrMissing"));
+      showToast(t("detail.radarrMissing"), "warning");
       return;
     }
     setDownloadBusy(true);
@@ -109,21 +127,21 @@ export default function MovieDetailScreen() {
       if (outcome.type === "empty") {
         await radarr.command("MoviesSearch", { movieIds: [movieId] });
         startQueueBurstFromCache(queryClient);
-        setToast(t("detail.downloadStarted"));
+        showToast(t("detail.downloadStarted"), "success");
         return;
       }
       if (outcome.type === "needPick") {
         openPicker(outcome.releases);
         return;
       }
-      setToast(t("detail.downloadStarted"));
+      showToast(t("detail.downloadStarted"), "success");
     } catch (error) {
       try {
         await radarr.command("MoviesSearch", { movieIds: [movieId] });
         startQueueBurstFromCache(queryClient);
-        setToast(t("detail.downloadStarted"));
+        showToast(t("detail.downloadStarted"), "success");
       } catch {
-        setToast(getErrorMessage(error));
+        showToast(getErrorMessage(error), "danger");
       }
     } finally {
       setDownloadBusy(false);
@@ -132,7 +150,7 @@ export default function MovieDetailScreen() {
 
   const handleChooseFile = useCallback(async () => {
     if (!radarr) {
-      setToast(t("detail.radarrMissing"));
+      showToast(t("detail.radarrMissing"), "warning");
       return;
     }
     setPickerVisible(true);
@@ -154,9 +172,9 @@ export default function MovieDetailScreen() {
       try {
         await grabMutation.mutateAsync(release);
         setPickerVisible(false);
-        setToast(t("detail.downloadStarted"));
+        showToast(t("detail.downloadStarted"), "success");
       } catch (error) {
-        setToast(getErrorMessage(error));
+        showToast(getErrorMessage(error), "danger");
       } finally {
         setGrabbingGuid(undefined);
       }
@@ -171,9 +189,12 @@ export default function MovieDetailScreen() {
           movieId,
           monitored: nextMonitored,
         });
-        setToast(nextMonitored ? t("detail.suiviOn") : t("detail.suiviOff"));
+        showToast(
+          nextMonitored ? t("detail.suiviOn") : t("detail.suiviOff"),
+          "neutral",
+        );
       } catch (error) {
-        setToast(getErrorMessage(error));
+        showToast(getErrorMessage(error), "danger");
       }
     },
     [movieId, monitoredMutation],
@@ -188,7 +209,7 @@ export default function MovieDetailScreen() {
         });
         router.replace("/(tabs)/movies");
       } catch (error) {
-        setToast(getErrorMessage(error));
+        showToast(getErrorMessage(error), "danger");
       }
     },
     [deleteMutation, movieId],
@@ -203,14 +224,7 @@ export default function MovieDetailScreen() {
 
   if (!Number.isFinite(movieId) || movieId <= 0) {
     return (
-      <Screen>
-        <View style={{ marginBottom: scaledSpace.md }}>
-          <IconButton
-            accessibilityLabel={t("action.back")}
-            icon="←"
-            onPress={handleBack}
-          />
-        </View>
+      <Screen header={header}>
         <ErrorBanner message={t("detail.movieMissing")} />
       </Screen>
     );
@@ -229,14 +243,7 @@ export default function MovieDetailScreen() {
 
   if (!movieQuery.data) {
     return (
-      <Screen>
-        <View style={{ marginBottom: scaledSpace.md }}>
-          <IconButton
-            accessibilityLabel={t("action.back")}
-            icon="←"
-            onPress={handleBack}
-          />
-        </View>
+      <Screen header={header}>
         <ErrorBanner
           message={getErrorMessage(movieQuery.error)}
           onRetry={() => void movieQuery.refetch()}
@@ -394,23 +401,11 @@ export default function MovieDetailScreen() {
       </Animated.View>
 
       {toast ? (
-        <Surface
-          radius="md"
-          style={[
-            styles.toast,
-            {
-              bottom: scaledSpace.lg,
-              marginTop: scaledSpace.lg,
-              paddingHorizontal: scaledSpace.lg,
-              paddingVertical: scaledSpace.md,
-            },
-          ]}
-          tone="elevated"
-        >
-          <View accessibilityLiveRegion="polite">
-            <Text role="label">{toast}</Text>
-          </View>
-        </Surface>
+        <Toast
+          message={toast}
+          style={[styles.toast, { bottom: scaledSpace.lg }]}
+          tone={toastTone}
+        />
       ) : null}
 
       <ReleasePickerSheet
@@ -441,8 +436,11 @@ const styles = StyleSheet.create({
   fullWidthButton: {
     alignSelf: "stretch",
   },
+  topBar: {
+    alignItems: "center",
+    flexDirection: "row",
+  },
   toast: {
-    alignSelf: "center",
     position: "absolute",
   },
 });

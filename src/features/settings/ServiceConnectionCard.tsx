@@ -2,14 +2,16 @@ import { useState } from "react";
 import { StyleSheet, View } from "react-native";
 
 import type { ArrService, ServiceHealth } from "@/arr-client";
+import { ArrServiceLogo } from "@/components/ArrServiceLogo";
 import { ServiceHealthDot } from "@/components/ServiceHealthDot";
 import { useVerrou } from "@/features/verrou/VerrouProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { t } from "@/i18n";
+import { Icon } from "@/ui/Icon";
 import {
   Button,
-  Chip,
   IconButton,
+  StatusDot,
   Surface,
   Text,
   TextField,
@@ -27,7 +29,7 @@ type ServiceConnectionCardProps = {
   readonly showReadyBadge?: boolean;
 };
 
-const SERVICE_LABELS: Record<ArrService, string> = {
+export const SERVICE_LABELS: Record<ArrService, string> = {
   radarr: "Radarr",
   sonarr: "Sonarr",
 };
@@ -37,6 +39,12 @@ const URL_PLACEHOLDERS: Record<ArrService, string> = {
   sonarr: "http://192.168.1.10:8989",
 };
 
+/**
+ * Cinematic connection card for one Arr service: service logo + headline with
+ * a live status badge, address and (verrou-protected) access key fields, and
+ * a test action. Success/danger states render as tinted status rows; the
+ * services page surfaces the same results through its ToastStack.
+ */
 export const ServiceConnectionCard = ({
   service,
   url,
@@ -81,27 +89,17 @@ export const ServiceConnectionCard = ({
     if (!health) {
       return null;
     }
-    if (showReadyBadge && isReady) {
+    if (showReadyBadge) {
       return (
-        <Chip
-          tone="success"
-          style={{ alignSelf: "flex-start" }}
-        >
-          ✓ {t("connection.ready")}
-        </Chip>
+        <View style={[styles.statusRow, { gap: scaledSpace.sm }]}>
+          <StatusDot pulse={false} tone={isReady ? "success" : "danger"} />
+          <Text role="label" tone={isReady ? "success" : "danger"}>
+            {isReady ? t("connection.ready") : t("connection.notReady")}
+          </Text>
+        </View>
       );
     }
-    if (showReadyBadge && !isReady) {
-      return (
-        <Chip tone="danger" style={{ alignSelf: "flex-start" }}>
-          {t("connection.notReady")}
-        </Chip>
-      );
-    }
-    if (!showReadyBadge) {
-      return <ServiceHealthDot health={health} />;
-    }
-    return null;
+    return <ServiceHealthDot health={health} />;
   };
 
   return (
@@ -112,7 +110,10 @@ export const ServiceConnectionCard = ({
       tone="raised"
     >
       <View style={styles.header}>
-        <Text role="headline">{serviceLabel}</Text>
+        <View style={[styles.identityRow, { gap: scaledSpace.sm }]}>
+          <ArrServiceLogo accessibilityLabel={serviceLabel} service={service} size={22} />
+          <Text role="headline">{serviceLabel}</Text>
+        </View>
         {renderStatus()}
       </View>
 
@@ -154,6 +155,7 @@ export const ServiceConnectionCard = ({
                 : t("connection.showKey")
             }
             icon={apiKeyVisible ? "◉" : "◎"}
+            iconName={apiKeyVisible ? "eye" : "eye-outline"}
             onPress={() => void handleRevealPress()}
             style={{ minHeight: minTouchTarget, minWidth: minTouchTarget }}
             variant="default"
@@ -174,9 +176,17 @@ export const ServiceConnectionCard = ({
       ) : null}
 
       {health && !health.online && health.message ? (
-        <Text accessibilityRole="alert" role="caption" tone="danger">
-          {health.message}
-        </Text>
+        <View style={[styles.errorRow, { gap: scaledSpace.sm }]}>
+          <Icon name="alert-circle" size={16} tone="danger" />
+          <Text
+            accessibilityRole="alert"
+            role="caption"
+            style={{ flex: 1 }}
+            tone="danger"
+          >
+            {health.message}
+          </Text>
+        </View>
       ) : null}
     </Surface>
   );
@@ -187,6 +197,18 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
     justifyContent: "space-between",
+  },
+  identityRow: {
+    alignItems: "center",
+    flexDirection: "row",
+  },
+  statusRow: {
+    alignItems: "center",
+    flexDirection: "row",
+  },
+  errorRow: {
+    alignItems: "flex-start",
+    flexDirection: "row",
   },
   apiKeyRow: {
     alignItems: "center",

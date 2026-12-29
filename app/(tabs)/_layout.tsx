@@ -1,26 +1,29 @@
 import { Tabs, router } from "expo-router";
-import { SymbolView } from "expo-symbols";
-import type { ComponentProps } from "react";
-import {
-  Platform,
-  Pressable,
-  StyleSheet,
-  type ColorValue,
-  type PressableProps,
-} from "react-native";
+import { Platform, Pressable, StyleSheet, type PressableProps } from "react-native";
 
 import { useI18n } from "@/i18n";
-import { fonts } from "@/lib/theme";
+import { typeRoles } from "@/lib/theme";
 import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
+import { Icon, type IconName } from "@/ui/Icon";
 
-type SymbolName = ComponentProps<typeof SymbolView>["name"];
+type TabGlyph = {
+  readonly focused: IconName;
+  readonly unfocused: IconName;
+};
 
-type TabIconProps = {
-  readonly color: ColorValue;
-  readonly focused: boolean;
-  readonly name: SymbolName;
-  readonly size: number;
+/**
+ * Ionicons glyphs per tab — filled + accent when focused, outline + muted
+ * otherwise. Ionicons ships one cross-platform glyph set, so the old
+ * per-platform SymbolView names collapse into a single map.
+ */
+const TAB_GLYPHS: Record<string, TabGlyph> = {
+  index: { focused: "home", unfocused: "home-outline" },
+  movies: { focused: "film", unfocused: "film-outline" },
+  series: { focused: "tv", unfocused: "tv-outline" },
+  upcoming: { focused: "calendar", unfocused: "calendar-outline" },
+  queue: { focused: "download", unfocused: "download-outline" },
+  settings: { focused: "settings", unfocused: "settings-outline" },
 };
 
 /** Contained Android ripple — Expo defaults to borderless, which overflows the tab bar. */
@@ -46,12 +49,18 @@ const TabBarButton = ({
   );
 };
 
-const TabIcon = ({ color, focused, name, size }: TabIconProps) => (
-  <SymbolView
-    name={name}
-    size={size}
-    style={{ opacity: focused ? 1 : 0.72 }}
-    tintColor={color}
+/** Icon applies UiSize scaling internally — pass the base size, not a scaled one. */
+const TabIcon = ({
+  focused,
+  glyph,
+}: {
+  readonly focused: boolean;
+  readonly glyph: TabGlyph;
+}) => (
+  <Icon
+    name={focused ? glyph.focused : glyph.unfocused}
+    tone={focused ? "accent" : "muted"}
+    size={24}
   />
 );
 
@@ -62,36 +71,37 @@ const navigateToTabRoot = (href: "/(tabs)/movies" | "/(tabs)/series") => {
 export default function TabLayout() {
   const { colors } = useTheme();
   const { t } = useI18n();
-  const { fontSize, scale } = useUiSize();
-  const iconSize = Math.round(24 * scale);
+  const { fontSize, minTouchTarget } = useUiSize();
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
+        // Accent tints + accent glyphs mark the active tab; muted marks the rest.
         tabBarActiveTintColor: colors.accent,
         tabBarInactiveTintColor: colors.textMuted,
         tabBarButton: TabBarButton,
-        tabBarItemStyle: styles.tabBarItem,
-        tabBarStyle: [styles.tabBar, { backgroundColor: colors.bgElevated, borderTopColor: colors.borderSubtle }],
-        tabBarLabelStyle: [styles.tabBarLabel, { fontSize: fontSize(11) }],
+        // minHeight keeps every tab touch target at the contract minimum (44+ scaled).
+        tabBarItemStyle: [styles.tabBarItem, { minHeight: minTouchTarget }],
+        // Height is left to the navigator, which folds safe-area insets in.
+        tabBarStyle: [
+          styles.tabBar,
+          { backgroundColor: colors.bgElevated, borderTopColor: colors.borderSubtle },
+        ],
+        // Labels ride the typeRoles "label" role (Figtree medium, scaled).
+        tabBarLabelStyle: {
+          fontFamily: typeRoles.label.fontFamily,
+          fontSize: fontSize(typeRoles.label.fontSize),
+          lineHeight: fontSize(typeRoles.label.lineHeight),
+        },
       }}
     >
       <Tabs.Screen
         name="index"
         options={{
           title: t("tabs.home"),
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon
-              color={color}
-              focused={focused}
-              name={{
-                ios: "house.fill",
-                android: "home",
-                web: "home",
-              }}
-              size={iconSize}
-            />
+          tabBarIcon: ({ focused }) => (
+            <TabIcon focused={focused} glyph={TAB_GLYPHS.index} />
           ),
         }}
       />
@@ -104,17 +114,8 @@ export default function TabLayout() {
         }}
         options={{
           title: t("tabs.movies"),
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon
-              color={color}
-              focused={focused}
-              name={{
-                ios: "film.fill",
-                android: "movie",
-                web: "movie",
-              }}
-              size={iconSize}
-            />
+          tabBarIcon: ({ focused }) => (
+            <TabIcon focused={focused} glyph={TAB_GLYPHS.movies} />
           ),
         }}
       />
@@ -127,17 +128,8 @@ export default function TabLayout() {
         }}
         options={{
           title: t("tabs.series"),
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon
-              color={color}
-              focused={focused}
-              name={{
-                ios: "tv.fill",
-                android: "live_tv",
-                web: "live_tv",
-              }}
-              size={iconSize}
-            />
+          tabBarIcon: ({ focused }) => (
+            <TabIcon focused={focused} glyph={TAB_GLYPHS.series} />
           ),
         }}
       />
@@ -145,17 +137,8 @@ export default function TabLayout() {
         name="upcoming"
         options={{
           title: t("tabs.upcoming"),
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon
-              color={color}
-              focused={focused}
-              name={{
-                ios: "calendar",
-                android: "calendar_month",
-                web: "calendar_month",
-              }}
-              size={iconSize}
-            />
+          tabBarIcon: ({ focused }) => (
+            <TabIcon focused={focused} glyph={TAB_GLYPHS.upcoming} />
           ),
         }}
       />
@@ -163,17 +146,8 @@ export default function TabLayout() {
         name="queue"
         options={{
           title: t("tabs.downloads"),
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon
-              color={color}
-              focused={focused}
-              name={{
-                ios: "arrow.down.circle.fill",
-                android: "download",
-                web: "download",
-              }}
-              size={iconSize}
-            />
+          tabBarIcon: ({ focused }) => (
+            <TabIcon focused={focused} glyph={TAB_GLYPHS.queue} />
           ),
         }}
       />
@@ -186,17 +160,8 @@ export default function TabLayout() {
         }}
         options={{
           title: t("tabs.settings"),
-          tabBarIcon: ({ color, focused }) => (
-            <TabIcon
-              color={color}
-              focused={focused}
-              name={{
-                ios: "gearshape.fill",
-                android: "settings",
-                web: "settings",
-              }}
-              size={iconSize}
-            />
+          tabBarIcon: ({ focused }) => (
+            <TabIcon focused={focused} glyph={TAB_GLYPHS.settings} />
           ),
         }}
       />
@@ -216,8 +181,5 @@ const styles = StyleSheet.create({
   },
   tabBarButton: {
     flex: 1,
-  },
-  tabBarLabel: {
-    fontFamily: fonts.uiMedium,
   },
 });

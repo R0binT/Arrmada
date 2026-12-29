@@ -6,10 +6,13 @@ import { t } from "@/i18n";
 import { isValidPin } from "@/lib/app-lock";
 import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
+import { Icon } from "@/ui/Icon";
 import { Button } from "@/ui/Button";
 import { Surface } from "@/ui/Surface";
 import { Text } from "@/ui/Text";
 import { TextField } from "@/ui/TextField";
+
+type MessageState = { readonly text: string; readonly tone: "success" | "danger" };
 
 export const VerrouSettingsCard = () => {
   const { colors } = useTheme();
@@ -18,7 +21,7 @@ export const VerrouSettingsCard = () => {
   const [draftPin, setDraftPin] = useState("");
   const [confirmPin, setConfirmPin] = useState("");
   const [mode, setMode] = useState<"idle" | "enable" | "disable">("idle");
-  const [message, setMessage] = useState<string | undefined>();
+  const [message, setMessage] = useState<MessageState | undefined>();
   const [isBusy, setIsBusy] = useState(false);
 
   const inputStyle = {
@@ -43,18 +46,18 @@ export const VerrouSettingsCard = () => {
 
   const handleEnable = async () => {
     if (!isValidPin(draftPin)) {
-      setMessage(t("verrou.pinLength"));
+      setMessage({ text: t("verrou.pinLength"), tone: "danger" });
       return;
     }
     if (draftPin !== confirmPin) {
-      setMessage(t("verrou.pinMismatch"));
+      setMessage({ text: t("verrou.pinMismatch"), tone: "danger" });
       return;
     }
     setIsBusy(true);
     try {
       await enable(draftPin);
       resetForm();
-      setMessage(t("verrou.enabled"));
+      setMessage({ text: t("verrou.enabled"), tone: "success" });
     } finally {
       setIsBusy(false);
     }
@@ -62,19 +65,19 @@ export const VerrouSettingsCard = () => {
 
   const handleDisable = async () => {
     if (!isValidPin(draftPin)) {
-      setMessage(t("verrou.enterPinDisable"));
+      setMessage({ text: t("verrou.enterPinDisable"), tone: "danger" });
       return;
     }
     setIsBusy(true);
     try {
       const ok = await disable(draftPin);
       if (!ok) {
-        setMessage(t("verrou.pinWrong"));
+        setMessage({ text: t("verrou.pinWrong"), tone: "danger" });
         setDraftPin("");
         return;
       }
       resetForm();
-      setMessage(t("verrou.disabled"));
+      setMessage({ text: t("verrou.disabled"), tone: "success" });
     } finally {
       setIsBusy(false);
     }
@@ -83,12 +86,16 @@ export const VerrouSettingsCard = () => {
   return (
     <Surface
       padded
-      radius="md"
+      radius="lg"
       style={[styles.card, { gap: space.md, marginTop: space.md }]}
+      tone="raised"
     >
       <View style={[styles.header, { gap: space.md }]}>
         <View style={[styles.copy, { gap: space.xs }]}>
-          <Text role="label">{t("verrou.title")}</Text>
+          <View style={[styles.headlineRow, { gap: space.sm }]}>
+            <Icon name="lock-closed" size={20} tone="accent" />
+            <Text role="headline">{t("verrou.title")}</Text>
+          </View>
           <Text role="body" tone="muted">
             {t("verrou.description")}
           </Text>
@@ -186,9 +193,21 @@ export const VerrouSettingsCard = () => {
       ) : null}
 
       {message ? (
-        <Text accessibilityRole="text" role="caption" tone="muted">
-          {message}
-        </Text>
+        <View style={[styles.messageRow, { gap: space.sm }]}>
+          <Icon
+            name={message.tone === "success" ? "checkmark" : "alert-circle"}
+            size={14}
+            tone={message.tone}
+          />
+          <Text
+            accessibilityRole={message.tone === "danger" ? "alert" : "text"}
+            role="caption"
+            style={{ flex: 1 }}
+            tone={message.tone}
+          >
+            {message.text}
+          </Text>
+        </View>
       ) : null}
     </Surface>
   );
@@ -200,11 +219,19 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
   },
+  headlineRow: {
+    alignItems: "center",
+    flexDirection: "row",
+  },
   copy: {
     flex: 1,
   },
   actions: {
     flexDirection: "row",
     justifyContent: "flex-end",
+  },
+  messageRow: {
+    alignItems: "flex-start",
+    flexDirection: "row",
   },
 });

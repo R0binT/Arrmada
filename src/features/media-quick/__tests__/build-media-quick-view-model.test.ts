@@ -137,7 +137,7 @@ it("movie detail line includes cast names when crew missing", () => {
     availability: "dispo",
     castNames: ["Ada", "Bea", "Cara"],
   });
-  expect(vm.detailLines).toContain("Acteurs: Ada, Bea, Cara");
+  expect(vm.detailLines).toContain("Acteurs : Ada, Bea, Cara");
 });
 
 it("episode shows series, code and air date", () => {
@@ -243,4 +243,38 @@ it("includes audio and subtitle codes for downloaded movies", () => {
   expect(chipLabels(vm.chipRows)).toEqual(
     expect.arrayContaining(["Bluray-1080p", "FR", "EN", "ST EN"]),
   );
+});
+
+it("episode air date without episode code lands in a detail line", () => {
+  const vm = buildMediaQuickViewModel({
+    kind: "episode",
+    key: "ep-2",
+    title: "Holdover",
+    year: undefined,
+    posterUrl: undefined,
+    seriesId: 9,
+    airDate: "2026-07-26T20:00:00Z",
+    availability: "aVenir",
+  });
+  expect(vm.chipRows).toHaveLength(0);
+  expect(vm.detailLines.some((line) => /Diffusion/.test(line))).toBe(true);
+});
+
+it("download with only sizeLeft shows a remaining-size chip", () => {
+  const vm = buildMediaQuickViewModel({
+    kind: "download",
+    key: "radarr-10",
+    title: "Night Harbor",
+    year: undefined,
+    posterUrl: undefined,
+    movieId: 10,
+    sizeLeft: 1_200_000_000,
+    etaSeconds: 3600,
+    queueStatus: "downloading",
+    service: "radarr",
+  });
+  expect(chipLabels(vm.chipRows).some((chip) => /Reste/.test(chip))).toBe(
+    true,
+  );
+  expect(chipLabels(vm.chipRows).some((chip) => /ETA/.test(chip))).toBe(true);
 });

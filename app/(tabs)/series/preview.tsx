@@ -38,8 +38,9 @@ import { useOfflineStatus } from "@/offline/use-offline-status";
 import {
   Button,
   createFadeIn,
-  Surface,
   Text,
+  Toast,
+  type ToastTone,
   useReduceMotion,
 } from "@/ui";
 
@@ -64,6 +65,7 @@ export default function SeriesPreviewScreen() {
   const addMutation = useAddSeries();
   const grabMutation = useGrabSeriesRelease();
   const [feedback, setFeedback] = useState<string | undefined>();
+  const [feedbackTone, setFeedbackTone] = useState<ToastTone>("neutral");
   const [searchBusy, setSearchBusy] = useState(false);
   const [pendingChoice, setPendingChoice] = useState<
     PendingAudioChoice | undefined
@@ -123,6 +125,16 @@ export default function SeriesPreviewScreen() {
     router.back();
   }, []);
 
+  const header = (
+    <View style={[styles.topBar, { marginBottom: scaledSpace.md }]}>
+      <IconButton
+        accessibilityLabel={t("action.back")}
+        icon="←"
+        onPress={handleBack}
+      />
+    </View>
+  );
+
   const handleOpenSettings = useCallback(() => {
     openSettingsServices();
   }, []);
@@ -146,6 +158,7 @@ export default function SeriesPreviewScreen() {
         );
       } catch (error) {
         setFeedback(getErrorMessage(error));
+        setFeedbackTone("danger");
         return;
       }
       router.back();
@@ -167,6 +180,7 @@ export default function SeriesPreviewScreen() {
     try {
       setSearchBusy(true);
       setFeedback(t("action.adding"));
+      setFeedbackTone("neutral");
       const created = await addMutation.mutateAsync({
         tvdbId: candidate.tvdbId,
         qualityProfileId,
@@ -178,6 +192,7 @@ export default function SeriesPreviewScreen() {
       });
       if (isQueuedArrWrite(created)) {
         setFeedback(t("offline.addQueued"));
+        setFeedbackTone("info");
         scheduleBack();
         return;
       }
@@ -190,6 +205,7 @@ export default function SeriesPreviewScreen() {
           : undefined;
       if (createdId && sonarr) {
         setFeedback(t("action.searching"));
+        setFeedbackTone("neutral");
         await startSeriesDownloadAfterAdd({
           seriesId: createdId,
           seriesSearch: (seriesId) =>
@@ -197,12 +213,14 @@ export default function SeriesPreviewScreen() {
         });
         startQueueBurstFromCache(queryClient);
         setFeedback(t("detail.downloadStarted"));
+        setFeedbackTone("success");
         scheduleBack();
         return;
       }
       router.back();
     } catch (error) {
       setFeedback(getErrorMessage(error));
+      setFeedbackTone("danger");
     } finally {
       setSearchBusy(false);
     }
@@ -220,14 +238,7 @@ export default function SeriesPreviewScreen() {
 
   if (!Number.isFinite(tvdbId) || tvdbId <= 0) {
     return (
-      <Screen>
-        <View style={[styles.topBar, { marginBottom: scaledSpace.md }]}>
-          <IconButton
-            accessibilityLabel={t("action.back")}
-            icon="←"
-            onPress={handleBack}
-          />
-        </View>
+      <Screen header={header}>
         <ErrorBanner message={t("add.invalidId")} />
       </Screen>
     );
@@ -235,14 +246,7 @@ export default function SeriesPreviewScreen() {
 
   if (previewQuery.isLoading && !previewQuery.data) {
     return (
-      <Screen>
-        <View style={[styles.topBar, { marginBottom: scaledSpace.md }]}>
-          <IconButton
-            accessibilityLabel={t("action.back")}
-            icon="←"
-            onPress={handleBack}
-          />
-        </View>
+      <Screen header={header}>
         <View style={styles.loading}>
           <ActivityIndicator color={colors.accent} size="large" />
         </View>
@@ -252,14 +256,7 @@ export default function SeriesPreviewScreen() {
 
   if (previewQuery.isError && !previewQuery.data) {
     return (
-      <Screen>
-        <View style={[styles.topBar, { marginBottom: scaledSpace.md }]}>
-          <IconButton
-            accessibilityLabel={t("action.back")}
-            icon="←"
-            onPress={handleBack}
-          />
-        </View>
+      <Screen header={header}>
         <ErrorBanner
           message={getErrorMessage(previewQuery.error)}
           onRetry={() => void previewQuery.refetch()}
@@ -271,14 +268,7 @@ export default function SeriesPreviewScreen() {
 
   if (!candidate) {
     return (
-      <Screen>
-        <View style={[styles.topBar, { marginBottom: scaledSpace.md }]}>
-          <IconButton
-            accessibilityLabel={t("action.back")}
-            icon="←"
-            onPress={handleBack}
-          />
-        </View>
+      <Screen header={header}>
         <EmptyState
           message={t("add.tryAnotherTitle")}
           title={t("add.noResults")}
@@ -396,22 +386,11 @@ export default function SeriesPreviewScreen() {
       />
 
       {feedback && !searchBusy ? (
-        <Surface
-          radius="md"
-          style={[
-            styles.toast,
-            {
-              bottom: scaledSpace.lg,
-              paddingHorizontal: scaledSpace.md,
-              paddingVertical: scaledSpace.sm,
-            },
-          ]}
-          tone="elevated"
-        >
-          <View accessibilityLiveRegion="polite">
-            <Text role="label">{feedback}</Text>
-          </View>
-        </Surface>
+        <Toast
+          message={feedback}
+          style={[styles.toast, { bottom: scaledSpace.lg }]}
+          tone={feedbackTone}
+        />
       ) : null}
     </Screen>
   );
@@ -431,7 +410,6 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
   },
   toast: {
-    alignSelf: "center",
     position: "absolute",
   },
 });

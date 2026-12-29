@@ -1,10 +1,13 @@
 import { router } from "expo-router";
-import { useCallback } from "react";
+import { useCallback, useRef, useState } from "react";
 import { View } from "react-native";
 
 import type { ArrService } from "@/arr-client";
 import { ErrorBanner, Screen } from "@/components";
-import { ServiceConnectionCard } from "@/features/settings/ServiceConnectionCard";
+import {
+  SERVICE_LABELS,
+  ServiceConnectionCard,
+} from "@/features/settings/ServiceConnectionCard";
 import { SettingsBackRow } from "@/features/settings/SettingsNavRow";
 import { testServiceConnection } from "@/features/settings/test-arr-connection";
 import { useConnectionTest } from "@/features/settings/use-connection-test";
@@ -19,7 +22,8 @@ import {
   type ArrConfig,
 } from "@/lib/secure-config";
 import { useUiSize } from "@/lib/UiSizeProvider";
-import { Button, Text } from "@/ui";
+import { Button, Text, ToastStack } from "@/ui";
+import type { ToastItem, ToastTone } from "@/ui";
 
 const buildConfig = (values: ArrConfig): ArrConfig | undefined => {
   const candidate: ArrConfig = {
@@ -58,6 +62,19 @@ export default function SettingsServicesScreen() {
     t,
   });
 
+  const [toasts, setToasts] = useState<ToastItem[]>([]);
+  const toastIdRef = useRef(0);
+
+  const pushToast = useCallback((message: string, tone: ToastTone) => {
+    toastIdRef.current += 1;
+    const id = `toast-${toastIdRef.current}`;
+    setToasts((current) => [...current, { id, message, tone }]);
+  }, []);
+
+  const dismissToast = useCallback((id: string) => {
+    setToasts((current) => current.filter((toast) => toast.id !== id));
+  }, []);
+
   const handleFieldChange = useCallback(
     (field: keyof ArrConfig, value: string) => {
       setValues((current) => ({ ...current, [field]: value }));
@@ -89,6 +106,18 @@ export default function SettingsServicesScreen() {
           service === "radarr" ? config.radarrApiKey : config.sonarrApiKey;
         const result = await testServiceConnection(service, url, apiKey);
         setHealth((current) => ({ ...current, [service]: result }));
+        // Inline toast feedback for the test result; the banner keeps the
+        // detailed failure message + retry affordance.
+        pushToast(
+          result.online
+            ? t("settings.testToastSuccess", {
+                service: SERVICE_LABELS[service],
+              })
+            : t("settings.testToastFailure", {
+                service: SERVICE_LABELS[service],
+              }),
+          result.online ? "success" : "danger",
+        );
         if (!result.online && result.message) {
           setBannerMessage(result.message);
           setBannerRetry(service);
@@ -96,13 +125,22 @@ export default function SettingsServicesScreen() {
           setBannerRetry(undefined);
         }
       } catch {
+        pushToast(t("error.generic"), "danger");
         setBannerMessage(t("error.generic"));
         setBannerRetry(service);
       } finally {
         setTestingService(null);
       }
     },
-    [setBannerMessage, setBannerRetry, setHealth, setTestingService, t, values],
+    [
+      pushToast,
+      setBannerMessage,
+      setBannerRetry,
+      setHealth,
+      setTestingService,
+      t,
+      values,
+    ],
   );
 
   const handleSave = useCallback(async () => {
@@ -245,6 +283,8 @@ export default function SettingsServicesScreen() {
       >
         {isSaving ? t("action.saving") : t("action.save")}
       </Button>
+
+      <ToastStack items={toasts} onDismiss={dismissToast} />
     </Screen>
   );
 }

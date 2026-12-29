@@ -5,11 +5,20 @@ import { useVerrou } from "@/features/verrou/VerrouProvider";
 import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import { t } from "@/i18n";
+import { Icon } from "@/ui/Icon";
 import { Button } from "@/ui/Button";
 import { Surface } from "@/ui/Surface";
 import { Text } from "@/ui/Text";
 import { TextField } from "@/ui/TextField";
 
+/**
+ * Cinematic dark unlock veil. Contract is fixed: exported as `UnlockOverlay`,
+ * takes no props, and is placed by the shell in app/_layout.tsx.
+ *
+ * First-paint rule: while the provider is still resolving (`!isReady`) this
+ * renders NOTHING — the app paints immediately instead of a blank veil. The
+ * overlay only appears once we know Verrou is enabled and still locked.
+ */
 export const UnlockOverlay = () => {
   const { colors } = useTheme();
   const { space: scaledSpace } = useUiSize();
@@ -26,7 +35,6 @@ export const UnlockOverlay = () => {
   const [isBusy, setIsBusy] = useState(false);
 
   const shouldShowUnlock = isReady && isEnabled && !isUnlocked;
-  const shouldBlock = !isReady || shouldShowUnlock;
 
   useEffect(() => {
     if (!shouldShowUnlock || !biometricsAvailable) {
@@ -49,18 +57,8 @@ export const UnlockOverlay = () => {
     };
   }, [shouldShowUnlock, biometricsAvailable, unlockWithBiometrics]);
 
-  if (!shouldBlock) {
+  if (!shouldShowUnlock) {
     return null;
-  }
-
-  if (!isReady) {
-    return (
-      <View
-        accessibilityViewIsModal
-        pointerEvents="auto"
-        style={[styles.overlay, { backgroundColor: colors.overlaySolid }]}
-      />
-    );
   }
 
   const handleUnlock = async () => {
@@ -92,13 +90,19 @@ export const UnlockOverlay = () => {
       pointerEvents="auto"
       style={[
         styles.overlay,
-        { backgroundColor: colors.overlaySolid, padding: scaledSpace.lg },
+        {
+          backgroundColor: colors.overlaySolid,
+          gap: scaledSpace.lg,
+          padding: scaledSpace.lg,
+        },
       ]}
     >
+      <Icon name="lock-closed" size={40} tone="accent" />
       <Surface
         padded
-        radius="md"
+        radius="lg"
         style={[styles.card, { gap: scaledSpace.md, maxWidth: 400 }]}
+        tone="raised"
       >
         <Text role="display">{t("verrou.title")}</Text>
         <Text role="body" tone="muted">
@@ -122,9 +126,17 @@ export const UnlockOverlay = () => {
           value={pin}
         />
         {errorMessage ? (
-          <Text accessibilityRole="alert" role="caption" tone="danger">
-            {errorMessage}
-          </Text>
+          <View style={[styles.errorRow, { gap: scaledSpace.sm }]}>
+            <Icon name="alert-circle" size={16} tone="danger" />
+            <Text
+              accessibilityRole="alert"
+              role="caption"
+              style={{ flex: 1 }}
+              tone="danger"
+            >
+              {errorMessage}
+            </Text>
+          </View>
         ) : null}
         <Button
           accessibilityLabel={t("verrou.unlockWithPinA11y")}
@@ -157,5 +169,9 @@ const styles = StyleSheet.create({
   },
   card: {
     width: "100%",
+  },
+  errorRow: {
+    alignItems: "flex-start",
+    flexDirection: "row",
   },
 });

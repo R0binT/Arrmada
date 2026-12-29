@@ -80,7 +80,9 @@ export const UiSizeProvider = ({ children }: UiSizeProviderProps) => {
 
   return (
     <UiSizeContext.Provider value={value}>
-      {isReady ? children : null}
+      {/* Render immediately at the default scale; the stored size is applied
+          once loaded so the first paint is never a blank screen. */}
+      {children}
     </UiSizeContext.Provider>
   );
 };

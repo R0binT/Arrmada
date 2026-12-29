@@ -4,11 +4,14 @@ import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import {
   ArrHttpError,
   type ArrService,
-  type Movie,
   type QueueItem,
-  type Series,
   type ServiceHealth,
 } from "@/arr-client";
+import {
+  ACTIVE_DOWNLOAD_STATUSES,
+  pickHero,
+  type HomeHero,
+} from "@/features/home/hero-selection";
 import {
   getQueuePollPolicyVersion,
   isQueueBurstActive,
@@ -23,17 +26,12 @@ import { queryKeys } from "@/lib/query-keys";
 
 const RECENT_LIMIT = 12;
 
-const ACTIVE_STATUSES = new Set<QueueItem["status"]>(["downloading", "queued"]);
-
 type RecentItem = {
   readonly id: number;
   readonly added: string | undefined;
 };
 
-export type HomeHero =
-  | { readonly kind: "download"; readonly item: QueueItem }
-  | { readonly kind: "movie"; readonly item: Movie }
-  | { readonly kind: "series"; readonly item: Series };
+export type { HomeHero };
 
 export type ServiceNetworkError = {
   readonly service: ArrService;
@@ -57,41 +55,6 @@ const sortByRecent = <T extends RecentItem>(items: readonly T[]): T[] =>
     return right.id - left.id;
   });
 
-const pickHero = (
-  downloadingItems: readonly QueueItem[],
-  recentMovies: readonly Movie[],
-  recentSeries: readonly Series[],
-): HomeHero | undefined => {
-  const activeDownload = downloadingItems.find((item) =>
-    ACTIVE_STATUSES.has(item.status),
-  );
-  if (activeDownload) {
-    return { kind: "download", item: activeDownload };
-  }
-
-  const latestMovie = recentMovies[0];
-  const latestSeries = recentSeries[0];
-
-  if (!latestMovie && !latestSeries) return undefined;
-  if (!latestMovie) return { kind: "series", item: latestSeries };
-  if (!latestSeries) return { kind: "movie", item: latestMovie };
-
-  const movieStamp = latestMovie.added ?? "";
-  const seriesStamp = latestSeries.added ?? "";
-
-  if (movieStamp && seriesStamp) {
-    return movieStamp >= seriesStamp
-      ? { kind: "movie", item: latestMovie }
-      : { kind: "series", item: latestSeries };
-  }
-  if (movieStamp) return { kind: "movie", item: latestMovie };
-  if (seriesStamp) return { kind: "series", item: latestSeries };
-
-  return latestMovie.id >= latestSeries.id
-    ? { kind: "movie", item: latestMovie }
-    : { kind: "series", item: latestSeries };
-};
-
 const collectNetworkError = (
   service: ArrService,
   errors: readonly unknown[],
@@ -109,7 +72,7 @@ const hasActiveDownloads = (
   sonarrItems: readonly QueueItem[],
 ): boolean =>
   [...radarrItems, ...sonarrItems].some((item) =>
-    ACTIVE_STATUSES.has(item.status),
+    ACTIVE_DOWNLOAD_STATUSES.has(item.status),
   );
 
 export const useHomeData = ({ isFocused }: UseHomeDataOptions) => {
@@ -201,7 +164,7 @@ export const useHomeData = ({ isFocused }: UseHomeDataOptions) => {
   }, [queueItems]);
 
   const downloadingItems = useMemo(
-    () => queueItems.filter((item) => ACTIVE_STATUSES.has(item.status)),
+    () => queueItems.filter((item) => ACTIVE_DOWNLOAD_STATUSES.has(item.status)),
     [queueItems],
   );
 

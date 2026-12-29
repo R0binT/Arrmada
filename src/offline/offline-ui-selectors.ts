@@ -29,10 +29,19 @@ type SeriesKeySource = {
   readonly externalIds: { readonly tvdbId: number | undefined };
 };
 
-/** Counts every outbox row (pending, running, and failed). */
+/**
+ * Counts actionable outbox rows (pending and running). Terminally-failed
+ * rows are excluded: they need user action (retry/cancel), not "pending"
+ * banner noise. Use countOutboxFailed for the failed count.
+ */
 export const countOutboxPending = (
   items: readonly ArrOutboxItem[],
-): number => items.length;
+): number => items.filter((item) => item.status !== "failed").length;
+
+/** Counts terminally-failed outbox rows. */
+export const countOutboxFailed = (
+  items: readonly ArrOutboxItem[],
+): number => items.filter((item) => item.status === "failed").length;
 
 export const selectOfflineBanner = (
   status: OfflineStatus,

@@ -73,6 +73,8 @@ import {
   Skeleton,
   Surface,
   Text,
+  Toast,
+  type ToastTone,
   useReduceMotion,
 } from "@/ui";
 
@@ -138,6 +140,7 @@ export default function SeriesDetailScreen() {
     },
   });
   const [toast, setToast] = useState<string | undefined>();
+  const [toastTone, setToastTone] = useState<ToastTone>("neutral");
   const [downloadBusy, setDownloadBusy] = useState(false);
   const [pendingChoice, setPendingChoice] = useState<
     PendingAudioChoice | undefined
@@ -177,14 +180,29 @@ export default function SeriesDetailScreen() {
     openSettingsServices();
   }, []);
 
+  const showToast = useCallback((message: string, tone: ToastTone) => {
+    setToast(message);
+    setToastTone(tone);
+  }, []);
+
+  const header = (
+    <View style={[styles.topBar, { marginBottom: scaledSpace.md }]}>
+      <IconButton
+        accessibilityLabel={t("action.back")}
+        icon="←"
+        onPress={handleBack}
+      />
+    </View>
+  );
+
   const handleDownloadEpisodes = useCallback(
     async (episodes: readonly Episode[], emptyMessage: string) => {
       if (!sonarr) {
-        setToast(t("detail.sonarrMissing"));
+        showToast(t("detail.sonarrMissing"), "warning");
         return;
       }
       if (episodes.length === 0) {
-        setToast(emptyMessage);
+        showToast(emptyMessage, "info");
         return;
       }
       setDownloadBusy(true);
@@ -205,14 +223,15 @@ export default function SeriesDetailScreen() {
             episodeIds: episodes.map((episode) => episode.id),
           });
           startQueueBurstFromCache(queryClient);
-          setToast(t("detail.downloadStarted"));
+          showToast(t("detail.downloadStarted"), "success");
           return;
         }
         if (outcome.type === "grabbed") {
-          setToast(
+          showToast(
             outcome.count > 1
               ? t("detail.downloadsStarted", { count: outcome.count })
               : t("detail.downloadStarted"),
+            "success",
           );
           return;
         }
@@ -223,9 +242,9 @@ export default function SeriesDetailScreen() {
             episodeIds: episodes.map((episode) => episode.id),
           });
           startQueueBurstFromCache(queryClient);
-          setToast(t("detail.downloadStarted"));
+          showToast(t("detail.downloadStarted"), "success");
         } catch {
-          setToast(getErrorMessage(error));
+          showToast(getErrorMessage(error), "danger");
         }
       } finally {
         setDownloadBusy(false);
@@ -236,23 +255,23 @@ export default function SeriesDetailScreen() {
 
   const handleDownloadSeries = useCallback(async () => {
     if (!sonarr) {
-      setToast(t("detail.sonarrMissing"));
+      showToast(t("detail.sonarrMissing"), "warning");
       return;
     }
     // Match the Download button: series stats, not per-episode air dates
     // (missing airDateUtc / unloaded seasons used to block SeriesSearch).
     const series = seriesQuery.data;
     if (!series || !canOfferDownload(classifySeries(series))) {
-      setToast(t("detail.nothingToDownload"));
+      showToast(t("detail.nothingToDownload"), "info");
       return;
     }
     setDownloadBusy(true);
     try {
       await sonarr.command("SeriesSearch", { seriesId });
       startQueueBurstFromCache(queryClient);
-      setToast(t("detail.downloadStarted"));
+      showToast(t("detail.downloadStarted"), "success");
     } catch (error) {
-      setToast(getErrorMessage(error));
+      showToast(getErrorMessage(error), "danger");
     } finally {
       setDownloadBusy(false);
     }
@@ -271,7 +290,7 @@ export default function SeriesDetailScreen() {
   const handleDownloadSeason = useCallback(
     async (seasonNumber: number) => {
       if (!sonarr) {
-        setToast(t("detail.sonarrMissing"));
+        showToast(t("detail.sonarrMissing"), "warning");
         return;
       }
       const episodes = episodesNeedingDownload(
@@ -279,7 +298,7 @@ export default function SeriesDetailScreen() {
         seasonNumber,
       );
       if (episodes.length === 0) {
-        setToast(t("detail.nothingToDownloadSeason"));
+        showToast(t("detail.nothingToDownloadSeason"), "info");
         return;
       }
       setDownloadBusy(true);
@@ -300,14 +319,14 @@ export default function SeriesDetailScreen() {
             seasonNumber,
           });
           startQueueBurstFromCache(queryClient);
-          setToast(t("detail.downloadStarted"));
+          showToast(t("detail.downloadStarted"), "success");
           return;
         }
         if (outcome.type === "needPick") {
           openSeasonPicker(seasonNumber, outcome.releases);
           return;
         }
-        setToast(t("detail.downloadStarted"));
+        showToast(t("detail.downloadStarted"), "success");
       } catch (error) {
         try {
           await sonarr.command("SeasonSearch", {
@@ -315,9 +334,9 @@ export default function SeriesDetailScreen() {
             seasonNumber,
           });
           startQueueBurstFromCache(queryClient);
-          setToast(t("detail.downloadStarted"));
+          showToast(t("detail.downloadStarted"), "success");
         } catch {
-          setToast(getErrorMessage(error));
+          showToast(getErrorMessage(error), "danger");
         }
       } finally {
         setDownloadBusy(false);
@@ -336,7 +355,7 @@ export default function SeriesDetailScreen() {
   const handleChooseSeasonFile = useCallback(
     async (seasonNumber: number) => {
       if (!sonarr) {
-        setToast(t("detail.sonarrMissing"));
+        showToast(t("detail.sonarrMissing"), "warning");
         return;
       }
       setPickerSeasonNumber(seasonNumber);
@@ -366,9 +385,9 @@ export default function SeriesDetailScreen() {
       try {
         await grabMutation.mutateAsync(release);
         setPickerVisible(false);
-        setToast(t("detail.downloadStarted"));
+        showToast(t("detail.downloadStarted"), "success");
       } catch (error) {
-        setToast(getErrorMessage(error));
+        showToast(getErrorMessage(error), "danger");
       } finally {
         setGrabbingGuid(undefined);
       }
@@ -382,7 +401,7 @@ export default function SeriesDetailScreen() {
         .flatMap((season) => season.episodes)
         .find((item) => item.id === episodeId);
       if (!episode) {
-        setToast(t("detail.episodeMissing"));
+        showToast(t("detail.episodeMissing"), "warning");
         return;
       }
       await handleDownloadEpisodes([episode], t("detail.nothingToDownload"));
@@ -402,13 +421,14 @@ export default function SeriesDetailScreen() {
           preference,
           (release) => grabMutation.mutateAsync(release),
         );
-        setToast(
+        showToast(
           count > 1
             ? t("detail.downloadsStarted", { count })
             : t("detail.downloadStarted"),
+          "success",
         );
       } catch (error) {
-        setToast(getErrorMessage(error));
+        showToast(getErrorMessage(error), "danger");
       } finally {
         setDownloadBusy(false);
       }
@@ -423,9 +443,12 @@ export default function SeriesDetailScreen() {
           seriesId,
           monitored: nextMonitored,
         });
-        setToast(nextMonitored ? t("detail.suiviOn") : t("detail.suiviOff"));
+        showToast(
+          nextMonitored ? t("detail.suiviOn") : t("detail.suiviOff"),
+          "neutral",
+        );
       } catch (error) {
-        setToast(getErrorMessage(error));
+        showToast(getErrorMessage(error), "danger");
       }
     },
     [monitoredMutation, seriesId],
@@ -440,7 +463,7 @@ export default function SeriesDetailScreen() {
         });
         router.replace("/(tabs)/series");
       } catch (error) {
-        setToast(getErrorMessage(error));
+        showToast(getErrorMessage(error), "danger");
       }
     },
     [deleteMutation, seriesId],
@@ -467,14 +490,7 @@ export default function SeriesDetailScreen() {
 
   if (!Number.isFinite(seriesId) || seriesId <= 0) {
     return (
-      <Screen>
-        <View style={{ marginBottom: scaledSpace.md }}>
-          <IconButton
-            accessibilityLabel={t("action.back")}
-            icon="←"
-            onPress={handleBack}
-          />
-        </View>
+      <Screen header={header}>
         <ErrorBanner message={t("detail.seriesMissing")} />
       </Screen>
     );
@@ -493,14 +509,7 @@ export default function SeriesDetailScreen() {
 
   if (!seriesQuery.data) {
     return (
-      <Screen>
-        <View style={{ marginBottom: scaledSpace.md }}>
-          <IconButton
-            accessibilityLabel={t("action.back")}
-            icon="←"
-            onPress={handleBack}
-          />
-        </View>
+      <Screen header={header}>
         <ErrorBanner
           message={getErrorMessage(seriesQuery.error)}
           onRetry={() => void seriesQuery.refetch()}
@@ -886,23 +895,11 @@ export default function SeriesDetailScreen() {
       </Animated.View>
 
       {toast ? (
-        <Surface
-          radius="md"
-          style={[
-            styles.toast,
-            {
-              bottom: scaledSpace.lg,
-              marginTop: scaledSpace.lg,
-              paddingHorizontal: scaledSpace.lg,
-              paddingVertical: scaledSpace.md,
-            },
-          ]}
-          tone="elevated"
-        >
-          <View accessibilityLiveRegion="polite">
-            <Text role="label">{toast}</Text>
-          </View>
-        </Surface>
+        <Toast
+          message={toast}
+          style={[styles.toast, { bottom: scaledSpace.lg }]}
+          tone={toastTone}
+        />
       ) : null}
 
       <AudioChoiceSheet
@@ -986,8 +983,11 @@ const styles = StyleSheet.create({
     flexShrink: 1,
     minWidth: 0,
   },
+  topBar: {
+    alignItems: "center",
+    flexDirection: "row",
+  },
   toast: {
-    alignSelf: "center",
     position: "absolute",
   },
 });

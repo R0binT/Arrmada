@@ -1,3 +1,5 @@
+import { ArrHttpError } from "@/arr-client";
+
 import { OUTBOX_MAX_ATTEMPTS } from "../../constants";
 import { createOutboxDispatcher } from "../dispatcher";
 import type { OpExecutor } from "../dispatcher";
@@ -7,6 +9,7 @@ type TestExecutorMap = Partial<Record<ArrOutboxOpType, OpExecutor>>;
 
 type CreateTestDispatcherOptions = {
   readonly isServiceOnline: (service: "radarr" | "sonarr") => boolean;
+  readonly isDeviceOffline?: () => boolean;
   readonly executors: TestExecutorMap;
   readonly maxAttempts?: number;
   readonly now?: () => Date;
@@ -32,6 +35,7 @@ const createTestDispatcher = (options: CreateTestDispatcherOptions) => {
     },
     getExecutor,
     isServiceOnline: options.isServiceOnline,
+    isDeviceOffline: options.isDeviceOffline,
     executeOnline: async (item) => {
       await getExecutor(item.type).execute(item, {});
     },
@@ -315,5 +319,211 @@ describe("outbox dispatcher", () => {
     expect(leftover).toHaveLength(1);
     expect(leftover[0]?.id).toBe("op-running");
     expect(leftover[0]?.status).toBe("running");
+  });
+});
+
+describe("device-offline queueing", () => {
+  it("queues writes while the device is offline even when the service reports online", async () => {
+    let deviceOffline = true;
+    const executed: number[] = [];
+    const dispatcher = createTestDispatcher({
+      isServiceOnline: () => true, // stale reachability while the device is down
+      isDeviceOffline: () => deviceOffline,
+      executors: {
+        addMovie: {
+          execute: async (item) => {
+            executed.push((item.payload as { tmdbId: number }).tmdbId);
+          },
+        },
+      },
+    });
+    await dispatcher.enqueue({
+      service: "radarr",
+      type: "addMovie",
+      payload: { tmdbId: 1, qualityProfileId: 1, rootFolderPath: "/" },
+    });
+    expect(executed).toEqual([]);
+    const items = await dispatcher.list();
+    expect(items).toHaveLength(1);
+    expect(items[0]?.status).toBe("pending");
+    expect(items[0]?.attempts).toBe(0);
+    // Reconnect: queued writes dispatch on the next flush.
+    deviceOffline = false;
+    await dispatcher.flush("radarr");
+    expect(executed).toEqual([1]);
+    expect(await dispatcher.list()).toEqual([]);
+  });
+
+  it("does not flush while the device is offline", async () => {
+    const executed: number[] = [];
+    const dispatcher = createTestDispatcher({
+      isServiceOnline: () => true,
+      isDeviceOffline: () => true,
+      seed: [
+        {
+          id: "op-queued",
+          service: "radarr",
+          type: "addMovie",
+          payload: { tmdbId: 5, qualityProfileId: 1, rootFolderPath: "/" },
+          status: "pending",
+          attempts: 0,
+          createdAt: "2026-08-07T00:00:00.000Z",
+          updatedAt: "2026-08-07T00:00:00.000Z",
+        },
+      ],
+      executors: {
+        addMovie: {
+          execute: async (item) => {
+            executed.push((item.payload as { tmdbId: number }).tmdbId);
+          },
+        },
+      },
+    });
+    await dispatcher.flush("radarr");
+    expect(executed).toEqual([]);
+    const items = await dispatcher.list();
+    expect(items).toHaveLength(1);
+    expect(items[0]?.status).toBe("pending");
+  });
+
+  it("queues instead of rethrowing when the service is online but the device is offline", async () => {
+    const dispatcher = createTestDispatcher({
+      isServiceOnline: () => true,
+      isDeviceOffline: () => true,
+      executors: {
+        addMovie: {
+          execute: async () => {
+            throw new ArrHttpError("Network request failed", 0, "network");
+          },
+        },
+      },
+    });
+    const item = await dispatcher.enqueue({
+      service: "radarr",
+      type: "addMovie",
+      payload: { tmdbId: 1, qualityProfileId: 1, rootFolderPath: "/" },
+    });
+    expect(item.status).toBe("pending");
+    const items = await dispatcher.list();
+    expect(items).toHaveLength(1);
+    expect(items[0]?.id).toBe(item.id);
+  });
+
+  it("keeps offline-induced failures retryable instead of terminal", async () => {
+    const dispatcher = createTestDispatcher({
+      isServiceOnline: () => true,
+      isDeviceOffline: () => false,
+      seed: [
+        {
+          id: "op-queued",
+          service: "radarr",
+          type: "addMovie",
+          payload: { tmdbId: 5, qualityProfileId: 1, rootFolderPath: "/" },
+          status: "pending",
+          attempts: 0,
+          createdAt: "2026-08-07T00:00:00.000Z",
+          updatedAt: "2026-08-07T00:00:00.000Z",
+        },
+      ],
+      executors: {
+        addMovie: {
+          execute: async () => {
+            // Device died mid-dispatch: fetch wrapped as ArrHttpError status 0.
+            throw new ArrHttpError("Network request failed", 0, "network");
+          },
+        },
+      },
+    });
+    await dispatcher.flush("radarr");
+    const items = await dispatcher.list();
+    expect(items).toHaveLength(1);
+    expect(items[0]?.status).toBe("pending"); // retryable: survives until connectivity returns
+    expect(items[0]?.attempts).toBe(1);
+    expect(items[0]?.lastError).toBe("Network request failed");
+  });
+});
+
+describe("queueGrab dispatch and classification", () => {
+  it("dispatches a queueGrab queued offline once the service is online", async () => {
+    let online = false;
+    const grabbed: number[] = [];
+    const grabQueueItem = jest.fn(async (id: number) => {
+      grabbed.push(id);
+    });
+    const dispatcher = createTestDispatcher({
+      isServiceOnline: () => online,
+      executors: {
+        queueGrab: {
+          execute: async (item) => {
+            await grabQueueItem((item.payload as { id: number }).id);
+          },
+        },
+      },
+    });
+    await dispatcher.enqueue({
+      service: "radarr",
+      type: "queueGrab",
+      payload: { id: 42 },
+    });
+    // Offline: persisted durably, not executed yet.
+    expect(grabbed).toEqual([]);
+    expect((await dispatcher.list())[0]?.status).toBe("pending");
+    online = true;
+    await dispatcher.flush("radarr");
+    expect(grabbed).toEqual([42]);
+    expect(await dispatcher.list()).toEqual([]);
+  });
+
+  it("keeps a queueGrab network failure retryable (stays pending)", async () => {
+    let online = false;
+    const dispatcher = createTestDispatcher({
+      isServiceOnline: () => online,
+      executors: {
+        queueGrab: {
+          execute: async () => {
+            // Device died mid-dispatch: fetch wrapped as ArrHttpError status 0.
+            throw new ArrHttpError("Network request failed", 0, "network");
+          },
+        },
+      },
+    });
+    await dispatcher.enqueue({
+      service: "radarr",
+      type: "queueGrab",
+      payload: { id: 7 },
+    });
+    online = true;
+    await dispatcher.flush("radarr");
+    const items = await dispatcher.list();
+    expect(items).toHaveLength(1);
+    expect(items[0]?.status).toBe("pending"); // retryable: survives until connectivity returns
+    expect(items[0]?.attempts).toBe(1);
+    expect(items[0]?.lastError).toBe("Network request failed");
+  });
+
+  it("marks a queueGrab 4xx failure terminal (failed)", async () => {
+    let online = false;
+    const dispatcher = createTestDispatcher({
+      isServiceOnline: () => online,
+      executors: {
+        queueGrab: {
+          execute: async () => {
+            // Already grabbed / gone from queue: Arr answers 4xx.
+            throw new ArrHttpError("Item not found", 404, "unknown");
+          },
+        },
+      },
+    });
+    await dispatcher.enqueue({
+      service: "radarr",
+      type: "queueGrab",
+      payload: { id: 7 },
+    });
+    online = true;
+    await dispatcher.flush("radarr");
+    const items = await dispatcher.list();
+    expect(items).toHaveLength(1);
+    expect(items[0]?.status).toBe("failed"); // terminal: no replay corruption
+    expect(items[0]?.attempts).toBe(1);
   });
 });

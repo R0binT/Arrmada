@@ -1,29 +1,19 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useMemo } from "react";
 import {
   ActivityIndicator,
-  Animated,
   FlatList,
-  Modal,
   Pressable,
   StyleSheet,
   View,
 } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { ReleaseOffer } from "@/arr-client";
 import { formatBytes } from "@/components/format";
 import { sortReleaseOffers } from "@/features/releases/filter-season-releases";
 import { useI18n } from "@/i18n";
-import { radii } from "@/lib/theme";
 import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
-import { Button } from "@/ui/Button";
-import {
-  sheetDismissDuration,
-  sheetPresentDuration,
-} from "@/ui/motion/presets";
-import { useReduceMotion } from "@/ui/motion/use-reduce-motion";
-import { Text } from "@/ui/Text";
+import { Button, Sheet, Text } from "@/ui";
 
 export type ReleasePickerSheetProps = {
   readonly visible: boolean;
@@ -36,6 +26,12 @@ export type ReleasePickerSheetProps = {
   readonly onRetry?: () => void;
 };
 
+/**
+ * Release picker sheet — built on the shared `Sheet` primitive (scrim,
+ * slide-up, drag-to-dismiss and reduce-motion come from Sheet). The rows
+ * keep the release decision language: quality · size · seeders · indexer ·
+ * languages, with rejected offers dimmed and the reason surfaced.
+ */
 export const ReleasePickerSheet = ({
   visible,
   loading,
@@ -47,58 +43,13 @@ export const ReleasePickerSheet = ({
   onRetry,
 }: ReleasePickerSheetProps) => {
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
   const { t } = useI18n();
   const { space } = useUiSize();
-  const reduceMotion = useReduceMotion();
-  const scrimOpacity = useRef(new Animated.Value(0)).current;
-  const sheetOpacity = useRef(new Animated.Value(0)).current;
   const sortedReleases = useMemo(
     () => sortReleaseOffers(releases),
     [releases],
   );
   const isGrabbing = grabbingGuid !== undefined;
-
-  useEffect(() => {
-    if (!visible) {
-      scrimOpacity.setValue(0);
-      sheetOpacity.setValue(0);
-      return;
-    }
-    const presentDuration = sheetPresentDuration(reduceMotion);
-    Animated.parallel([
-      Animated.timing(scrimOpacity, {
-        toValue: 1,
-        duration: presentDuration,
-        useNativeDriver: true,
-      }),
-      Animated.timing(sheetOpacity, {
-        toValue: 1,
-        duration: presentDuration,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, [reduceMotion, scrimOpacity, sheetOpacity, visible]);
-
-  const handleDismiss = () => {
-    const dismissDuration = sheetDismissDuration(reduceMotion);
-    Animated.parallel([
-      Animated.timing(scrimOpacity, {
-        toValue: 0,
-        duration: dismissDuration,
-        useNativeDriver: true,
-      }),
-      Animated.timing(sheetOpacity, {
-        toValue: 0,
-        duration: dismissDuration,
-        useNativeDriver: true,
-      }),
-    ]).start(({ finished }) => {
-      if (finished) {
-        onDismiss();
-      }
-    });
-  };
 
   const renderReleaseRow = ({ item }: { readonly item: ReleaseOffer }) => {
     const metaParts = [
@@ -216,60 +167,22 @@ export const ReleasePickerSheet = ({
   };
 
   return (
-    <Modal
-      animationType="none"
-      onRequestClose={handleDismiss}
-      transparent
+    <Sheet
+      onRequestDismiss={onDismiss}
+      title={t("release.pickerTitle")}
       visible={visible}
     >
-      <View style={styles.root}>
-        <Animated.View
-          style={[StyleSheet.absoluteFill, { opacity: scrimOpacity }]}
-        >
-          <Pressable
-            accessibilityLabel={t("action.cancel")}
-            accessibilityRole="button"
-            onPress={handleDismiss}
-            style={[styles.scrim, { backgroundColor: colors.scrim }]}
-          />
-        </Animated.View>
-        <Animated.View
-          style={[
-            styles.sheet,
-            {
-              backgroundColor: colors.surface,
-              gap: space.sm,
-              opacity: sheetOpacity,
-              paddingBottom: Math.max(insets.bottom, space.md),
-              paddingHorizontal: space.lg,
-              paddingTop: space.lg,
-            },
-          ]}
-        >
-          <Text role="title">{t("release.pickerTitle")}</Text>
-          {renderBody()}
-          <Button onPress={handleDismiss} style={styles.fullWidth} variant="ghost">
-            {t("action.cancel")}
-          </Button>
-        </Animated.View>
+      <View style={{ gap: space.sm }}>
+        {renderBody()}
+        <Button onPress={onDismiss} style={styles.fullWidth} variant="ghost">
+          {t("action.cancel")}
+        </Button>
       </View>
-    </Modal>
+    </Sheet>
   );
 };
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    justifyContent: "flex-end",
-  },
-  scrim: {
-    ...StyleSheet.absoluteFill,
-  },
-  sheet: {
-    borderTopLeftRadius: radii.lg,
-    borderTopRightRadius: radii.lg,
-    maxHeight: "80%",
-  },
   list: {
     flexGrow: 0,
     flexShrink: 1,

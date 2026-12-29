@@ -6,8 +6,14 @@ import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import type { UiSizeId } from "@/lib/ui-size";
 import { UI_SIZE_IDS } from "@/lib/ui-size";
+import { Icon } from "@/ui/Icon";
 import { pressScaleStyle, Surface, Text, useReduceMotion } from "@/ui";
 
+/**
+ * Interface-size picker — same chip radiogroup language as the theme and
+ * language cards: identity glyph on the headline, accent-tinted selected
+ * chip with a checkmark.
+ */
 export const InterfaceSizeCard = () => {
   const { colors } = useTheme();
   const { t } = useI18n();
@@ -36,7 +42,10 @@ export const InterfaceSizeCard = () => {
       style={{ gap: space.md, marginBottom: space.md }}
       tone="raised"
     >
-      <Text role="headline">{t("settings.uiSize")}</Text>
+      <View style={[styles.headlineRow, { gap: space.sm }]}>
+        <Icon name="expand-outline" size={20} tone="accent" />
+        <Text role="headline">{t("settings.uiSize")}</Text>
+      </View>
       <View
         accessibilityLabel={t("settings.uiSizeA11y")}
         accessibilityRole="radiogroup"
@@ -56,21 +65,22 @@ export const InterfaceSizeCard = () => {
               accessibilityState={{ selected }}
               onPress={() => void setSize(option)}
               style={({ pressed }) => [
+                styles.chip,
                 {
-                  alignItems: "center",
+                  gap: space.xs,
                   borderColor: selected ? colors.accent : colors.borderStrong,
                   borderRadius: radii.md,
                   borderWidth: 1,
                   backgroundColor: selected
                     ? colors.accentMuted
                     : "transparent",
-                  justifyContent: "center",
                   minHeight: minTouchTarget,
                   paddingHorizontal: space.md,
                 },
                 pressScaleStyle(pressed, reduceMotion),
               ]}
             >
+              {selected ? <Icon name="checkmark" size={14} tone="accent" /> : null}
               <Text role="label" tone={selected ? "accent" : "muted"}>
                 {labelFor(option)}
               </Text>
@@ -81,3 +91,15 @@ export const InterfaceSizeCard = () => {
     </Surface>
   );
 };
+
+const styles = {
+  headlineRow: {
+    alignItems: "center",
+    flexDirection: "row",
+  },
+  chip: {
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "center",
+  },
+} as const;

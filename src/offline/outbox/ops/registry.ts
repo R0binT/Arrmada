@@ -11,6 +11,7 @@ import { createEpisodeSearchExecutor } from "./episode-search";
 import { createGrabMovieReleaseExecutor } from "./grab-movie-release";
 import { createGrabSeriesReleaseExecutor } from "./grab-series-release";
 import { createMovieSearchExecutor } from "./movie-search";
+import { createQueueGrabExecutor } from "./queue-grab";
 import { createQueuePauseOrResumeExecutor } from "./queue-pause-or-resume";
 import { createQueueRemoveExecutor } from "./queue-remove";
 import { createSeasonSearchExecutor } from "./season-search";
@@ -119,6 +120,15 @@ export const getOpExecutor = (type: ArrOutboxOpType): OpExecutor => {
         return unregisteredExecutor(type);
       }
       return createQueuePauseOrResumeExecutor(registryDeps);
+    }
+    case "queueGrab": {
+      if (
+        registryDeps.radarr === undefined &&
+        registryDeps.sonarr === undefined
+      ) {
+        return unregisteredExecutor(type);
+      }
+      return createQueueGrabExecutor(registryDeps);
     }
     default: {
       const unregistered: never = type;

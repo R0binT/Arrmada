@@ -15,6 +15,21 @@ describe("isDeviceOffline", () => {
 });
 
 describe("shouldEnqueueArrWrite", () => {
+  it("queues Arr writes when the device is offline (airplane-mode mutations)", () => {
+    expect(
+      shouldEnqueueArrWrite(
+        { device: "offline", radarr: "unreachable", sonarr: "unreachable" },
+        "radarr",
+      ),
+    ).toBe(true);
+    expect(
+      shouldEnqueueArrWrite(
+        { device: "offline", radarr: "online", sonarr: "online" },
+        "sonarr",
+      ),
+    ).toBe(true);
+  });
+
   it("enqueues when device online and service unreachable", () => {
     expect(
       shouldEnqueueArrWrite(
@@ -22,15 +37,6 @@ describe("shouldEnqueueArrWrite", () => {
         "radarr",
       ),
     ).toBe(true);
-  });
-
-  it("does not enqueue when device is offline", () => {
-    expect(
-      shouldEnqueueArrWrite(
-        { device: "offline", radarr: "unreachable", sonarr: "unreachable" },
-        "radarr",
-      ),
-    ).toBe(false);
   });
 
   it("enqueues when device unknown and service unreachable", () => {
@@ -94,14 +100,14 @@ describe("assertCanUseTmdb", () => {
 });
 
 describe("assertCanMutateArr", () => {
-  it("throws deviceOffline when the device is offline", () => {
+  it("does not throw when the device is offline — the write is queued instead", () => {
     expect(() =>
       assertCanMutateArr({
         device: "offline",
         radarr: "online",
         sonarr: "online",
       }),
-    ).toThrow(t("offline.deviceOffline"));
+    ).not.toThrow();
   });
 
   it("allows writes when the device is online", () => {
@@ -122,5 +128,25 @@ describe("assertCanMutateArr", () => {
         sonarr: "online",
       }),
     ).not.toThrow();
+  });
+});
+
+describe("offline write routing contract (call sites)", () => {
+  it("routes device-offline Arr writes to the outbox, not TMDB or direct calls", () => {
+    const offline = {
+      device: "offline" as const,
+      radarr: "online" as const,
+      sonarr: "online" as const,
+    };
+    // Arr mutations: guard passes, write queues.
+    expect(() => assertCanMutateArr(offline)).not.toThrow();
+    expect(shouldEnqueueArrWrite(offline, "radarr")).toBe(true);
+    expect(shouldEnqueueArrWrite(offline, "sonarr")).toBe(true);
+    // TMDB lookups stay blocked offline.
+    expect(assertCanUseTmdb(offline)).toBe(false);
+  });
+
+  it("still uses t() copy for user-facing offline strings", () => {
+    expect(t("offline.deviceOffline")).toBeDefined();
   });
 });

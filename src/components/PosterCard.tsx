@@ -75,7 +75,7 @@ export const PosterCard = ({
             width,
             height,
           },
-          selected ? { borderColor: colors.accentGlow, borderWidth: 2 } : null,
+          selected ? { borderColor: colors.accent, borderWidth: 2 } : null,
         ]}
       >
         {posterUrl ? (

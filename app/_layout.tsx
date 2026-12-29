@@ -41,20 +41,29 @@ export default function RootLayout() {
     [fonts.uiBold]: Figtree_600SemiBold,
   });
 
-  // Expo Router uses Error Boundaries to catch errors in the navigation tree.
+  // Font failure must not brick the app: typeRoles reference families that
+  // simply won't exist when loading fails, and React Native falls back to its
+  // default face. Log it and keep rendering instead of throwing into the
+  // error boundary.
   useEffect(() => {
-    if (error) throw error;
+    if (error) {
+      console.warn("Font loading failed; rendering with fallback fonts", error);
+    }
   }, [error]);
 
+  // Hide the splash once fonts resolve — or fail, in which case we render
+  // immediately with fallback fonts rather than staying blank.
   useEffect(() => {
-    if (loaded) {
+    if (loaded || error) {
       SplashScreen.hideAsync();
     }
-  }, [loaded]);
+  }, [loaded, error]);
 
   useEffect(() => setupAppStateFocusManager(), []);
 
-  if (!loaded) {
+  // Keep the splash screen up until fonts settle so first paint is never a
+  // half-styled screen; after a failure we render with fallback fonts.
+  if (!loaded && !error) {
     return null;
   }
 

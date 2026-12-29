@@ -8,6 +8,7 @@ import { createDeleteMovieExecutor } from "../delete-movie";
 import { createDeleteSeriesExecutor } from "../delete-series";
 import { createGrabMovieReleaseExecutor } from "../grab-movie-release";
 import { createMovieSearchExecutor } from "../movie-search";
+import { createQueueGrabExecutor } from "../queue-grab";
 import { createQueuePauseOrResumeExecutor } from "../queue-pause-or-resume";
 import { createQueueRemoveExecutor } from "../queue-remove";
 import { configureOpRegistry, getOpExecutor } from "../registry";
@@ -163,6 +164,44 @@ describe("remaining Arr outbox ops", () => {
       blocklist: false,
     });
     expect(radarrRemove).not.toHaveBeenCalled();
+  });
+
+  it("queueGrab execute calls grabQueueItem on the item's service client", async () => {
+    const radarrGrab = jest.fn().mockResolvedValue({});
+    const sonarrGrab = jest.fn().mockResolvedValue({});
+    const executor = createQueueGrabExecutor({
+      radarr: { grabQueueItem: radarrGrab },
+      sonarr: { grabQueueItem: sonarrGrab },
+    });
+    await executor.execute(baseItem("queueGrab", { id: 9 }, "sonarr"), {});
+    expect(sonarrGrab).toHaveBeenCalledWith(9);
+    expect(radarrGrab).not.toHaveBeenCalled();
+  });
+
+  it("queueGrab execute rejects a payload without a numeric id", async () => {
+    const grabQueueItem = jest.fn().mockResolvedValue({});
+    const executor = createQueueGrabExecutor({ radarr: { grabQueueItem } });
+    await expect(
+      executor.execute(baseItem("queueGrab", { id: "not-a-number" }), {}),
+    ).rejects.toThrow("Invalid queueGrab outbox payload");
+    expect(grabQueueItem).not.toHaveBeenCalled();
+  });
+
+  it("queueGrab execute throws when the service client is not configured", async () => {
+    const executor = createQueueGrabExecutor({});
+    await expect(
+      executor.execute(baseItem("queueGrab", { id: 3 }, "radarr"), {}),
+    ).rejects.toThrow("Radarr is not configured.");
+  });
+
+  it("registry routes queueGrab to the radarr client", async () => {
+    const grabQueueItem = jest.fn().mockResolvedValue({});
+    configureOpRegistry({
+      radarr: { grabQueueItem } as never,
+      sonarr: {} as never,
+    });
+    await getOpExecutor("queueGrab").execute(baseItem("queueGrab", { id: 5 }), {});
+    expect(grabQueueItem).toHaveBeenCalledWith(5);
   });
 
   it("registry routes updateMovieMonitored to the radarr client", async () => {

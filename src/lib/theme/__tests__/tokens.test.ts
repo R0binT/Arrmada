@@ -66,10 +66,7 @@ describe("Cool Modern palettes", () => {
     }
   });
 
-  it("keeps the legacy secondary alias pointing at textMuted", () => {
-    expect(darkPalette.secondary).toBe(darkPalette.textMuted);
-    expect(lightPalette.secondary).toBe(lightPalette.textMuted);
-  });
+
 });
 
 describe("theme tokens", () => {

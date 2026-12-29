@@ -5,8 +5,14 @@ import { radii } from "@/lib/theme";
 import { useTheme } from "@/lib/theme/ThemeProvider";
 import { THEME_MODE_IDS, type ThemeMode } from "@/lib/theme/theme-mode";
 import { useUiSize } from "@/lib/UiSizeProvider";
+import { Icon } from "@/ui/Icon";
 import { pressScaleStyle, Surface, Text, useReduceMotion } from "@/ui";
 
+/**
+ * Theme picker — a raised dark card with an identity glyph and a radiogroup of
+ * chips. The selected chip fills with the accent tint, borders in accent, and
+ * carries a checkmark so the current mode reads instantly.
+ */
 export const ThemePreferenceCard = () => {
   const { colors, mode, setMode } = useTheme();
   const { t } = useI18n();
@@ -35,7 +41,10 @@ export const ThemePreferenceCard = () => {
       style={{ gap: space.md, marginBottom: space.md }}
       tone="raised"
     >
-      <Text role="headline">{t("settings.appearance")}</Text>
+      <View style={[styles.headlineRow, { gap: space.sm }]}>
+        <Icon name="color-palette-outline" size={20} tone="accent" />
+        <Text role="headline">{t("settings.appearance")}</Text>
+      </View>
       <View
         accessibilityLabel={t("settings.themeA11y")}
         accessibilityRole="radiogroup"
@@ -55,21 +64,22 @@ export const ThemePreferenceCard = () => {
               accessibilityState={{ selected }}
               onPress={() => void setMode(option)}
               style={({ pressed }) => [
+                styles.chip,
                 {
-                  alignItems: "center",
+                  gap: space.xs,
                   borderColor: selected ? colors.accent : colors.borderStrong,
                   borderRadius: radii.md,
                   borderWidth: 1,
                   backgroundColor: selected
                     ? colors.accentMuted
                     : "transparent",
-                  justifyContent: "center",
                   minHeight: minTouchTarget,
                   paddingHorizontal: space.md,
                 },
                 pressScaleStyle(pressed, reduceMotion),
               ]}
             >
+              {selected ? <Icon name="checkmark" size={14} tone="accent" /> : null}
               <Text role="label" tone={selected ? "accent" : "muted"}>
                 {labelFor(option)}
               </Text>
@@ -80,3 +90,15 @@ export const ThemePreferenceCard = () => {
     </Surface>
   );
 };
+
+const styles = {
+  headlineRow: {
+    alignItems: "center",
+    flexDirection: "row",
+  },
+  chip: {
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "center",
+  },
+} as const;

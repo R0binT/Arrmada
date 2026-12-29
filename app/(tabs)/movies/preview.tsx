@@ -38,8 +38,9 @@ import { useOfflineStatus } from "@/offline/use-offline-status";
 import {
   Button,
   createFadeIn,
-  Surface,
   Text,
+  Toast,
+  type ToastTone,
   useReduceMotion,
 } from "@/ui";
 
@@ -64,6 +65,7 @@ export default function MoviePreviewScreen() {
   const addMutation = useAddMovie();
   const grabMutation = useGrabMovieRelease();
   const [feedback, setFeedback] = useState<string | undefined>();
+  const [feedbackTone, setFeedbackTone] = useState<ToastTone>("neutral");
   const [searchBusy, setSearchBusy] = useState(false);
   const [pendingChoice, setPendingChoice] = useState<
     PendingAudioChoice | undefined
@@ -123,6 +125,16 @@ export default function MoviePreviewScreen() {
     router.back();
   }, []);
 
+  const header = (
+    <View style={[styles.topBar, { marginBottom: scaledSpace.md }]}>
+      <IconButton
+        accessibilityLabel={t("action.back")}
+        icon="←"
+        onPress={handleBack}
+      />
+    </View>
+  );
+
   const handleOpenSettings = useCallback(() => {
     openSettingsServices();
   }, []);
@@ -146,6 +158,7 @@ export default function MoviePreviewScreen() {
         );
       } catch (error) {
         setFeedback(getErrorMessage(error));
+        setFeedbackTone("danger");
         return;
       }
       router.back();
@@ -167,6 +180,7 @@ export default function MoviePreviewScreen() {
     try {
       setSearchBusy(true);
       setFeedback(t("action.adding"));
+      setFeedbackTone("neutral");
       const created = await addMutation.mutateAsync({
         tmdbId: candidate.tmdbId,
         qualityProfileId,
@@ -178,6 +192,7 @@ export default function MoviePreviewScreen() {
       });
       if (isQueuedArrWrite(created)) {
         setFeedback(t("offline.addQueued"));
+        setFeedbackTone("info");
         scheduleBack();
         return;
       }
@@ -190,6 +205,7 @@ export default function MoviePreviewScreen() {
           : undefined;
       if (createdId && radarr) {
         setFeedback(t("action.searching"));
+        setFeedbackTone("neutral");
         const outcome = await startMovieDownloadAfterAdd({
           movieId: createdId,
           getMovieReleases: (movieId) => radarr.getMovieReleases(movieId),
@@ -206,12 +222,14 @@ export default function MoviePreviewScreen() {
           startQueueBurstFromCache(queryClient);
         }
         setFeedback(t("detail.downloadStarted"));
+        setFeedbackTone("success");
         scheduleBack();
         return;
       }
       router.back();
     } catch (error) {
       setFeedback(getErrorMessage(error));
+      setFeedbackTone("danger");
     } finally {
       setSearchBusy(false);
     }
@@ -230,14 +248,7 @@ export default function MoviePreviewScreen() {
 
   if (!Number.isFinite(tmdbId) || tmdbId <= 0) {
     return (
-      <Screen>
-        <View style={[styles.topBar, { marginBottom: scaledSpace.md }]}>
-          <IconButton
-            accessibilityLabel={t("action.back")}
-            icon="←"
-            onPress={handleBack}
-          />
-        </View>
+      <Screen header={header}>
         <ErrorBanner message={t("add.invalidId")} />
       </Screen>
     );
@@ -245,14 +256,7 @@ export default function MoviePreviewScreen() {
 
   if (previewQuery.isLoading && !previewQuery.data) {
     return (
-      <Screen>
-        <View style={[styles.topBar, { marginBottom: scaledSpace.md }]}>
-          <IconButton
-            accessibilityLabel={t("action.back")}
-            icon="←"
-            onPress={handleBack}
-          />
-        </View>
+      <Screen header={header}>
         <View style={styles.loading}>
           <ActivityIndicator color={colors.accent} size="large" />
         </View>
@@ -262,14 +266,7 @@ export default function MoviePreviewScreen() {
 
   if (previewQuery.isError && !previewQuery.data) {
     return (
-      <Screen>
-        <View style={[styles.topBar, { marginBottom: scaledSpace.md }]}>
-          <IconButton
-            accessibilityLabel={t("action.back")}
-            icon="←"
-            onPress={handleBack}
-          />
-        </View>
+      <Screen header={header}>
         <ErrorBanner
           message={getErrorMessage(previewQuery.error)}
           onRetry={() => void previewQuery.refetch()}
@@ -281,14 +278,7 @@ export default function MoviePreviewScreen() {
 
   if (!candidate) {
     return (
-      <Screen>
-        <View style={[styles.topBar, { marginBottom: scaledSpace.md }]}>
-          <IconButton
-            accessibilityLabel={t("action.back")}
-            icon="←"
-            onPress={handleBack}
-          />
-        </View>
+      <Screen header={header}>
         <EmptyState
           message={t("add.tryAnotherTitle")}
           title={t("add.noResults")}
@@ -406,22 +396,11 @@ export default function MoviePreviewScreen() {
       />
 
       {feedback && !searchBusy ? (
-        <Surface
-          radius="md"
-          style={[
-            styles.toast,
-            {
-              bottom: scaledSpace.lg,
-              paddingHorizontal: scaledSpace.md,
-              paddingVertical: scaledSpace.sm,
-            },
-          ]}
-          tone="elevated"
-        >
-          <View accessibilityLiveRegion="polite">
-            <Text role="label">{feedback}</Text>
-          </View>
-        </Surface>
+        <Toast
+          message={feedback}
+          style={[styles.toast, { bottom: scaledSpace.lg }]}
+          tone={feedbackTone}
+        />
       ) : null}
     </Screen>
   );
@@ -441,7 +420,6 @@ const styles = StyleSheet.create({
     alignSelf: "stretch",
   },
   toast: {
-    alignSelf: "center",
     position: "absolute",
   },
 });

@@ -1,11 +1,11 @@
-import { StyleSheet, Text, View } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import type { ServiceHealth } from "@/arr-client";
 import { ArrServiceLogo } from "@/components/ArrServiceLogo";
 import { t } from "@/i18n";
-import { fonts } from "@/lib/theme";
-import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
+import { StatusDot } from "@/ui/StatusDot";
+import { Text } from "@/ui/Text";
 
 type ServiceHealthDotProps = {
   readonly health: ServiceHealth;
@@ -15,6 +15,7 @@ type ServiceHealthDotProps = {
   readonly useLogo?: boolean;
 };
 
+/** Product proper nouns — intentionally not localized. */
 const SERVICE_LABELS: Record<ServiceHealth["service"], string> = {
   radarr: "Radarr",
   sonarr: "Sonarr",
@@ -25,13 +26,11 @@ export const ServiceHealthDot = ({
   showLabel = true,
   useLogo = false,
 }: ServiceHealthDotProps) => {
-  const { colors } = useTheme();
-  const { space, fontSize, scale } = useUiSize();
+  const { space, scale } = useUiSize();
   const statusLabel = health.online ? t("health.online") : t("health.offline");
   const serviceLabel = SERVICE_LABELS[health.service];
-  const dotColor = health.online ? colors.success : colors.secondary;
   const logoSize = Math.round(18 * scale);
-  const dotSize = Math.max(8, Math.round(8 * scale));
+  const statusTone = health.online ? "success" : "danger";
 
   return (
     <View
@@ -41,40 +40,18 @@ export const ServiceHealthDot = ({
       {useLogo ? (
         <ArrServiceLogo service={health.service} size={logoSize} />
       ) : null}
-      <View
-        style={[
-          styles.dot,
-          {
-            backgroundColor: dotColor,
-            borderRadius: dotSize / 2,
-            height: dotSize,
-            width: dotSize,
-          },
-        ]}
-      />
+      <StatusDot pulse tone={statusTone} />
       {showLabel ? (
         useLogo ? (
-          <Text
-            style={[
-              styles.status,
-              { fontSize: fontSize(12) },
-              health.online ? { color: colors.accent } : { color: colors.secondary },
-            ]}
-          >
+          <Text role="caption" style={styles.status} tone={statusTone}>
             {statusLabel}
           </Text>
         ) : (
           <View style={styles.textBlock}>
-            <Text style={[styles.service, { color: colors.text, fontSize: fontSize(14) }]}>
+            <Text role="label" style={styles.service}>
               {serviceLabel}
             </Text>
-            <Text
-              style={[
-                styles.status,
-                { fontSize: fontSize(12) },
-                health.online ? { color: colors.accent } : { color: colors.secondary },
-              ]}
-            >
+            <Text role="caption" style={styles.status} tone={statusTone}>
               {statusLabel}
             </Text>
           </View>
@@ -89,14 +66,9 @@ const styles = StyleSheet.create({
     alignItems: "center",
     flexDirection: "row",
   },
-  dot: {},
   textBlock: {
     gap: 2,
   },
-  service: {
-    fontFamily: fonts.uiMedium,
-  },
-  status: {
-    fontFamily: fonts.ui,
-  },
+  service: {},
+  status: {},
 });

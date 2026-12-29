@@ -16,19 +16,21 @@ type QueueRowProps = {
   readonly item: QueueItem;
   readonly onPause?: () => void;
   readonly onRemove: () => void;
+  /** Re-queue a failed download (Arr "grab"). Only offered when retryable. */
+  readonly onRetry?: () => void;
   readonly onPress?: () => void;
 };
 
-export const QueueRow = ({ item, onPause, onRemove, onPress }: QueueRowProps) => {
+export const QueueRow = ({ item, onPause, onRemove, onRetry, onPress }: QueueRowProps) => {
   const { colors } = useTheme();
   const { space, scale } = useUiSize();
   const downloaded = item.size - item.sizeLeft;
   const percent = Math.round(item.progress * 100);
   const isPaused = item.status === "paused";
   const showPause = item.canPause && onPause !== undefined;
+  const showRetry = item.status === "failed" && item.canGrab && onRetry !== undefined;
   const posterWidth = Math.round(36 * scale);
   const posterHeight = Math.round(54 * scale);
-  const actionSize = Math.round(36 * scale);
 
   return (
     <Surface
@@ -77,7 +79,7 @@ export const QueueRow = ({ item, onPause, onRemove, onPress }: QueueRowProps) =>
               </View>
             )}
           </View>
-          <View style={styles.meta}>
+          <View style={[styles.meta, { gap: space["2xs"] }]}>
             <Text numberOfLines={1} role="label">
               {item.title}
             </Text>
@@ -85,6 +87,15 @@ export const QueueRow = ({ item, onPause, onRemove, onPress }: QueueRowProps) =>
           </View>
         </Pressable>
         <View style={[styles.actions, { gap: space.xs }]}>
+          {showRetry ? (
+            <IconButton
+              accessibilityLabel={t("home.retryNamedA11y", { title: item.title })}
+              icon="↻"
+              iconName="refresh"
+              onPress={onRetry}
+              variant="outline"
+            />
+          ) : null}
           {showPause ? (
             <IconButton
               accessibilityLabel={
@@ -93,8 +104,8 @@ export const QueueRow = ({ item, onPause, onRemove, onPress }: QueueRowProps) =>
                   : t("queue.pauseNamedA11y", { title: item.title })
               }
               icon={isPaused ? "▶" : "❚❚"}
+              iconName={isPaused ? "play" : "pause"}
               onPress={onPause}
-              style={{ minHeight: actionSize, minWidth: actionSize }}
               variant="outline"
             />
           ) : null}
@@ -103,8 +114,8 @@ export const QueueRow = ({ item, onPause, onRemove, onPress }: QueueRowProps) =>
               title: item.title,
             })}
             icon="✕"
+            iconName="close"
             onPress={onRemove}
-            style={{ minHeight: actionSize, minWidth: actionSize }}
           />
         </View>
       </View>
@@ -167,7 +178,6 @@ const styles = StyleSheet.create({
   },
   meta: {
     flex: 1,
-    gap: 4,
     justifyContent: "center",
     minWidth: 0,
   },

@@ -11,6 +11,7 @@ import { useAppUpdate } from "@/features/app-update/use-app-update";
 import { useI18n } from "@/i18n";
 import { openExternalUrl } from "@/lib/open-external-url";
 import { useUiSize } from "@/lib/UiSizeProvider";
+import { Icon } from "@/ui/Icon";
 import { Button, Surface, Text } from "@/ui";
 
 export const AboutCard = () => {
@@ -62,7 +63,10 @@ export const AboutCard = () => {
       style={{ gap: space.md, marginTop: space.md }}
       tone="raised"
     >
-      <Text role="headline">{t("settings.about")}</Text>
+      <View style={[styles.headlineRow, { gap: space.sm }]}>
+        <Icon name="information-outline" size={20} tone="accent" />
+        <Text role="headline">{t("settings.about")}</Text>
+      </View>
       <View style={{ gap: space.xs }}>
         <Text role="body">{t("settings.aboutAppName")}</Text>
         <Text role="body" tone="muted">
@@ -165,3 +169,10 @@ export const AboutCard = () => {
     </Surface>
   );
 };
+
+const styles = {
+  headlineRow: {
+    alignItems: "center",
+    flexDirection: "row",
+  },
+} as const;

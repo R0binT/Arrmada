@@ -12,6 +12,7 @@ import {
     type UpcomingItem,
 } from "@/arr-client";
 import { getConnectionErrorMessage } from "@/features/settings/connection-messages";
+import { startOfMonth } from "@/features/upcoming/calendar-utils";
 import { useArrClients } from "@/hooks/use-arr-clients";
 import { queryKeys } from "@/lib/query-keys";
 
@@ -27,9 +28,6 @@ type UseUpcomingOptions = {
 
 const isServiceError = (error: unknown): boolean =>
   error instanceof ArrHttpError || error instanceof Error;
-
-const startOfMonth = (date: Date): Date =>
-  new Date(date.getFullYear(), date.getMonth(), 1);
 
 export const useUpcoming = (options: UseUpcomingOptions = {}) => {
   const { radarr, sonarr } = useArrClients();
