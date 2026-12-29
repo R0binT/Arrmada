@@ -5,10 +5,15 @@ import { useI18n } from "@/i18n";
 import { radii } from "@/lib/theme";
 import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
+import { Icon } from "@/ui/Icon";
 import { pressScaleStyle, Surface, Text, useReduceMotion } from "@/ui";
 
 const OPTIONS: readonly LanguagePreference[] = ["system", "fr", "en"];
 
+/**
+ * Language picker — same chip radiogroup language as the theme card: identity
+ * glyph on the headline, accent-tinted selected chip with a checkmark.
+ */
 export const LanguagePreferenceCard = () => {
   const { colors } = useTheme();
   const { t, preference, setPreference } = useI18n();
@@ -37,7 +42,10 @@ export const LanguagePreferenceCard = () => {
       style={{ gap: space.md, marginBottom: space.md }}
       tone="raised"
     >
-      <Text role="headline">{t("settings.language")}</Text>
+      <View style={[styles.headlineRow, { gap: space.sm }]}>
+        <Icon name="language" size={20} tone="accent" />
+        <Text role="headline">{t("settings.language")}</Text>
+      </View>
       <View
         accessibilityLabel={t("settings.languageA11y")}
         accessibilityRole="radiogroup"
@@ -57,21 +65,22 @@ export const LanguagePreferenceCard = () => {
               accessibilityState={{ selected }}
               onPress={() => void setPreference(option)}
               style={({ pressed }) => [
+                styles.chip,
                 {
-                  alignItems: "center",
+                  gap: space.xs,
                   borderColor: selected ? colors.accent : colors.borderStrong,
                   borderRadius: radii.md,
                   borderWidth: 1,
                   backgroundColor: selected
                     ? colors.accentMuted
                     : "transparent",
-                  justifyContent: "center",
                   minHeight: minTouchTarget,
                   paddingHorizontal: space.md,
                 },
                 pressScaleStyle(pressed, reduceMotion),
               ]}
             >
+              {selected ? <Icon name="checkmark" size={14} tone="accent" /> : null}
               <Text role="label" tone={selected ? "accent" : "muted"}>
                 {labelFor(option)}
               </Text>
@@ -82,3 +91,15 @@ export const LanguagePreferenceCard = () => {
     </Surface>
   );
 };
+
+const styles = {
+  headlineRow: {
+    alignItems: "center",
+    flexDirection: "row",
+  },
+  chip: {
+    alignItems: "center",
+    flexDirection: "row",
+    justifyContent: "center",
+  },
+} as const;

@@ -8,6 +8,19 @@ const PROGRESS_POLL_MS = 400;
 const defaultSleep = (ms: number): Promise<void> =>
   new Promise((resolve) => setTimeout(resolve, ms));
 
+/**
+ * Best-effort removal of a partially written APK after a download failure, so
+ * a retry never trusts a stale half-file. The optional call keeps this safe
+ * when the platform module (or a test double) omits deleteAsync.
+ */
+const removePartialFile = async (fileUri: string): Promise<void> => {
+  try {
+    await FileSystem.deleteAsync?.(fileUri);
+  } catch {
+    // File already gone or removal unsupported — nothing to clean up.
+  }
+};
+
 /** Injectable seams so tests can drive the progress poll without native modules. */
 type DownloadDeps = {
   readonly getInfoFn?: (fileUri: string) => Promise<FileSystem.FileInfo>;
@@ -59,10 +72,12 @@ export const downloadAndInstallApk = async (input: {
     const download = await FileSystem.downloadAsync(input.apkUrl, fileUri);
     pollingStopped = true;
     if (download.status !== 200) {
+      await removePartialFile(fileUri);
       return { ok: false, kind: "download" };
     }
   } catch {
     pollingStopped = true;
+    await removePartialFile(fileUri);
     return { ok: false, kind: "download" };
   }
   try {
