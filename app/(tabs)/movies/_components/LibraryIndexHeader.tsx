@@ -1,5 +1,5 @@
 import { IconButton, Text } from "@/ui";
-import { StyleSheet, View, type ViewStyle } from "react-native";
+import { StyleSheet, View } from "react-native";
 
 import { useUiSize } from "@/lib/UiSizeProvider";
 

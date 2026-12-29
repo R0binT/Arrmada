@@ -1,4 +1,3 @@
-import { useEffect } from "react";
 import Animated, {
   useAnimatedStyle,
   useSharedValue,
@@ -41,19 +40,15 @@ export const ArrRemoteImage = ({
     props.onLoad?.(event);
   };
 
+  // reduceMotion is read in the style worklet so toggling it mid-session
+  // flips the image to fully opaque without mutating the shared value.
   const animatedStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
+    opacity: reduceMotion ? 1 : opacity.value,
   }));
 
   // Consumer styles are ImageStyle-shaped but only use ViewStyle-compatible
   // keys (size, radius, margin), so they are safe on the wrapper View.
   const wrapperStyle = consumerStyle as StyleProp<ViewStyle>;
-
-  useEffect(() => {
-    if (reduceMotion) {
-      opacity.value = 1;
-    }
-  }, [opacity, reduceMotion]);
 
   return (
     <Animated.View

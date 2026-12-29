@@ -4,10 +4,8 @@ import { useI18n } from "@/i18n";
 import { radii } from "@/lib/theme";
 import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
-import { pressScaleStyle, useReduceMotion } from "@/ui";
+import { pressScaleStyle, useReduceMotion, Text } from "@/ui";
 import { Pressable, ScrollView, StyleSheet } from "react-native";
-
-import { Text } from "@/ui";
 
 type LibraryFilterChipsProps = {
   readonly chips: readonly { readonly key: LibraryFilter; readonly label: string }[];

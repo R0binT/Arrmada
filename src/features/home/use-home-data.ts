@@ -4,9 +4,7 @@ import { useCallback, useEffect, useMemo, useSyncExternalStore } from "react";
 import {
   ArrHttpError,
   type ArrService,
-  type Movie,
   type QueueItem,
-  type Series,
   type ServiceHealth,
 } from "@/arr-client";
 import {
