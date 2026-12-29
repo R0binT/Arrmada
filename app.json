@@ -20,7 +20,7 @@
         "REQUEST_INSTALL_PACKAGES"
       ],
       "adaptiveIcon": {
-        "backgroundColor": "#0B0B0F",
+        "backgroundColor": "#16121E",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -42,13 +42,13 @@
         {
           "image": "./assets/images/splash-icon.png",
           "resizeMode": "contain",
-          "backgroundColor": "#0B0B0F"
+          "backgroundColor": "#16121E"
         }
       ],
       [
         "expo-notifications",
         {
-          "color": "#F5A524",
+          "color": "#8C7CF6",
           "defaultChannel": "telechargements",
           "enableBackgroundRemoteNotifications": false
         }

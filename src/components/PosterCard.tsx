@@ -51,7 +51,7 @@ export const PosterCard = ({
   const badge = cornerBadge?.trim() ?? "";
   const hasBadge = badge.length > 0;
   const badgeHint = hasBadge ? `, ${badge}` : "";
-  const cornerSize = Math.round(22 * scale);
+  const dotSize = Math.round(11 * scale);
 
   return (
     <Pressable
@@ -98,11 +98,13 @@ export const PosterCard = ({
             accessibilityElementsHidden
             importantForAccessibility="no"
             style={[
-              styles.statusCorner,
+              styles.statusDot,
               {
-                borderRightWidth: cornerSize,
-                borderTopColor: cornerColor(colors)[availability],
-                borderTopWidth: cornerSize,
+                backgroundColor: cornerColor(colors)[availability],
+                height: dotSize,
+                left: space.sm,
+                top: space.sm,
+                width: dotSize,
               },
             ]}
           />
@@ -168,13 +170,9 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: "center",
   },
-  statusCorner: {
-    borderRightColor: "transparent",
-    height: 0,
-    left: 0,
+  statusDot: {
+    borderRadius: radii.full,
     position: "absolute",
-    top: 0,
-    width: 0,
   },
   cornerBadge: {
     borderRadius: radii.sm,
