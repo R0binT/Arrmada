@@ -21,8 +21,6 @@ export type Palette = {
   readonly text: string;
   readonly textMuted: string;
   readonly textFaint: string;
-  /** @deprecated Use `textMuted`. Kept as an alias during the migration. */
-  readonly secondary: string;
   readonly accent: string;
   readonly accentMuted: string;
   readonly accentGlow: string;
@@ -54,7 +52,6 @@ export const darkPalette: Palette = {
   text: "#EAF1F6",
   textMuted: "#8795A4",
   textFaint: "#5B6A78",
-  secondary: "#8795A4",
   accent: "#2BD4C6",
   accentMuted: "rgba(43, 212, 198, 0.2)",
   accentGlow: "rgba(43, 212, 198, 0.34)",
@@ -86,7 +83,6 @@ export const lightPalette: Palette = {
   text: "#121A22",
   textMuted: "#5A6B7A",
   textFaint: "#7B8995",
-  secondary: "#5A6B7A",
   accent: "#0B98A6",
   accentMuted: "rgba(11, 152, 166, 0.14)",
   accentGlow: "rgba(11, 152, 166, 0.26)",

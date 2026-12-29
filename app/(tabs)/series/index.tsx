@@ -153,7 +153,7 @@ export default function SeriesScreen() {
         autoCorrect={false}
         onChangeText={setSearch}
         placeholder={t("library.searchPlaceholder")}
-        placeholderTextColor={colors.secondary}
+        placeholderTextColor={colors.textMuted}
         style={searchStyle}
         value={search}
       />

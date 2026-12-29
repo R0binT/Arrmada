@@ -26,12 +26,12 @@ const statusStyle = (colors: Palette): Record<QueueStatus, StatusStyle> => ({
   queued: {
     icon: "◷",
     backgroundColor: colors.surface,
-    textColor: colors.secondary,
+    textColor: colors.textMuted,
   },
   paused: {
     icon: "❚❚",
     backgroundColor: colors.surface,
-    textColor: colors.secondary,
+    textColor: colors.textMuted,
   },
   completed: {
     icon: "✓",
@@ -51,7 +51,7 @@ const statusStyle = (colors: Palette): Record<QueueStatus, StatusStyle> => ({
   unknown: {
     icon: "?",
     backgroundColor: colors.surface,
-    textColor: colors.secondary,
+    textColor: colors.textMuted,
   },
 });
 

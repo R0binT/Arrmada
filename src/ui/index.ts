@@ -2,6 +2,7 @@ export { Surface } from "@/ui/Surface";
 export { Text } from "@/ui/Text";
 export { Button } from "@/ui/Button";
 export { IconButton } from "@/ui/IconButton";
+export { Icon } from "@/ui/Icon";
 export { TextField } from "@/ui/TextField";
 export { Chip } from "@/ui/Chip";
 export { Skeleton } from "@/ui/Skeleton";

@@ -29,7 +29,7 @@ export const ServiceHealthDot = ({
   const { space, fontSize, scale } = useUiSize();
   const statusLabel = health.online ? t("health.online") : t("health.offline");
   const serviceLabel = SERVICE_LABELS[health.service];
-  const dotColor = health.online ? colors.success : colors.secondary;
+  const dotColor = health.online ? colors.success : colors.textMuted;
   const logoSize = Math.round(18 * scale);
   const dotSize = Math.max(8, Math.round(8 * scale));
 
@@ -58,7 +58,7 @@ export const ServiceHealthDot = ({
             style={[
               styles.status,
               { fontSize: fontSize(12) },
-              health.online ? { color: colors.accent } : { color: colors.secondary },
+              health.online ? { color: colors.accent } : { color: colors.textMuted },
             ]}
           >
             {statusLabel}
@@ -72,7 +72,7 @@ export const ServiceHealthDot = ({
               style={[
                 styles.status,
                 { fontSize: fontSize(12) },
-                health.online ? { color: colors.accent } : { color: colors.secondary },
+                health.online ? { color: colors.accent } : { color: colors.textMuted },
               ]}
             >
               {statusLabel}
