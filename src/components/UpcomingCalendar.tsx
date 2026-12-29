@@ -4,6 +4,7 @@ import { Pressable, StyleSheet, View } from "react-native";
 import type { Availability, CalendarEvent } from "@/arr-client";
 import { upcomingDayKey } from "@/arr-client";
 import { UpcomingRow } from "@/components/UpcomingRow";
+import { addMonths, mondayIndex, startOfMonth, toDayKey } from "@/features/upcoming/calendar-utils";
 import { availabilityLabel, getI18nLocale, localeToBcp47, t } from "@/i18n";
 import { radii } from "@/lib/theme";
 import type { Palette } from "@/lib/theme";
@@ -21,24 +22,6 @@ type UpcomingCalendarProps = {
 const WEEKDAY_LABELS = (): readonly string[] =>
   t("calendar.weekdays").split(",");
 const MAX_CHIPS = 2;
-
-const startOfMonth = (date: Date): Date =>
-  new Date(date.getFullYear(), date.getMonth(), 1);
-
-const addMonths = (date: Date, delta: number): Date =>
-  new Date(date.getFullYear(), date.getMonth() + delta, 1);
-
-const toDayKey = (date: Date): string => {
-  const year = date.getFullYear();
-  const month = String(date.getMonth() + 1).padStart(2, "0");
-  const day = String(date.getDate()).padStart(2, "0");
-  return `${year}-${month}-${day}`;
-};
-
-const mondayIndex = (date: Date): number => {
-  const day = date.getDay();
-  return day === 0 ? 6 : day - 1;
-};
 
 const chipBackground = (colors: Palette, availability: Availability): string => {
   switch (availability) {
@@ -154,6 +137,7 @@ export const UpcomingCalendar = ({
         <IconButton
           accessibilityLabel={t("calendar.prevMonthA11y")}
           icon="‹"
+          iconName="chevron-back"
           onPress={() => onMonthChange(addMonths(month, -1))}
           variant="default"
         />
@@ -163,6 +147,7 @@ export const UpcomingCalendar = ({
         <IconButton
           accessibilityLabel={t("calendar.nextMonthA11y")}
           icon="›"
+          iconName="chevron-forward"
           onPress={() => onMonthChange(addMonths(month, 1))}
           variant="default"
         />

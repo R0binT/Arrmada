@@ -6,7 +6,7 @@ import { useI18n } from "@/i18n";
 import { elevation, radii } from "@/lib/theme";
 import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
-import { pressScaleStyle, Text, useReduceMotion } from "@/ui";
+import { Gradient, heroScrim, pressScaleStyle, Text, useReduceMotion } from "@/ui";
 
 export type HeroBannerKind = "download" | "movie" | "series";
 
@@ -21,15 +21,27 @@ type HeroBannerProps = {
   readonly layout?: "cinema" | "card";
 };
 
+/**
+ * Gradient scrim instead of stacked translucent views: one smooth fade into
+ * bg for legibility, plus an accent wash rising from the bottom edge.
+ */
 const HeroGradientOverlay = () => {
   const { colors } = useTheme();
   return (
     <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <View style={[styles.overlayStep, styles.overlayTop, { backgroundColor: colors.bg }]} />
-      <View style={[styles.overlayStep, styles.overlayMid, { backgroundColor: colors.overlay }]} />
-      <View style={[styles.overlayStep, styles.overlayLow, { backgroundColor: colors.bg }]} />
-      <View style={[styles.overlayStep, styles.overlayBottom, { backgroundColor: colors.bg }]} />
-      <View style={[styles.accentWash, { backgroundColor: colors.accentGlow }]} />
+      <Gradient {...heroScrim(colors)} style={StyleSheet.absoluteFill} />
+      <Gradient
+        colors={["transparent", colors.accentGlow]}
+        direction="vertical"
+        style={{
+          bottom: 0,
+          left: 0,
+          opacity: 0.5,
+          position: "absolute",
+          right: 0,
+          top: "55%",
+        }}
+      />
     </View>
   );
 };
@@ -48,7 +60,8 @@ export const HeroBanner = ({
   const { space, scale } = useUiSize();
   const reduceMotion = useReduceMotion();
   const hasProgress = progress !== undefined && progress > 0;
-  const bannerMinHeight = Math.round((layout === "cinema" ? 180 : 160) * scale);
+  // Display font (Fraunces) needs more vertical room than the old title role.
+  const bannerMinHeight = Math.round((layout === "cinema" ? 224 : 192) * scale);
   const ctaLabel =
     kind === "download"
       ? t("home.ctaQueue")
@@ -86,7 +99,7 @@ export const HeroBanner = ({
       <View
         style={{
           flex: 1,
-          gap: space.xs,
+          gap: space.sm,
           justifyContent: "flex-end",
           minHeight: bannerMinHeight,
           paddingHorizontal: space.lg,
@@ -94,40 +107,33 @@ export const HeroBanner = ({
           paddingTop: space.md,
         }}
       >
-        <Text
-          role="caption"
-          style={styles.eyebrow}
-          tone="accent"
-        >
+        <Text role="caption" style={styles.eyebrow} tone="accent">
           {reasonLabel}
         </Text>
-        <Text
-          role="title"
-          style={[styles.heroTitle, { textShadowColor: colors.bg }]}
-        >
+        <Text role="display" style={[styles.heroTitle, { textShadowColor: colors.bg }]}>
           {title}
         </Text>
         <Text role="body" tone="muted">
           {subtitle}
         </Text>
         {hasProgress ? (
-          <View style={{ marginTop: space.xs, maxWidth: 220 }}>
+          <View style={{ maxWidth: 220 }}>
             <ProgressBar progress={progress} height={4} />
           </View>
         ) : null}
         <View
           style={[
             styles.cta,
+            elevation.glowAccent,
             {
-              backgroundColor: colors.accentMuted,
-              borderColor: colors.accent,
+              backgroundColor: colors.accent,
               marginTop: space.xs,
               paddingHorizontal: space.md,
-              paddingVertical: space.xs,
+              paddingVertical: space.sm,
             },
           ]}
         >
-          <Text role="caption" style={{ color: colors.accent }}>
+          <Text role="caption" style={{ color: colors.bg }}>
             {ctaLabel}
           </Text>
         </View>
@@ -147,36 +153,6 @@ const styles = StyleSheet.create({
   card: {
     borderRadius: radii.xl,
   },
-  overlayStep: {
-    ...StyleSheet.absoluteFill,
-    left: 0,
-    right: 0,
-  },
-  overlayTop: {
-    height: "28%",
-    opacity: 0.35,
-    top: 0,
-  },
-  overlayMid: {
-    height: "40%",
-    opacity: 0.55,
-    top: "35%",
-  },
-  overlayLow: {
-    height: "45%",
-    opacity: 0.75,
-    top: "55%",
-  },
-  overlayBottom: {
-    height: "28%",
-    opacity: 0.92,
-    top: "72%",
-  },
-  accentWash: {
-    ...StyleSheet.absoluteFill,
-    opacity: 0.22,
-    top: "70%",
-  },
   eyebrow: {
     letterSpacing: 2,
     textTransform: "uppercase",
@@ -190,7 +166,6 @@ const styles = StyleSheet.create({
     alignItems: "center",
     alignSelf: "flex-start",
     borderRadius: radii.full,
-    borderWidth: 1,
     justifyContent: "center",
   },
 });

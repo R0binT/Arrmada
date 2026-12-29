@@ -14,17 +14,21 @@ import type { CalendarEvent, UpcomingItem } from "@/arr-client";
 import {
   EmptyState,
   ErrorBanner,
+  IconButton,
   Screen,
   UpcomingCalendar,
   UpcomingRow,
 } from "@/components";
 import { openSettingsServices } from "@/features/settings/open-settings";
+import { startOfMonth } from "@/features/upcoming/calendar-utils";
 import {
   loadUpcomingViewMode,
   saveUpcomingViewMode,
   type UpcomingViewMode,
 } from "@/features/upcoming/upcoming-view-preference";
 import { useUpcoming } from "@/features/upcoming/use-upcoming";
+import { isDeviceOffline } from "@/offline/should-enqueue-arr-write";
+import { useOfflineStatus } from "@/offline/use-offline-status";
 import { useI18n } from "@/i18n";
 import { radii } from "@/lib/theme";
 import { useTheme } from "@/lib/theme/ThemeProvider";
@@ -37,14 +41,13 @@ import {
   useReduceMotion,
 } from "@/ui";
 
-const startOfMonth = (date: Date): Date =>
-  new Date(date.getFullYear(), date.getMonth(), 1);
-
 export default function UpcomingScreen() {
   const { colors } = useTheme();
   const { t } = useI18n();
   const { space: scaledSpace, minTouchTarget: touchTarget } = useUiSize();
   const reduceMotion = useReduceMotion();
+  const offlineStatus = useOfflineStatus();
+  const deviceOffline = isDeviceOffline(offlineStatus);
   const [viewMode, setViewMode] = useState<UpcomingViewMode>("list");
   const [visibleMonth, setVisibleMonth] = useState(() =>
     startOfMonth(new Date()),
@@ -108,7 +111,7 @@ export default function UpcomingScreen() {
         style={({ pressed }) => [
           styles.toggleButton,
           {
-            minHeight: touchTarget - 8,
+            minHeight: touchTarget,
             paddingHorizontal: scaledSpace.md,
           },
           selected ? { backgroundColor: colors.accentMuted } : null,
@@ -122,41 +125,53 @@ export default function UpcomingScreen() {
     );
   };
 
-  return (
-    <Screen>
-      <View
-        style={[
-          styles.header,
-          { gap: scaledSpace.md, marginBottom: scaledSpace.md },
-        ]}
+  const header = (
+    <View style={[styles.header, { gap: scaledSpace.md }]}>
+      <Text numberOfLines={1} role="title" style={{ flex: 1 }}>
+        {t("upcoming.title")}
+      </Text>
+      <Surface
+        radius="md"
+        style={[styles.toggle, { padding: scaledSpace["2xs"] }]}
+        tone="base"
       >
-        <Text role="title">{t("upcoming.title")}</Text>
-        <Surface
-          radius="md"
-          style={[styles.toggle, { padding: 4 }]}
-          tone="base"
-        >
-          {renderToggle("list", t("upcoming.list"), t("upcoming.listA11y"))}
-          {renderToggle(
-            "calendar",
-            t("upcoming.calendar"),
-            t("upcoming.calendarA11y"),
-          )}
-        </Surface>
-      </View>
+        {renderToggle("list", t("upcoming.list"), t("upcoming.listA11y"))}
+        {renderToggle(
+          "calendar",
+          t("upcoming.calendar"),
+          t("upcoming.calendarA11y"),
+        )}
+      </Surface>
+      <IconButton
+        accessibilityLabel={t("action.settings")}
+        icon="⚙"
+        iconName="cog"
+        onPress={handleOpenSettings}
+        variant="outline"
+      />
+    </View>
+  );
 
-      {upcoming.networkErrors.map((entry) => (
-        <View
-          key={entry.service}
-          style={{ marginBottom: scaledSpace.md }}
-        >
-          <ErrorBanner
-            message={entry.message}
-            onRetry={() => upcoming.refetchService(entry.service)}
-            onSettings={handleOpenSettings}
-          />
+  return (
+    <Screen header={header}>
+      {deviceOffline ? (
+        <View style={{ marginBottom: scaledSpace.md }}>
+          <ErrorBanner message={t("offline.deviceOffline")} />
         </View>
-      ))}
+      ) : (
+        upcoming.networkErrors.map((entry) => (
+          <View
+            key={entry.service}
+            style={{ marginBottom: scaledSpace.md }}
+          >
+            <ErrorBanner
+              message={entry.message}
+              onRetry={() => upcoming.refetchService(entry.service)}
+              onSettings={handleOpenSettings}
+            />
+          </View>
+        ))
+      )}
 
       {upcoming.isLoading ? (
         <View style={styles.loading}>
@@ -199,7 +214,10 @@ export default function UpcomingScreen() {
 }
 
 const styles = StyleSheet.create({
-  header: {},
+  header: {
+    alignItems: "center",
+    flexDirection: "row",
+  },
   toggle: {
     alignSelf: "flex-start",
     flexDirection: "row",

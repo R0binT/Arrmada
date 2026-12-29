@@ -5,7 +5,7 @@ import Animated from "react-native-reanimated";
 
 import { useI18n } from "@/i18n";
 import { useUiSize } from "@/lib/UiSizeProvider";
-import { createFadeSlideUp, pressScaleStyle, Text, useReduceMotion } from "@/ui";
+import { createFadeSlideUp, Icon, pressScaleStyle, Text, useReduceMotion } from "@/ui";
 
 type PosterRowProps = {
   readonly title: string;
@@ -38,9 +38,12 @@ export const PosterRow = ({ title, children, onSeeAll }: PosterRowProps) => {
         {title}
       </Text>
       {onSeeAll ? (
-        <Text role="label" tone="accent">
-          {t("action.seeAll")}
-        </Text>
+        <View style={{ alignItems: "center", flexDirection: "row", gap: space.xs }}>
+          <Text role="label" tone="accent">
+            {t("action.seeAll")}
+          </Text>
+          <Icon name="chevron-forward" tone="accent" />
+        </View>
       ) : null}
     </>
   );
