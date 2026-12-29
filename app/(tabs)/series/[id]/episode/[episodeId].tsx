@@ -33,7 +33,6 @@ import {
   useUpdateEpisodeMonitored,
 } from "@/features/series/use-series";
 import { useArrClients } from "@/hooks/use-arr-clients";
-import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
 import {
   Button,
@@ -41,11 +40,12 @@ import {
   createFadeSlideUp,
   Surface,
   Text,
+  Toast,
+  type ToastTone,
   useReduceMotion,
 } from "@/ui";
 
 export default function EpisodeDetailScreen() {
-  const { colors } = useTheme();
   const { space: scaledSpace } = useUiSize();
   const reduceMotion = useReduceMotion();
   const { id: idParam, episodeId: episodeIdParam } = useLocalSearchParams<{
@@ -62,6 +62,7 @@ export default function EpisodeDetailScreen() {
   const monitoredMutation = useUpdateEpisodeMonitored();
   const deleteFileMutation = useDeleteEpisodeFile();
   const [toast, setToast] = useState<string | undefined>();
+  const [toastTone, setToastTone] = useState<ToastTone>("neutral");
   const [downloadBusy, setDownloadBusy] = useState(false);
   const [pickerVisible, setPickerVisible] = useState(false);
   const [pickerReleases, setPickerReleases] = useState<ReleaseOffer[]>([]);
@@ -92,6 +93,21 @@ export default function EpisodeDetailScreen() {
     openSettingsServices();
   }, []);
 
+  const showToast = useCallback((message: string, tone: ToastTone) => {
+    setToast(message);
+    setToastTone(tone);
+  }, []);
+
+  const header = (
+    <View style={[styles.topBar, { marginBottom: scaledSpace.md }]}>
+      <IconButton
+        accessibilityLabel={t("action.back")}
+        icon="←"
+        onPress={handleBack}
+      />
+    </View>
+  );
+
   const openPicker = useCallback((releases: readonly ReleaseOffer[]) => {
     setPickerReleases([...releases]);
     setPickerError(undefined);
@@ -100,11 +116,11 @@ export default function EpisodeDetailScreen() {
 
   const handleDownload = useCallback(async () => {
     if (!sonarr) {
-      setToast(t("detail.sonarrMissing"));
+      showToast(t("detail.sonarrMissing"), "warning");
       return;
     }
     if (!episode) {
-      setToast(t("detail.episodeMissing"));
+      showToast(t("detail.episodeMissing"), "warning");
       return;
     }
     setDownloadBusy(true);
@@ -115,16 +131,16 @@ export default function EpisodeDetailScreen() {
         grab: (release) => grabMutation.mutateAsync(release),
       });
       if (outcome.type === "empty") {
-        setToast(t("detail.noRelease"));
+        showToast(t("detail.noRelease"), "info");
         return;
       }
       if (outcome.type === "needPick") {
         openPicker(outcome.releases);
         return;
       }
-      setToast(t("detail.downloadStarted"));
+      showToast(t("detail.downloadStarted"), "success");
     } catch (error) {
-      setToast(getErrorMessage(error));
+      showToast(getErrorMessage(error), "danger");
     } finally {
       setDownloadBusy(false);
     }
@@ -132,11 +148,11 @@ export default function EpisodeDetailScreen() {
 
   const handleChooseFile = useCallback(async () => {
     if (!sonarr) {
-      setToast(t("detail.sonarrMissing"));
+      showToast(t("detail.sonarrMissing"), "warning");
       return;
     }
     if (!episode) {
-      setToast(t("detail.episodeMissing"));
+      showToast(t("detail.episodeMissing"), "warning");
       return;
     }
     setPickerVisible(true);
@@ -158,9 +174,9 @@ export default function EpisodeDetailScreen() {
       try {
         await grabMutation.mutateAsync(release);
         setPickerVisible(false);
-        setToast(t("detail.downloadStarted"));
+        showToast(t("detail.downloadStarted"), "success");
       } catch (error) {
-        setToast(getErrorMessage(error));
+        showToast(getErrorMessage(error), "danger");
       } finally {
         setGrabbingGuid(undefined);
       }
@@ -176,9 +192,12 @@ export default function EpisodeDetailScreen() {
           episodeId,
           monitored: nextMonitored,
         });
-        setToast(nextMonitored ? t("detail.suiviOn") : t("detail.suiviOff"));
+        showToast(
+          nextMonitored ? t("detail.suiviOn") : t("detail.suiviOff"),
+          "neutral",
+        );
       } catch (error) {
-        setToast(getErrorMessage(error));
+        showToast(getErrorMessage(error), "danger");
       }
     },
     [episodeId, monitoredMutation, seriesId],
@@ -206,9 +225,9 @@ export default function EpisodeDetailScreen() {
                   seriesId,
                   episodeFileId: fileId,
                 });
-                setToast(t("detail.deleteEpisodeFileDone"));
+                showToast(t("detail.deleteEpisodeFileDone"), "success");
               } catch (error) {
-                setToast(getErrorMessage(error));
+                showToast(getErrorMessage(error), "danger");
               }
             })();
           },
@@ -224,14 +243,7 @@ export default function EpisodeDetailScreen() {
     episodeId <= 0
   ) {
     return (
-      <Screen>
-        <View style={{ marginBottom: scaledSpace.md }}>
-          <IconButton
-            accessibilityLabel={t("action.back")}
-            icon="←"
-            onPress={handleBack}
-          />
-        </View>
+      <Screen header={header}>
         <ErrorBanner
           message={
             !Number.isFinite(seriesId) || seriesId <= 0
@@ -259,14 +271,7 @@ export default function EpisodeDetailScreen() {
 
   if (!seriesQuery.data) {
     return (
-      <Screen>
-        <View style={{ marginBottom: scaledSpace.md }}>
-          <IconButton
-            accessibilityLabel={t("action.back")}
-            icon="←"
-            onPress={handleBack}
-          />
-        </View>
+      <Screen header={header}>
         <ErrorBanner
           message={getErrorMessage(seriesQuery.error)}
           onRetry={() => void seriesQuery.refetch()}
@@ -278,14 +283,7 @@ export default function EpisodeDetailScreen() {
 
   if (!seasonsQuery.data) {
     return (
-      <Screen>
-        <View style={{ marginBottom: scaledSpace.md }}>
-          <IconButton
-            accessibilityLabel={t("action.back")}
-            icon="←"
-            onPress={handleBack}
-          />
-        </View>
+      <Screen header={header}>
         <ErrorBanner
           message={getErrorMessage(seasonsQuery.error)}
           onRetry={() => void seasonsQuery.refetch()}
@@ -297,14 +295,7 @@ export default function EpisodeDetailScreen() {
 
   if (!episode) {
     return (
-      <Screen>
-        <View style={{ marginBottom: scaledSpace.md }}>
-          <IconButton
-            accessibilityLabel={t("action.back")}
-            icon="←"
-            onPress={handleBack}
-          />
-        </View>
+      <Screen header={header}>
         <ErrorBanner
           message={t("detail.episodeMissing")}
           onRetry={() => void seasonsQuery.refetch()}
@@ -466,21 +457,11 @@ export default function EpisodeDetailScreen() {
       </Animated.View>
 
       {toast ? (
-        <View
-          pointerEvents="none"
-          style={[
-            styles.toast,
-            {
-              backgroundColor: colors.surfaceRaised,
-              bottom: scaledSpace.lg,
-              borderRadius: 12,
-              paddingHorizontal: scaledSpace.md,
-              paddingVertical: scaledSpace.sm,
-            },
-          ]}
-        >
-          <Text role="caption">{toast}</Text>
-        </View>
+        <Toast
+          message={toast}
+          style={[styles.toast, { bottom: scaledSpace.lg }]}
+          tone={toastTone}
+        />
       ) : null}
 
       <ReleasePickerSheet
@@ -511,8 +492,11 @@ const styles = StyleSheet.create({
   fullWidthButton: {
     alignSelf: "stretch",
   },
+  topBar: {
+    alignItems: "center",
+    flexDirection: "row",
+  },
   toast: {
-    alignSelf: "center",
     position: "absolute",
   },
 });

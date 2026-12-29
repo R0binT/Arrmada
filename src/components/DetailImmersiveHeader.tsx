@@ -7,7 +7,7 @@ import { IconButton } from "@/components/IconButton";
 import { elevation, radii } from "@/lib/theme";
 import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
-import { Skeleton, Text } from "@/ui";
+import { Gradient, heroScrim, Skeleton, Text } from "@/ui";
 
 type DetailImmersiveHeaderProps = {
   readonly title: string;
@@ -17,18 +17,6 @@ type DetailImmersiveHeaderProps = {
   readonly meta: ReactNode;
   readonly subtitle?: ReactNode;
   readonly actions?: ReactNode;
-};
-
-const DetailGradientOverlay = () => {
-  const { colors } = useTheme();
-  return (
-    <View pointerEvents="none" style={StyleSheet.absoluteFill}>
-      <View style={[styles.overlayStep, styles.overlayTop, { backgroundColor: colors.bg }]} />
-      <View style={[styles.overlayStep, styles.overlayMid, { backgroundColor: colors.overlay }]} />
-      <View style={[styles.overlayStep, styles.overlayLow, { backgroundColor: colors.bg }]} />
-      <View style={[styles.overlayStep, styles.overlayFloor, { backgroundColor: colors.bg }]} />
-    </View>
-  );
 };
 
 export const DetailImmersiveHeader = ({
@@ -67,7 +55,10 @@ export const DetailImmersiveHeader = ({
         ) : (
           <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.surfaceRaised }]} />
         )}
-        <DetailGradientOverlay />
+        <Gradient
+          {...heroScrim(colors)}
+          style={[StyleSheet.absoluteFill, { pointerEvents: "none" }]}
+        />
         <View
           style={{
             left: space.md,
@@ -125,7 +116,7 @@ export const DetailImmersiveHeader = ({
               </View>
             ) : null}
             <View style={{ flex: 1, gap: space.xs, paddingBottom: space.xs }}>
-              <Text numberOfLines={2} role="title" style={[styles.title, { textShadowColor: colors.bg }]}>
+              <Text numberOfLines={2} role="display" style={[styles.title, { textShadowColor: colors.bg }]}>
                 {title}
               </Text>
               {subtitle}
@@ -191,31 +182,6 @@ export const DetailLoadingSkeleton = ({
 };
 
 const styles = StyleSheet.create({
-  overlayStep: {
-    ...StyleSheet.absoluteFill,
-    left: 0,
-    right: 0,
-  },
-  overlayTop: {
-    height: "32%",
-    opacity: 0.45,
-    top: 0,
-  },
-  overlayMid: {
-    height: "40%",
-    opacity: 0.45,
-    top: "28%",
-  },
-  overlayLow: {
-    height: "48%",
-    opacity: 0.82,
-    top: "48%",
-  },
-  overlayFloor: {
-    height: "28%",
-    opacity: 0.96,
-    top: "78%",
-  },
   backdrop: {
     transform: [{ scale: 1.1 }],
   },

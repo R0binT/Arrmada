@@ -14,7 +14,6 @@ import {
   AudioChoiceSheet,
   EmptyState,
   ErrorBanner,
-  IconButton,
   LookupStatusBadge,
   MediaQuickSheet,
   Screen,
@@ -50,8 +49,11 @@ import {
   Surface,
   Text,
   TextField,
+  Toast,
+  type ToastTone,
   useReduceMotion,
 } from "@/ui";
+import { SubPageHeader } from "./_components/SubPageHeader";
 
 export default function AddMovieScreen() {
   const { colors } = useTheme();
@@ -63,6 +65,7 @@ export default function AddMovieScreen() {
   const [term, setTerm] = useState("");
   const [selected, setSelected] = useState<MovieCandidate | undefined>();
   const [feedback, setFeedback] = useState<string | undefined>();
+  const [feedbackTone, setFeedbackTone] = useState<ToastTone>("neutral");
   const [searchBusy, setSearchBusy] = useState(false);
   const [pendingChoice, setPendingChoice] = useState<
     PendingAudioChoice | undefined
@@ -134,8 +137,10 @@ export default function AddMovieScreen() {
           grabMutation.mutateAsync(release),
         );
         setFeedback(t("detail.downloadStarted"));
+        setFeedbackTone("success");
       } catch (error) {
         setFeedback(getErrorMessage(error));
+        setFeedbackTone("danger");
       }
     },
     [grabMutation, pendingChoice, t],
@@ -155,6 +160,7 @@ export default function AddMovieScreen() {
     try {
       setSearchBusy(true);
       setFeedback(t("action.adding"));
+      setFeedbackTone("neutral");
       const created = await addMutation.mutateAsync({
         tmdbId: selected.tmdbId,
         qualityProfileId,
@@ -168,6 +174,7 @@ export default function AddMovieScreen() {
       if (isQueuedArrWrite(created)) {
         setSelected(undefined);
         setFeedback(t("offline.addQueued"));
+        setFeedbackTone("info");
         return;
       }
       const createdId =
@@ -179,6 +186,7 @@ export default function AddMovieScreen() {
           : undefined;
       if (createdId && radarr) {
         setFeedback(t("action.searching"));
+        setFeedbackTone("neutral");
         const outcome = await startMovieDownloadAfterAdd({
           movieId: createdId,
           getMovieReleases: (movieId) => radarr.getMovieReleases(movieId),
@@ -196,12 +204,15 @@ export default function AddMovieScreen() {
           startQueueBurstFromCache(queryClient);
         }
         setFeedback(t("detail.downloadStarted"));
+        setFeedbackTone("success");
         return;
       }
       setSelected(undefined);
       setFeedback(t("add.movieAdded", { title: selected.title }));
+      setFeedbackTone("success");
     } catch (error) {
       setFeedback(getErrorMessage(error));
+      setFeedbackTone("danger");
     } finally {
       setSearchBusy(false);
     }
@@ -220,18 +231,6 @@ export default function AddMovieScreen() {
 
   const listHeader = (
     <>
-      <View style={[styles.header, { marginBottom: scaledSpace.md }]}>
-        <IconButton
-          accessibilityLabel={t("action.back")}
-          icon="←"
-          onPress={handleBack}
-        />
-        <Text role="title" style={styles.headerTitle}>
-          {t("add.movieTitle")}
-        </Text>
-        <View style={{ width: minTouchTarget }} />
-      </View>
-
       <TextField
         accessibilityLabel={t("library.addMovieA11y")}
         autoCapitalize="none"
@@ -309,7 +308,15 @@ export default function AddMovieScreen() {
   }, [lookupQuery]);
 
   return (
-    <Screen>
+    <Screen
+      header={
+        <SubPageHeader
+          backLabel={t("action.back")}
+          onBack={handleBack}
+          title={t("add.movieTitle")}
+        />
+      }
+    >
       <FlatList
         contentContainerStyle={[
           styles.results,
@@ -460,22 +467,11 @@ export default function AddMovieScreen() {
       />
 
       {feedback && !searchBusy ? (
-        <Surface
-          radius="md"
-          style={[
-            styles.toast,
-            {
-              bottom: scaledSpace.lg,
-              paddingHorizontal: scaledSpace.lg,
-              paddingVertical: scaledSpace.md,
-            },
-          ]}
-          tone="elevated"
-        >
-          <View accessibilityLiveRegion="polite">
-            <Text role="label">{feedback}</Text>
-          </View>
-        </Surface>
+        <Toast
+          message={feedback}
+          style={[styles.toast, { bottom: scaledSpace.lg }]}
+          tone={feedbackTone}
+        />
       ) : null}
 
       <AudioChoiceSheet
@@ -495,14 +491,7 @@ const styles = StyleSheet.create({
   list: {
     flex: 1,
   },
-  header: {
-    alignItems: "center",
-    flexDirection: "row",
-  },
-  headerTitle: {
-    flex: 1,
-    textAlign: "center",
-  },
+
   loading: {
     alignItems: "center",
   },
@@ -534,7 +523,6 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   toast: {
-    alignSelf: "center",
     position: "absolute",
   },
 });

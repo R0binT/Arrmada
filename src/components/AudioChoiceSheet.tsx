@@ -1,18 +1,8 @@
-import { useEffect, useRef } from "react";
-import { Animated, Modal, Pressable, StyleSheet, View } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { StyleSheet, View } from "react-native";
 
 import { useI18n } from "@/i18n";
-import { radii } from "@/lib/theme";
-import { useTheme } from "@/lib/theme/ThemeProvider";
 import { useUiSize } from "@/lib/UiSizeProvider";
-import { Button } from "@/ui/Button";
-import {
-  sheetDismissDuration,
-  sheetPresentDuration,
-} from "@/ui/motion/presets";
-import { useReduceMotion } from "@/ui/motion/use-reduce-motion";
-import { Text } from "@/ui/Text";
+import { Button, Sheet, Text } from "@/ui";
 
 export type AudioChoiceSheetProps = {
   readonly visible: boolean;
@@ -22,6 +12,11 @@ export type AudioChoiceSheetProps = {
   readonly onDismiss: () => void;
 };
 
+/**
+ * Audio choice sheet (VF / VO) — built on the shared `Sheet` primitive, which
+ * owns the scrim, slide-up animation, drag-to-dismiss and reduce-motion
+ * handling. This component only composes the copy and the choices.
+ */
 export const AudioChoiceSheet = ({
   visible,
   qualityName,
@@ -29,127 +24,43 @@ export const AudioChoiceSheet = ({
   onChooseVo,
   onDismiss,
 }: AudioChoiceSheetProps) => {
-  const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
   const { t } = useI18n();
   const { space } = useUiSize();
-  const reduceMotion = useReduceMotion();
-  const scrimOpacity = useRef(new Animated.Value(0)).current;
-  const sheetOpacity = useRef(new Animated.Value(0)).current;
-
-  useEffect(() => {
-    if (!visible) {
-      scrimOpacity.setValue(0);
-      sheetOpacity.setValue(0);
-      return;
-    }
-
-    const presentDuration = sheetPresentDuration(reduceMotion);
-    Animated.parallel([
-      Animated.timing(scrimOpacity, {
-        toValue: 1,
-        duration: presentDuration,
-        useNativeDriver: true,
-      }),
-      Animated.timing(sheetOpacity, {
-        toValue: 1,
-        duration: presentDuration,
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, [reduceMotion, scrimOpacity, sheetOpacity, visible]);
-
-  const handleDismiss = () => {
-    const dismissDuration = sheetDismissDuration(reduceMotion);
-    Animated.parallel([
-      Animated.timing(scrimOpacity, {
-        toValue: 0,
-        duration: dismissDuration,
-        useNativeDriver: true,
-      }),
-      Animated.timing(sheetOpacity, {
-        toValue: 0,
-        duration: dismissDuration,
-        useNativeDriver: true,
-      }),
-    ]).start(({ finished }) => {
-      if (finished) {
-        onDismiss();
-      }
-    });
-  };
 
   return (
-    <Modal
-      animationType="none"
-      onRequestClose={handleDismiss}
-      transparent
+    <Sheet
+      onRequestDismiss={onDismiss}
+      title={t("audio.title")}
       visible={visible}
     >
-      <View style={styles.root}>
-        <Animated.View
-          style={[StyleSheet.absoluteFill, { opacity: scrimOpacity }]}
+      <View style={{ gap: space.sm }}>
+        <Text role="body" tone="muted">
+          {t("audio.body", { quality: qualityName })}
+        </Text>
+        <Button
+          accessibilityLabel={t("audio.vfA11y")}
+          onPress={onChooseVf}
+          style={styles.fullWidth}
         >
-          <Pressable
-            accessibilityLabel={t("audio.closeA11y")}
-            accessibilityRole="button"
-            onPress={handleDismiss}
-            style={[styles.scrim, { backgroundColor: colors.scrim }]}
-          />
-        </Animated.View>
-        <Animated.View
-          style={[
-            styles.sheet,
-            {
-              backgroundColor: colors.surface,
-              gap: space.sm,
-              opacity: sheetOpacity,
-              paddingBottom: Math.max(insets.bottom, space.md),
-              paddingHorizontal: space.lg,
-              paddingTop: space.lg,
-            },
-          ]}
+          VF
+        </Button>
+        <Button
+          accessibilityLabel={t("audio.voA11y")}
+          onPress={onChooseVo}
+          style={styles.fullWidth}
+          variant="secondary"
         >
-          <Text role="title">{t("audio.title")}</Text>
-          <Text role="body" style={{ marginBottom: space.sm }} tone="muted">
-            {t("audio.body", { quality: qualityName })}
-          </Text>
-          <Button
-            accessibilityLabel={t("audio.vfA11y")}
-            onPress={onChooseVf}
-            style={styles.fullWidth}
-          >
-            VF
-          </Button>
-          <Button
-            accessibilityLabel={t("audio.voA11y")}
-            onPress={onChooseVo}
-            style={styles.fullWidth}
-            variant="secondary"
-          >
-            VO
-          </Button>
-          <Button onPress={handleDismiss} style={styles.fullWidth} variant="ghost">
-            {t("action.cancel")}
-          </Button>
-        </Animated.View>
+          VO
+        </Button>
+        <Button onPress={onDismiss} style={styles.fullWidth} variant="ghost">
+          {t("action.cancel")}
+        </Button>
       </View>
-    </Modal>
+    </Sheet>
   );
 };
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-    justifyContent: "flex-end",
-  },
-  scrim: {
-    ...StyleSheet.absoluteFill,
-  },
-  sheet: {
-    borderTopLeftRadius: radii.lg,
-    borderTopRightRadius: radii.lg,
-  },
   fullWidth: {
     alignSelf: "stretch",
   },
