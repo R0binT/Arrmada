@@ -1,5 +1,12 @@
 /** French UI catalog — source of truth for MessageKey. */
-export const frMessages = {
+import { coreFr } from "./fragments/core-fr";
+import { quickFr } from "./fragments/quick-fr";
+import { moviesFr } from "./fragments/movies-fr";
+import { homeFr } from "./fragments/home-fr";
+import { settingsFr } from "./fragments/settings-fr";
+import { shellFr } from "./fragments/shell-fr";
+
+const frBase = {
   // Tabs
   "tabs.home": "Accueil",
   "tabs.movies": "Films",
@@ -408,4 +415,15 @@ export const frMessages = {
   "units.hours": "{{n}} h",
   "units.days": "{{n}} j",
   "units.daysHours": "{{d}} j {{h}} h",
+};
+
+/** Merged catalog: base keys + per-area fragments (single owner per fragment). */
+export const frMessages = {
+  ...frBase,
+  ...coreFr,
+  ...quickFr,
+  ...moviesFr,
+  ...homeFr,
+  ...settingsFr,
+  ...shellFr,
 } as const;

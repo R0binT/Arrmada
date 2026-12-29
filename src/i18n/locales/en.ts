@@ -1,7 +1,13 @@
 import type { MessageKey } from "@/i18n/message-key";
+import { coreEn } from "./fragments/core-en";
+import { quickEn } from "./fragments/quick-en";
+import { moviesEn } from "./fragments/movies-en";
+import { homeEn } from "./fragments/home-en";
+import { settingsEn } from "./fragments/settings-en";
+import { shellEn } from "./fragments/shell-en";
 
 /** English UI catalog — must cover every French key. */
-export const enMessages: Record<MessageKey, string> = {
+const enBase = {
   "tabs.home": "Home",
   "tabs.movies": "Movies",
   "tabs.series": "Series",
@@ -388,4 +394,15 @@ export const enMessages: Record<MessageKey, string> = {
   "units.hours": "{{n}} h",
   "units.days": "{{n}} d",
   "units.daysHours": "{{d}} d {{h}} h",
+};
+
+/** Merged catalog: base keys + per-area fragments (single owner per fragment). */
+export const enMessages: Record<MessageKey, string> = {
+  ...enBase,
+  ...coreEn,
+  ...quickEn,
+  ...moviesEn,
+  ...homeEn,
+  ...settingsEn,
+  ...shellEn,
 };
