@@ -72,7 +72,14 @@ export const LibraryFilterChips = ({
 };
 
 const styles = StyleSheet.create({
-  bar: {},
+  bar: {
+    // RN >= 0.86 composes a base `flexGrow: 1, flexShrink: 1` onto every
+    // ScrollView (see ScrollView.js `baseHorizontal`). Inside the library
+    // page column that makes this rail stretch and steal roughly half the
+    // viewport from the poster grid, so pin it back to its content height.
+    flexGrow: 0,
+    flexShrink: 0,
+  },
   row: {
     alignItems: "center",
   },
