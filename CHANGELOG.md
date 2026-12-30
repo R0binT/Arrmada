@@ -5,6 +5,14 @@ All notable changes to Arrmada are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.11.1](https://github.com/R0binT/Arrmada/compare/v1.11.0...v1.11.1) (2026-12-30)
+
+
+### Fixed
+
+* **library:** pin filter chips rail to its content height ([ed24ca4](https://github.com/R0binT/Arrmada/commit/ed24ca45bc392fa63ad9b2d501da8a293976f0af))
+* **library:** pin filter chips rail to its content height ([ddb8737](https://github.com/R0binT/Arrmada/commit/ddb873739dbb0425ef800165b9285cdb72bbe9b2))
+
 ## [1.11.0](https://github.com/R0binT/Arrmada/compare/v1.10.0...v1.11.0) (2026-12-29)
 
 
